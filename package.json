@@ -1,0 +1,50 @@
+{
+  "name": "wuwa-gacha-assistant-pro",
+  "private": true,
+  "version": "0.1.0",
+  "description": "本地优先的《鸣潮》抽卡记录与分析桌面应用（Tauri 2 + Rust + React）",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "tauri": "tauri",
+    "catalog:validate": "node tools/data-pipeline/validate.mjs",
+    "data:refresh": "node tools/data-pipeline/refresh.mjs",
+    "data:validate": "node tools/data-pipeline/validate.mjs",
+    "data:audit": "node tools/data-pipeline/audit.mjs",
+    "data:update": "node scripts/update-data.mjs",
+    "test:data": "node --test tools/data-pipeline/tests/*.test.mjs",
+    "data:build": "node scripts/refresh-and-build.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.62.0",
+    "@tanstack/react-virtual": "^3.11.0",
+    "@tauri-apps/api": "^2.1.0",
+    "@tauri-apps/plugin-dialog": "^2.0.1",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}

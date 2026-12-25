@@ -1,0 +1,152 @@
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import App from "./App";
+
+function renderAt(path: string) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 0 }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe("App (demo bridge, light-only three-page IA)", () => {
+  it("renders the single-page gacha analysis with summary, loss badges and year separators", async () => {
+    renderAt("/");
+    expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "主导航" });
+    const navLinks = within(nav).getAllByRole("link");
+    expect(navLinks.map((el) => el.textContent?.trim())).toEqual(["抽卡分析", "卡池图鉴", "设置"]);
+
+    expect(await screen.findByText("总抽数")).toBeInTheDocument();
+    expect(screen.getByText("记录时间跨度")).toBeInTheDocument();
+    expect(screen.getByText(/共 381 天/)).toBeInTheDocument();
+    expect(screen.getByText(/494 条记录/)).toBeInTheDocument();
+    expect(screen.getByText("五星出卡")).toBeInTheDocument();
+    expect(screen.getByText("歪卡")).toBeInTheDocument();
+    expect(screen.getByText("出金平均")).toBeInTheDocument();
+
+    // Summary tiles and current banner sidebar.
+    expect(screen.getAllByText("限定角色池").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("专武池").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "当前保底" })).toBeInTheDocument();
+
+    // 5★ history: real names, loss badges, large guarantee badge and year separator.
+    expect(screen.getAllByText("安娜").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("歪").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("大保底").length).toBeGreaterThanOrEqual(1);
+    const lastYear = new Date(Date.now() - 380 * 86_400_000).getFullYear();
+    expect(screen.getByText(`${lastYear}年`)).toBeInTheDocument();
+    expect(screen.getByLabelText("显示四星")).toBeInTheDocument();
+
+    // Light-only: no dark theme attribute or class.
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(document.body.textContent).not.toContain("record_id");
+    expect(document.body.textContent).not.toContain("aki-gm-resources");
+  });
+
+  it("switches pool groups and shows weapon guaranteed badge", async () => {
+    renderAt("/");
+    expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
+    const historyTabs = await screen.findByRole("tablist", { name: "卡池分组" });
+    fireEvent.click(within(historyTabs).getByRole("tab", { name: /专武池/ }));
+    expect((await screen.findAllByText("必出")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("永远的启明星").length).toBeGreaterThan(0);
+  });
+
+  it("opens the sync dialog from the top bar with four channels and password disclaimer", async () => {
+    renderAt("/");
+    expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
+    const syncButtons = screen.getAllByRole("button", { name: "同步记录" });
+    fireEvent.click(syncButtons[0]);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("同步记录 · 主账号")).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /本地日志/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /云鸣潮/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /粘贴链接/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /导入文件/ })).toBeInTheDocument();
+    expect(within(dialog).getByText(/不读取账号密码/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("tab", { name: /云鸣潮/ }));
+    expect(within(dialog).getByRole("button", { name: /打开云鸣潮窗口/ })).toBeInTheDocument();
+  });
+
+  it("renders the codex page with banner gallery and character/weapon gallery", async () => {
+    renderAt("/codex");
+    expect(await screen.findByRole("heading", { name: "卡池图鉴", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
+    expect(screen.getAllByText(/收录 .* 个卡池/).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("tab", { name: "角色与武器" }));
+    expect(await screen.findByText("维里奈")).toBeInTheDocument();
+    expect(screen.getByText("安娜")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /安娜/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("收录卡池")).toBeInTheDocument();
+    expect(within(dialog).getAllByText("沉溺猩红夜色").length).toBeGreaterThan(0);
+  });
+
+  it("filters codex banners by game version", async () => {
+    renderAt("/codex");
+    expect(await screen.findByRole("heading", { name: "卡池图鉴", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
+    const versionSelect = await screen.findByLabelText("按版本筛选");
+    fireEvent.change(versionSelect, { target: { value: "3.8" } });
+    expect(await screen.findByRole("heading", { name: "雪色所映千般未来" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "沉溺猩红夜色" })).not.toBeInTheDocument();
+    fireEvent.change(versionSelect, { target: { value: "4.0" } });
+    expect(await screen.findByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "雪色所映千般未来" })).not.toBeInTheDocument();
+    fireEvent.change(versionSelect, { target: { value: "all" } });
+    expect(await screen.findByRole("heading", { name: "雪色所映千般未来" })).toBeInTheDocument();
+  });
+
+  it("syncs legacy assistant data from the settings page", async () => {
+    renderAt("/settings");
+    expect(await screen.findByRole("heading", { name: "设置", level: 1 })).toBeInTheDocument();
+    const button = await screen.findByRole("button", { name: /同步旧版助手数据/ });
+    fireEvent.click(button);
+    expect(await screen.findByText("旧版抽卡助手数据已同步")).toBeInTheDocument();
+    expect(document.body.textContent).toContain("982");
+    expect(screen.queryByText("旧版数据同步失败")).not.toBeInTheDocument();
+  });
+
+  it("renders a compact player-facing settings page without dark mode controls", async () => {
+    const { container } = renderAt("/settings");
+    expect(await screen.findByRole("heading", { name: "设置", level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByText("账号").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("同步与导入").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("关于与素材来源").length).toBeGreaterThan(0);
+    expect(screen.getByText("卡池数据版本")).toBeInTheDocument();
+    expect(screen.getByText("2026.12.26.1")).toBeInTheDocument();
+    expect(screen.getByText("角色 / 武器")).toBeInTheDocument();
+    expect(screen.getByLabelText("记录时区")).toBeInTheDocument();
+    expect(screen.getByText("查看数据与图片来源")).toBeInTheDocument();
+    expect(screen.queryByText("深色")).not.toBeInTheDocument();
+    expect(screen.queryByText("外观")).not.toBeInTheDocument();
+
+    const details = Array.from(container.querySelectorAll("details"));
+    expect(details.length).toBeGreaterThanOrEqual(3);
+    expect(details.every((el) => !el.hasAttribute("open"))).toBe(true);
+
+    const primaryText = Array.from(container.querySelectorAll(".settings-stack > .card"))
+      .map((section) => {
+        const clone = section.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll("details").forEach((node) => node.remove());
+        return clone.textContent ?? "";
+      })
+      .join(" ");
+    expect(primaryText).not.toContain("未配置更新源");
+    expect(primaryText).not.toContain("内置基线");
+    expect(primaryText).not.toContain("降级");
+    expect(primaryText).not.toContain("签名");
+    expect(primaryText).not.toContain("JSON");
+  });
+});

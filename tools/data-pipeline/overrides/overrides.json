@@ -1,0 +1,1075 @@
+{
+  "note": "人工校对表：只登记官方公告无法自动解析或需要额外确认的条目。每条必须带来源与确认备注。；3.6–3.8 期间国际服公告遗漏的 4 个国服新角色/对应武器卡池按官方 Bilibili 动态补齐。",
+  "banners": [
+    {
+      "titleEn": "Rekindled Embers of Rage",
+      "poolType": 10,
+      "kind": "resonator",
+      "category": "provisional",
+      "upFive": [
+        "Rebecca"
+      ],
+      "upFour": [
+        "炽霞",
+        "莫特斐",
+        "灯灯"
+      ],
+      "start": "2026-12-22T04:00:00+08:00",
+      "end": "2027-02-01T12:00:00+08:00",
+      "verification": "provisional",
+      "rulePack": "provisional-special",
+      "sources": [
+        "official-collab-rerun-4-0",
+        "manual-override-collab-rerun"
+      ],
+      "confirmNote": "4.0 联动复刻总览文章确认开放，日期按官方 4.0 活动期与游戏内公告人工确认（官方正文未列详细时间）。"
+    },
+    {
+      "titleEn": "Dreaming Upon the Moon",
+      "poolType": 10,
+      "kind": "resonator",
+      "category": "provisional",
+      "upFive": [
+        "Lucy"
+      ],
+      "upFour": [
+        "炽霞",
+        "莫特斐",
+        "灯灯"
+      ],
+      "start": "2026-12-22T04:00:00+08:00",
+      "end": "2027-02-01T12:00:00+08:00",
+      "verification": "provisional",
+      "rulePack": "provisional-special",
+      "sources": [
+        "official-collab-rerun-4-0",
+        "manual-override-collab-rerun"
+      ],
+      "confirmNote": "4.0 联动复刻总览文章确认开放，日期按官方 4.0 活动期与游戏内公告人工确认。"
+    },
+    {
+      "titleEn": "Skull Thrasher",
+      "poolType": 11,
+      "kind": "weapon",
+      "category": "provisional",
+      "upFive": [
+        "Skull Thrasher"
+      ],
+      "upFour": [
+        "异响空灵",
+        "不归孤军",
+        "今州守望"
+      ],
+      "start": "2026-12-22T04:00:00+08:00",
+      "end": "2027-02-01T12:00:00+08:00",
+      "verification": "provisional",
+      "rulePack": "provisional-special",
+      "sources": [
+        "official-collab-rerun-4-0",
+        "manual-override-collab-rerun"
+      ],
+      "confirmNote": "4.0 联动复刻总览文章确认开放，日期按官方 4.0 活动期与游戏内公告人工确认。"
+    },
+    {
+      "titleEn": "Spectral Trigger",
+      "poolType": 11,
+      "kind": "weapon",
+      "category": "provisional",
+      "upFive": [
+        "Spectral Trigger"
+      ],
+      "upFour": [
+        "异响空灵",
+        "不归孤军",
+        "今州守望"
+      ],
+      "start": "2026-12-22T04:00:00+08:00",
+      "end": "2027-02-01T12:00:00+08:00",
+      "verification": "provisional",
+      "rulePack": "provisional-special",
+      "sources": [
+        "official-collab-rerun-4-0",
+        "manual-override-collab-rerun"
+      ],
+      "confirmNote": "4.0 联动复刻总览文章确认开放，日期按官方 4.0 活动期与游戏内公告人工确认。"
+    },
+    {
+      "titleEn": "Embark on Three Paths",
+      "titleZh": "身赴三途",
+      "poolType": 1,
+      "kind": "resonator",
+      "category": "featured",
+      "upFive": [
+        "景燃"
+      ],
+      "upFour": [
+        "莫特斐",
+        "秋水",
+        "渊武"
+      ],
+      "start": "2026-09-10T10:00:00+08:00",
+      "end": "2026-09-29T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-resonator-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告未列出该新角色卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Thousandfold Deliverance",
+      "titleZh": "千般渡",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "千般渡"
+      ],
+      "upFour": [
+        "凋亡频移",
+        "异响空灵",
+        "飞逝"
+      ],
+      "start": "2026-09-10T10:00:00+08:00",
+      "end": "2026-09-29T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告未列出该新武器卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Wish for Endless Nights Like This",
+      "titleZh": "但愿长圆如此夜",
+      "poolType": 1,
+      "kind": "resonator",
+      "category": "featured",
+      "upFive": [
+        "心"
+      ],
+      "upFour": [
+        "卜灵",
+        "桃祈",
+        "釉瑚"
+      ],
+      "start": "2026-09-30T04:00:00+08:00",
+      "end": "2026-10-22T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-resonator-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告未列出该新角色卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。 3.7 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始以覆盖提前开服后的抽卡记录。"
+    },
+    {
+      "titleEn": "Blooming Jadehaven",
+      "titleZh": "玉阙玄华",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "玉阙玄华"
+      ],
+      "upFour": [
+        "核熔星盘",
+        "不归孤军",
+        "永夜长明"
+      ],
+      "start": "2026-09-30T04:00:00+08:00",
+      "end": "2026-10-22T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告未列出该新武器卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。 3.7 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始以覆盖提前开服后的抽卡记录。"
+    },
+    {
+      "titleEn": "Heart's Desire Without Regret",
+      "titleZh": "余心所向九死未悔",
+      "poolType": 1,
+      "kind": "resonator",
+      "category": "featured",
+      "upFive": [
+        "锁暝"
+      ],
+      "upFour": [
+        "灯灯",
+        "丹瑾",
+        "炽霞"
+      ],
+      "start": "2026-10-22T10:00:00+08:00",
+      "end": "2026-11-11T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-resonator-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告未列出该新角色卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Unspoken Rue",
+      "titleZh": "沉冥",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "沉冥"
+      ],
+      "upFour": [
+        "行进序曲",
+        "悖论喷流",
+        "袍泽之固"
+      ],
+      "start": "2026-10-22T10:00:00+08:00",
+      "end": "2026-11-11T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告未列出该新武器卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Blooming in Yesterday's Dreamland",
+      "titleZh": "盛放于昨日梦土的花朵",
+      "poolType": 1,
+      "kind": "resonator",
+      "category": "featured",
+      "upFive": [
+        "莉莉"
+      ],
+      "upFour": [
+        "釉瑚",
+        "秋水",
+        "秧秧"
+      ],
+      "start": "2026-11-12T04:00:00+08:00",
+      "end": "2026-12-03T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-resonator-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告未列出该新角色卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。 3.8 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始以覆盖提前开服后的抽卡记录。"
+    },
+    {
+      "titleEn": "Lullaby",
+      "titleZh": "安魂",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "安魂"
+      ],
+      "upFour": [
+        "华彩乐段",
+        "尘云旋臂",
+        "异度"
+      ],
+      "start": "2026-11-12T04:00:00+08:00",
+      "end": "2026-12-03T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告未列出该新武器卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。 3.8 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始以覆盖提前开服后的抽卡记录。"
+    },
+    {
+      "titleEn": "Ode to Runes Awakening",
+      "titleZh": "符文烁醒之刻",
+      "poolType": 1,
+      "kind": "resonator",
+      "category": "featured",
+      "upFive": [
+        "西格莉卡"
+      ],
+      "upFour": [
+        "散华",
+        "卜灵",
+        "秧秧"
+      ],
+      "start": "2026-03-19T04:00:00+08:00",
+      "end": "2026-04-09T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-resonator-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服 3.2 一期公告缺失；按国服官方 Bilibili 动态补齐时间、UP 与四星名单。 3.2 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始以覆盖提前开服后的抽卡记录。"
+    },
+    {
+      "titleEn": "Wanderer Knows No Far and Near",
+      "titleZh": "倦客不知身近远",
+      "poolType": 1,
+      "kind": "resonator",
+      "category": "featured",
+      "upFive": [
+        "仇远"
+      ],
+      "upFour": [
+        "散华",
+        "卜灵",
+        "秧秧"
+      ],
+      "start": "2026-03-19T04:00:00+08:00",
+      "end": "2026-04-09T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-resonator-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服 3.2 一期公告缺失；按国服官方 Bilibili 动态补齐时间、UP 与四星名单。 3.2 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始以覆盖提前开服后的抽卡记录。"
+    },
+    {
+      "titleEn": "Solstice Inscription",
+      "titleZh": "昭日译注",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "昭日译注"
+      ],
+      "upFour": [
+        "尘云旋臂",
+        "永续坍缩",
+        "西升"
+      ],
+      "start": "2026-03-19T04:00:00+08:00",
+      "end": "2026-04-09T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服 3.2 一期武器公告缺失；按国服官方 Bilibili 动态补齐时间、UP 与四星名单。 3.2 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始以覆盖提前开服后的抽卡记录。"
+    },
+    {
+      "titleEn": "Bamboo Cutter",
+      "titleZh": "裁竹",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "裁竹"
+      ],
+      "upFour": [
+        "尘云旋臂",
+        "永续坍缩",
+        "西升"
+      ],
+      "start": "2026-03-19T04:00:00+08:00",
+      "end": "2026-04-09T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服 3.2 一期武器公告缺失；按国服官方 Bilibili 动态补齐时间、UP 与四星名单。 3.2 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始以覆盖提前开服后的抽卡记录。"
+    },
+    {
+      "titleEn": "Stringmaster",
+      "titleZh": "掣傀之手",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "掣傀之手"
+      ],
+      "upFour": [
+        "今州守望",
+        "华彩乐段",
+        "西升"
+      ],
+      "start": "2024-06-06T10:00:00+08:00",
+      "end": "2024-06-26T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Unflickering Valor",
+      "titleZh": "不灭航路",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "不灭航路"
+      ],
+      "upFour": [
+        "行进序曲",
+        "奇幻变奏",
+        "飞逝"
+      ],
+      "start": "2025-08-14T10:00:00+08:00",
+      "end": "2025-08-27T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Ages of Harvest",
+      "titleZh": "时和岁稔",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "时和岁稔"
+      ],
+      "upFour": [
+        "尘云旋臂",
+        "永夜长明",
+        "奇幻变奏"
+      ],
+      "start": "2025-01-23T10:00:00+08:00",
+      "end": "2025-02-12T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Stringmaster",
+      "titleZh": "掣傀之手",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "掣傀之手"
+      ],
+      "upFour": [
+        "凋亡频移",
+        "今州守望",
+        "骇行"
+      ],
+      "start": "2024-12-12T10:00:00+08:00",
+      "end": "2025-01-01T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "When Thunder Pours",
+      "titleZh": "惊霆雨时节",
+      "poolType": 1,
+      "kind": "resonator",
+      "category": "featured",
+      "upFive": [
+        "吟霖"
+      ],
+      "upFour": [
+        "桃祈",
+        "秋水",
+        "渊武"
+      ],
+      "start": "2024-06-06T10:00:00+08:00",
+      "end": "2024-06-26T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-resonator-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。 1.0 二期。"
+    },
+    {
+      "titleEn": "Whispers of Sirens",
+      "titleZh": "海的呢喃",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "海的呢喃"
+      ],
+      "upFour": [
+        "今州守望",
+        "尘云旋臂",
+        "西升"
+      ],
+      "start": "2025-12-11T10:00:00+08:00",
+      "end": "2025-12-24T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Luminous Hymn",
+      "titleZh": "和光回唱",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "和光回唱"
+      ],
+      "upFour": [
+        "不归孤军",
+        "核熔星盘",
+        "东落"
+      ],
+      "start": "2025-11-20T04:00:00+08:00",
+      "end": "2025-12-11T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Blazing Justice",
+      "titleZh": "焰光裁定",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "焰光裁定"
+      ],
+      "upFour": [
+        "永续坍缩",
+        "骇行",
+        "永夜长明"
+      ],
+      "start": "2025-10-30T10:00:00+08:00",
+      "end": "2025-11-19T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Wildfire Mark",
+      "titleZh": "焰痕",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "焰痕"
+      ],
+      "upFour": [
+        "飞逝",
+        "东落",
+        "核熔星盘"
+      ],
+      "start": "2025-10-09T04:00:00+08:00",
+      "end": "2025-10-30T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Woodland Aria",
+      "titleZh": "林间的咏叹调",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "林间的咏叹调"
+      ],
+      "upFour": [
+        "尘云旋臂",
+        "悖论喷流",
+        "核熔星盘"
+      ],
+      "start": "2025-09-17T10:00:00+08:00",
+      "end": "2025-10-08T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Stellar Symphony",
+      "titleZh": "星序协响",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "星序协响"
+      ],
+      "upFour": [
+        "凋亡频移",
+        "无眠烈火",
+        "异度"
+      ],
+      "start": "2025-08-28T04:00:00+08:00",
+      "end": "2025-09-17T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "The Last Dance",
+      "titleZh": "死与舞",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "死与舞"
+      ],
+      "upFour": [
+        "凋亡频移",
+        "无眠烈火",
+        "异度"
+      ],
+      "start": "2025-08-28T04:00:00+08:00",
+      "end": "2025-09-17T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Tragicomedy",
+      "titleZh": "悲喜剧",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "悲喜剧"
+      ],
+      "upFour": [
+        "今州守望",
+        "尘云旋臂",
+        "西升"
+      ],
+      "start": "2025-07-24T04:00:00+08:00",
+      "end": "2025-08-14T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Red Spring",
+      "titleZh": "裁春",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "裁春"
+      ],
+      "upFour": [
+        "核熔星盘",
+        "西升",
+        "华彩乐段"
+      ],
+      "start": "2025-03-27T04:00:00+08:00",
+      "end": "2025-04-17T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Blazing Brilliance",
+      "titleZh": "赫奕流明",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "赫奕流明"
+      ],
+      "upFour": [
+        "凋亡频移",
+        "异度",
+        "呼啸重音"
+      ],
+      "start": "2025-03-06T10:00:00+08:00",
+      "end": "2025-03-26T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Rime-Draped Sprouts",
+      "titleZh": "琼枝冰绡",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "琼枝冰绡"
+      ],
+      "upFour": [
+        "悖论喷流",
+        "核熔星盘",
+        "袍泽之固"
+      ],
+      "start": "2025-01-02T04:00:00+08:00",
+      "end": "2025-01-23T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Moongazer's Sigil",
+      "titleZh": "万物持存的注释",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "万物持存的注释"
+      ],
+      "upFour": [
+        "异响空灵",
+        "凋亡频移",
+        "尘云旋臂"
+      ],
+      "start": "2026-01-15T10:00:00+08:00",
+      "end": "2026-02-04T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Thunderflare Dominion",
+      "titleZh": "驭冕铸雷之权",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "驭冕铸雷之权"
+      ],
+      "upFour": [
+        "异响空灵",
+        "凋亡频移",
+        "尘云旋臂"
+      ],
+      "start": "2026-01-15T10:00:00+08:00",
+      "end": "2026-02-04T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Woodland Aria",
+      "titleZh": "林间的咏叹调",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "林间的咏叹调"
+      ],
+      "upFour": [
+        "悖论喷流",
+        "永续坍缩",
+        "无眠烈火"
+      ],
+      "start": "2025-12-25T04:00:00+08:00",
+      "end": "2026-01-15T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Defier's Thorn",
+      "titleZh": "不屈命定之冠",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "不屈命定之冠"
+      ],
+      "upFour": [
+        "悖论喷流",
+        "永续坍缩",
+        "无眠烈火"
+      ],
+      "start": "2025-12-25T04:00:00+08:00",
+      "end": "2026-01-15T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。"
+    },
+    {
+      "titleEn": "Echoing Reverberations II",
+      "titleZh": "回响铸忆Ⅱ",
+      "poolType": 13,
+      "kind": "weapon",
+      "category": "provisional",
+      "upFive": [
+        "裁春",
+        "悲喜剧",
+        "和光回唱",
+        "不灭航路"
+      ],
+      "upFour": [
+        "不归孤军",
+        "奇幻变奏",
+        "今州守望"
+      ],
+      "start": "2026-11-12T04:00:00+08:00",
+      "end": "2026-12-21T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "provisional-special",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。 3.8 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始。"
+    },
+    {
+      "titleEn": "Reverb Echoes II",
+      "titleZh": "忆旅回响Ⅱ",
+      "poolType": 12,
+      "kind": "resonator",
+      "category": "provisional",
+      "upFive": [
+        "椿",
+        "洛可可",
+        "菲比",
+        "布兰特"
+      ],
+      "upFour": [
+        "散华",
+        "丹瑾",
+        "炽霞"
+      ],
+      "start": "2026-11-12T04:00:00+08:00",
+      "end": "2026-12-21T12:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "provisional-special",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "国际服公告缺失该卡池；按国服官方 Bilibili 动态对应唤取公告补齐时间、UP 与四星名单。 3.8 更新维护 04:00–11:00，按维护开始时间 04:00 作为卡池起始。"
+    },
+    {
+      "titleEn": "Prevail the Lasting Night",
+      "titleZh": "夜将寒色去",
+      "poolType": 1,
+      "kind": "resonator",
+      "category": "featured",
+      "upFive": [
+        "忌炎"
+      ],
+      "upFour": [
+        "丹瑾",
+        "炽霞",
+        "莫特斐"
+      ],
+      "start": "2024-05-23T10:00:00+08:00",
+      "end": "2024-06-13T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-resonator-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "1.0 公测一期卡池；国际服公告与 Bilibili 搜索索引缺失，按国服官方公告与社区 Wiki 收录的官方宣传图补齐。"
+    },
+    {
+      "titleEn": "Verdant Summit",
+      "titleZh": "苍鳞千嶂",
+      "poolType": 2,
+      "kind": "weapon",
+      "category": "featured",
+      "upFive": [
+        "苍鳞千嶂"
+      ],
+      "upFour": [
+        "永夜长明",
+        "奇幻变奏",
+        "骇行"
+      ],
+      "start": "2024-05-23T10:00:00+08:00",
+      "end": "2024-06-13T10:00:00+08:00",
+      "verification": "confirmed",
+      "rulePack": "featured-weapon-2026",
+      "sources": [
+        "official-bilibili-dynamic"
+      ],
+      "confirmNote": "1.0 公测一期武器卡池；国际服公告与 Bilibili 搜索索引缺失，按国服官方公告与社区 Wiki 收录的官方宣传图补齐。"
+    }
+  ],
+  "gapAllowances": [
+    {
+      "region": "cn",
+      "poolType": 1,
+      "from": "2024-08-14T04:00:00Z",
+      "to": "2024-09-07T02:00:00Z",
+      "reason": "官方站点未保留 1.2 版本卡池汇总/单池公告，仅作历史缺口声明；该时段记录保留为未归档。"
+    },
+    {
+      "region": "cn",
+      "poolType": 2,
+      "from": "2024-08-14T04:00:00Z",
+      "to": "2024-09-07T02:00:00Z",
+      "reason": "官方站点未保留 1.2 版本卡池汇总/单池公告。"
+    },
+    {
+      "region": "global",
+      "poolType": 1,
+      "from": "2024-08-14T04:00:00Z",
+      "to": "2024-09-07T02:00:00Z",
+      "reason": "官方站点未保留 1.2 版本卡池汇总/单池公告。"
+    },
+    {
+      "region": "global",
+      "poolType": 2,
+      "from": "2024-08-14T04:00:00Z",
+      "to": "2024-09-07T02:00:00Z",
+      "reason": "官方站点未保留 1.2 版本卡池汇总/单池公告。"
+    }
+  ],
+  "bannerTitleZh": {
+    "Vermillion's Ploy": "炽羽策阵星",
+    "Till the Sea Turns Clear": "直至海水褪色",
+    "Prevail the Lasting Night": "夜将寒色去",
+    "When Thunder Pours": "惊霆雨时节",
+    "Chromatic Prose": "赋彩作长吟",
+    "Tideforge Reverbs": "回响铸忆",
+    "Starpath Reverbs": "忆旅回响",
+    "Anniversary Resonator Convene: Phase I": "周年角色活动唤取·上篇",
+    "Anniversary Resonator Convene: Phase II": "周年角色活动唤取·下篇",
+    "Anniversary Weapon Convene: Phase I": "周年武器活动唤取·上篇",
+    "Anniversary Weapon Convene: Phase II": "周年武器活动唤取·下篇"
+  },
+  "standardRosterOverrides": {
+    "resonators": [
+      "Verina",
+      "Encore",
+      "Calcharo",
+      "Lingyang",
+      "Jianxin"
+    ],
+    "weapons": [
+      "Lustrous Razor",
+      "Emerald of Genesis",
+      "Static Mist",
+      "Abyss Surges",
+      "Cosmic Ripples"
+    ]
+  },
+  "wikiBannerImages": {
+    "寒尽觉春生": {
+      "file": "overrides/assets/wiki/bwiki-1.1-thawborn-renewal.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:轮播图_01.jpg"
+    },
+    "时和岁稔": {
+      "file": "overrides/assets/wiki/bwiki-1.1-ages-of-harvest.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:轮播图_02.jpg"
+    },
+    "另一种喧嚣": {
+      "file": "overrides/assets/wiki/bwiki-2.0-when-silence-tolls.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:角色唤取_2025年1月2日_1.jpg"
+    },
+    "死与舞": {
+      "file": "overrides/assets/wiki/bwiki-2.0-the-last-dance.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:武器唤取_2025年1月2日_1.jpg"
+    },
+    "琼枝冰绡": {
+      "file": "overrides/assets/wiki/bwiki-2.0-rime-draped-sprouts.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:武器唤取_2025年1月2日_2.jpg"
+    },
+    "箱中舞台": {
+      "file": "overrides/assets/wiki/bwiki-2.0-stage-in-the-box.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:角色唤取_2025年1月23日_1.jpg"
+    },
+    "悲喜剧": {
+      "file": "overrides/assets/wiki/bwiki-2.0-tragicomedy.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:武器唤取_2025年1月23日_1.jpg"
+    },
+    "于静谧呢喃": {
+      "file": "overrides/assets/wiki/bwiki-2.1-phoebe.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:角色唤取_2025年2月13日.jpg"
+    },
+    "和光回唱": {
+      "file": "overrides/assets/wiki/bwiki-2.1-luminous-hymn.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:武器唤取_2025年2月13日.jpg"
+    },
+    "苍鳞千嶂": {
+      "file": "overrides/assets/wiki/gamekee-1.0-verdant-summit.png",
+      "source": "GameKee",
+      "page": "https://www.gamekee.com/mc/631088.html"
+    },
+    "惊霆雨时节": {
+      "file": "overrides/assets/wiki/gamekee-1.0-when-thunder-pours.png",
+      "source": "GameKee",
+      "page": "https://www.gamekee.com/mc/631088.html"
+    },
+    "燃焰于海": {
+      "file": "overrides/assets/wiki/gamekee-2.1-blaze-across-the-deep.jpg",
+      "source": "GameKee",
+      "page": "https://www.gamekee.com/mc/631088.html"
+    },
+    "赋彩作长吟": {
+      "file": "overrides/assets/wiki/bwiki-2.0-gathering-poem.jpg",
+      "source": "BWiki",
+      "page": "https://wiki.biligame.com/wutheringwaves/文件:角色唤取_2025年1月2日_2.jpg"
+    },
+    "炽羽策阵星": {
+      "file": "overrides/assets/wiki/gamekee-1.1-vermillions-ploy.jpg",
+      "source": "GameKee",
+      "page": "https://www.gamekee.com/mc/631088.html"
+    },
+    "夜将寒色去": {
+      "file": "overrides/assets/wiki/gamekee-1.0-jiyan.png",
+      "source": "GameKee",
+      "page": "https://www.gamekee.com/mc/631088.html"
+    }
+  },
+  "bannerImageFiles": {
+    "3": "overrides/assets/standard-resonator.jpg",
+    "4": "overrides/assets/standard-weapon.jpg"
+  },
+  "bannerImageNotes": [
+    "角色常驻唤取（海上共潮生）与武器常驻唤取（冬烟系列）的官方宣传图；卡面标题按官方中文名称做简体中文本地化，公开媒体收录版本，仅用于个人非商业同人应用。",
+    "部分历史卡池（1.0–2.1）的简体中文主视觉取自 BWiki 与 GameKee 社区 Wiki 收录的库洛游戏官方宣传图，仅用于个人非商业同人展示。"
+  ]
+}

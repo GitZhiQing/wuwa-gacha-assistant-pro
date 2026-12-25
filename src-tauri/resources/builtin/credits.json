@@ -1,0 +1,75 @@
+{
+  "copyright": "本应用是非商业同人工具，与库洛游戏不存在隶属、授权或认可关系。《鸣潮》名称、角色、武器与游戏美术归库洛游戏所有。",
+  "updated_at": "2026-12-25T20:45:40.212Z",
+  "sources": [
+    {
+      "id": "official-announcements",
+      "name": "鸣潮官方网站公告",
+      "kind": "official",
+      "url": "https://wutheringwaves.kurogames.com/",
+      "usage": "卡池排期、UP 信息、规则说明、卡池主视觉"
+    },
+    {
+      "id": "official-bilibili-dynamic",
+      "name": "鸣潮官方 Bilibili 动态",
+      "kind": "official",
+      "url": "https://space.bilibili.com/1955897084",
+      "usage": "全部非标准卡池的官方简体中文主视觉（构建时按卡池标题检索官方账号公开动态并重新压缩）",
+      "note": "库洛游戏官方 B 站账号公开动态图片；仅用于个人非商业同人展示。"
+    },
+    {
+      "id": "official-cn-announcements",
+      "name": "鸣潮官方中文公告",
+      "kind": "official",
+      "url": "https://mc.kurogames.com/",
+      "usage": "卡池中文标题、版本内容说明"
+    },
+    {
+      "id": "official-standard-banner-art",
+      "name": "常驻卡池官方宣传图",
+      "kind": "official",
+      "url": "https://wutheringwaves.kurogames.com/",
+      "usage": "角色常驻唤取（海上共潮生）与武器常驻唤取（冬烟系列）主视觉（卡面标题简体中文本地化）",
+      "note": "官方公开宣传图，经公开媒体收录；卡面标题按官方中文名称做简体中文本地化，仅用于个人非商业同人展示。"
+    },
+    {
+      "id": "bwiki",
+      "name": "鸣潮 BWIKI（哔哩哔哩 Wiki）",
+      "kind": "community-wiki",
+      "url": "https://wiki.biligame.com/wutheringwaves/",
+      "usage": "15 个历史卡池标题的官方简体中文主视觉（B 站官方动态不可用时的本地回退）",
+      "note": "社区 Wiki 收录的库洛游戏官方宣传图；站点文本遵循 CC BY-NC-SA 4.0，游戏美术版权归库洛游戏所有；仅用于个人非商业同人展示。"
+    },
+    {
+      "id": "gamekee",
+      "name": "GameKee 鸣潮 Wiki",
+      "kind": "community-wiki",
+      "url": "https://www.gamekee.com/mc/631088.html",
+      "usage": "5 个历史卡池标题的官方简体中文主视觉（B 站官方动态不可用时的本地回退）",
+      "note": "社区 Wiki 收录的库洛游戏官方宣传图；仅用于个人非商业同人展示。"
+    },
+    {
+      "id": "nanoka",
+      "name": "Nanoka",
+      "kind": "community",
+      "url": "https://static.nanoka.cc/",
+      "usage": "角色/武器名称、图标、立绘（构建时拉取并重新压缩）",
+      "note": "非官方社区数据索引，无明示开源再分发许可；仅在本机非商业同人应用中展示。"
+    },
+    {
+      "id": "datamine",
+      "name": "Arikatsu/WutheringWaves_Data",
+      "kind": "community-cross-check",
+      "url": "https://github.com/Arikatsu/WutheringWaves_Data",
+      "usage": "仅构建期校对历史缺口与中文卡池标题，不随应用分发原始数据"
+    },
+    {
+      "id": "manual",
+      "name": "人工校对",
+      "kind": "manual",
+      "url": "https://wutheringwaves.kurogames.com/",
+      "usage": "官方正文未覆盖的联动复刻日期等少量条目，逐条登记来源"
+    }
+  ],
+  "removal": "若权利方或来源方对某素材有异议，请通过项目发布仓库联系维护者；相应素材会在下一次数据刷新中移除并回退为自绘占位图，无需客户端改版。"
+}

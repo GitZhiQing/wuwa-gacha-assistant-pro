@@ -1,0 +1,71 @@
+:root {
+  /* Light-only palette inspired by KuroBBS / WuWa Wiki: clean white cards,
+     soft gray canvas, dark top bar and a teal accent. */
+  --canvas: #f1f4f7;
+  --canvas-deep: #e8edf2;
+  --surface: #ffffff;
+  --surface-quiet: #f7f9fb;
+  --surface-tint: #edf9f8;
+  --text: #1a1f26;
+  --text-muted: #66717f;
+  --text-soft: #8a94a1;
+  --line: #e3e8ee;
+  --line-strong: #cdd5df;
+  --accent: #099da1;
+  --accent-strong: #087f83;
+  --accent-soft: #e2f6f6;
+  --accent-ink: #06676a;
+  --gold: #bb8624;
+  --gold-soft: #fbf2df;
+  --purple: #8358cc;
+  --purple-soft: #f1ebfb;
+  --blue: #3c7fbe;
+  --blue-soft: #e9f2fb;
+  --danger: #d34f45;
+  --danger-soft: #fdecea;
+  --amber: #c67d1b;
+  --amber-soft: #fdf3e2;
+  --green: #2d9b68;
+  --green-soft: #e5f6ed;
+  --bar-green: #3cb87c;
+  --bar-gold: #e1ac3f;
+  --bar-red: #e76a5c;
+  --on-accent: #ffffff;
+
+  /* Scheme B — KuroBBS-like near-black header with bright cyan accent. */
+  --header: #191918;
+  --header-elevated: #333333;
+  --header-elevated-hover: #3f3f3f;
+  --header-text: #ffffff;
+  --header-muted: #9b9b9b;
+  --header-line: transparent;
+  --header-accent: #00d2d6;
+  --header-accent-hover: #29e2e4;
+  --header-cta-ink: #04282a;
+  --header-status: #a9a9a9;
+  --header-online: #5fd3b0;
+
+  --shadow-card: 0 1px 2px rgba(24, 34, 48, 0.04), 0 8px 24px rgba(24, 34, 48, 0.045);
+  --shadow-pop: 0 20px 60px rgba(20, 28, 40, 0.18);
+  --overlay: rgba(15, 21, 28, 0.5);
+
+  --font-sans: "Noto Sans SC", "MiSans", "HarmonyOS Sans", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --radius-xs: 6px;
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-large: 20px;
+
+  --topbar-h: 58px;
+  --page-max: 1280px;
+}
+
+html {
+  color-scheme: light;
+}
