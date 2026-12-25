@@ -679,7 +679,7 @@ const SUMMARY: GachaSummary = {
   account: ACCOUNT,
   totals: TOTALS,
   groups: GROUPS,
-  currentBanners: [BANNER_ANNA, BANNER_AEMEATH, BANNER_POLARIS, BANNER_LUCY, BANNER_STD_RES, BANNER_STD_WEP],
+  currentBanners: [BANNER_AEMEATH, BANNER_ANNA, BANNER_POLARIS, BANNER_LUCY, BANNER_STD_RES, BANNER_STD_WEP],
   catalogVersion: CATALOG.catalogVersion,
   gameVersion: CATALOG.gameVersion,
   recordCount: 494,

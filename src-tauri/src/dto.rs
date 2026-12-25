@@ -637,6 +637,18 @@ fn run_kind_label(k: &RunKind) -> &'static str {
     }
 }
 
+fn run_kind_sort_rank(k: &RunKind) -> u8 {
+    match k {
+        RunKind::Debut => 0,
+        RunKind::Rerun => 1,
+        RunKind::Special => 2,
+    }
+}
+
+fn sort_current_banners(banners: &mut [&Banner]) {
+    banners.sort_by_key(|b| (b.pool_type, run_kind_sort_rank(&b.run_kind), b.start_utc()));
+}
+
 fn rerun_label(b: &Banner) -> String {
     match (&b.run_kind, b.rerun_ordinal) {
         (RunKind::Debut, _) => "首次".into(),
@@ -1733,7 +1745,13 @@ pub fn build_overview(state: &AppState, account_id: &str) -> Result<OverviewDto,
         .iter()
         .filter(|b| b.region == bundle.account.region && b.contains(now))
         .collect();
-    current_banners.sort_by_key(|b| (b.pool_type != 1, b.start_utc()));
+    current_banners.sort_by_key(|b| {
+        (
+            b.pool_type != 1,
+            run_kind_sort_rank(&b.run_kind),
+            b.start_utc(),
+        )
+    });
     let hero_banners: Vec<BannerHeroDto> = current_banners
         .iter()
         .map(|b| banner_hero(&bundle, b, now))
@@ -2461,7 +2479,7 @@ pub fn build_gacha_summary(state: &AppState, account_id: &str) -> Result<GachaSu
         .iter()
         .filter(|b| b.region == bundle.account.region && b.contains(now))
         .collect();
-    current_banners.sort_by_key(|b| (b.pool_type, b.start_utc()));
+    sort_current_banners(&mut current_banners);
     let current_banners = current_banners
         .into_iter()
         .map(|b| banner_dto(&bundle.catalog, b, now))
@@ -2601,6 +2619,24 @@ mod tests {
             catalog_resource_name(&catalog, 9_999_999, ""),
             "资源 #9999999"
         );
+    }
+
+    #[test]
+    fn active_debut_banner_sorts_before_reruns() {
+        let catalog = crate::catalog::baseline_catalog().unwrap();
+        let now = DateTime::parse_from_rfc3339("2026-12-26T00:00:00+08:00")
+            .unwrap()
+            .with_timezone(&Utc);
+        let mut active: Vec<&Banner> = catalog
+            .banners
+            .iter()
+            .filter(|b| b.region == "cn" && b.pool_type == 1 && b.contains(now))
+            .collect();
+        sort_current_banners(&mut active);
+        assert_eq!(active.len(), 3);
+        assert_eq!(active[0].title_for("zh-Hans"), "沉溺猩红夜色");
+        assert_eq!(active[0].run_kind, RunKind::Debut);
+        assert!(active[1..].iter().all(|b| b.run_kind == RunKind::Rerun));
     }
 
     #[test]

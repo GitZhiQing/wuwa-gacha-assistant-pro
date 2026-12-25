@@ -40,6 +40,12 @@ const BANNER_TABS: Array<{ id: string; label: string; types: number[] }> = [
   { id: "standard", label: "常驻", types: [3, 4] },
 ];
 
+const RUN_KIND_ORDER: Record<Banner["runKind"], number> = {
+  debut: 0,
+  rerun: 1,
+  special: 2,
+};
+
 function avgText(exact: number | null, min: number | null, isCount: number, known: number): string {
   if (exact !== null && known === isCount) return formatAverage(exact);
   if (min !== null) return `≥${formatAverage(min)}`;
@@ -127,7 +133,9 @@ function CurrentBannerCard({
 }) {
   const availableTabs = BANNER_TABS.map((tab) => ({
     ...tab,
-    items: banners.filter((b) => tab.types.includes(b.poolTypeId)),
+    items: banners
+      .filter((b) => tab.types.includes(b.poolTypeId))
+      .sort((a, b) => RUN_KIND_ORDER[a.runKind] - RUN_KIND_ORDER[b.runKind]),
   })).filter((tab) => tab.items.length > 0);
   const [tabId, setTabId] = useState(availableTabs[0]?.id ?? "resonator");
   const [pickId, setPickId] = useState<string | null>(null);
