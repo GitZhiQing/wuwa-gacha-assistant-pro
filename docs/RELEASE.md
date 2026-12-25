@@ -122,10 +122,11 @@
 
 ## GitHub Actions 工作流
 
-- `.github/workflows/verify.yml`：可复用校验，PR、main 与 Release 共用。
+日常不设 push / PR 自动 CI：测试与校验在开发、提交前于本地完成，避免重复消耗 runner。GitHub Actions 只承担发版门禁与发布。
+
+- `.github/workflows/verify.yml`：仅由 `release.yml` 调用的可复用校验。
   - `frontend-data`：`npm ci`、`npm test`、`npm run build`、`npm run data:validate`、`npm run data:audit`（离线）、`npm run test:data`、`npm run test:release`。
   - `rust`：`cargo fmt --all -- --check`、`cargo clippy --all-targets -- -D warnings`、`cargo test`。
-- `.github/workflows/ci.yml`：`pull_request`、push `main`、手动触发时调用 `verify.yml`；同一 ref 的旧运行会自动取消。
 - `.github/workflows/release.yml`：仅 push `v*` 标签触发，`cancel-in-progress: false`。
   1. `validate`：运行 `node scripts/release.mjs check "$GITHUB_REF_NAME"`，标签/版本/Notes 不合法时在构建前失败。
   2. `verify`：调用 `verify.yml`。
