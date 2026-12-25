@@ -681,7 +681,7 @@ function sleepDefault(ms) {
 }
 
 function ghReleaseView(run, root, tag) {
-  const fields = "isDraft,isLatest,name,tagName,body,assets,url,publishedAt";
+  const fields = "isDraft,name,tagName,body,assets,url,publishedAt";
   const result = run("gh", ["release", "view", tag, "--json", fields], { cwd: root });
   if (result.status === 0) {
     try {
@@ -695,6 +695,19 @@ function ghReleaseView(run, root, tag) {
     return { exists: false, release: null };
   }
   throw new ReleaseError(`读取 Release ${tag} 失败\n${output.trim()}`);
+}
+
+function ghLatestReleaseTag(run, root) {
+  const result = run("gh", ["release", "list", "--limit", "100", "--json", "tagName,isLatest"], { cwd: root });
+  if (result.status !== 0) return null;
+  try {
+    const releases = JSON.parse(result.stdout);
+    if (!Array.isArray(releases)) return null;
+    const latest = releases.find((release) => release && release.isLatest === true);
+    return typeof latest?.tagName === "string" ? latest.tagName : null;
+  } catch {
+    return null;
+  }
 }
 
 function remoteTagCommit(run, root, tag) {
@@ -874,7 +887,12 @@ export async function waitForTagRelease({
   while (true) {
     const info = ghReleaseView(run, root, tag);
     if (info.exists) {
-      const verified = verifyReleasePayload({ tag, release: info.release, expectedNotes, version });
+      const verified = verifyReleasePayload({
+        tag,
+        release: { ...info.release, isLatest: ghLatestReleaseTag(run, root) === tag },
+        expectedNotes,
+        version,
+      });
       if (verified.ok) return { ...verified, tag, version, runUrl };
       lastErrors = verified.errors;
     } else {

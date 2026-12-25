@@ -612,6 +612,9 @@ test("waitForTagRelease accepts an already successful run and verifies the publi
       );
     }
     if (cmd === "gh" && args[0] === "release" && args[1] === "view") return ok(JSON.stringify(payload));
+    if (cmd === "gh" && args[0] === "release" && args[1] === "list") {
+      return ok(JSON.stringify([{ tagName: "v0.2.0", isLatest: true }]));
+    }
     return fail(`unexpected ${cmd} ${args.join(" ")}`);
   };
 
