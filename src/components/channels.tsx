@@ -21,6 +21,8 @@ import {
 import type {
   Account,
   ApplyImportResult,
+  ImportGroupPreview,
+  ImportGroupSelection,
   ImportPreview,
   LogCandidate,
   PendingLink,
@@ -402,17 +404,177 @@ export function ManualLinkForm({ onCaptured }: { onCaptured?: (pending: PendingL
 
 /* ---------------- import ---------------- */
 
+interface ImportGroupChoice {
+  checked: boolean;
+  region: string;
+  target: string;
+  newLabel: string;
+}
+
+function initialImportChoices(preview: ImportPreview): Record<number, ImportGroupChoice> {
+  const choices: Record<number, ImportGroupChoice> = {};
+  for (const group of preview.groups) {
+    choices[group.groupIndex] = {
+      checked: group.matchStatus === "existing",
+      region: group.region ?? "",
+      target: "",
+      newLabel: "",
+    };
+  }
+  return choices;
+}
+
+function regionDisplay(region: string | null): string {
+  if (region === "cn") return "国服";
+  if (region === "global") return "国际服";
+  return "未指定区域";
+}
+
+function importActionError(error: unknown): string {
+  const raw = errorText(error);
+  if (raw.includes("target_account_conflict")) {
+    return "同一个账号不能同时接收两个不同身份的分组；请为未识别身份的数据选择其他账号或新建导入账号。";
+  }
+  if (raw.includes("target_not_allowed_for_identified_group")) {
+    return "带玩家 ID 与服务器标识的分组只能按身份匹配或新建账号，不能指定到其他账号。";
+  }
+  if (raw.includes("region_required")) {
+    return "请为缺少所属区域的分组选择区域。";
+  }
+  if (raw.includes("target_account_required")) {
+    return "请为未识别身份的分组选择目标账号。";
+  }
+  if (raw.includes("duplicate_group_selection") || raw.includes("invalid_group_selection")) {
+    return "导入预览状态已失效，请取消后重新选择文件。";
+  }
+  return raw;
+}
+
+function ImportGroupRow({
+  group,
+  accounts,
+  choice,
+  onChange,
+  reservedAccountIds,
+}: {
+  group: ImportGroupPreview;
+  accounts: Account[];
+  choice: ImportGroupChoice;
+  onChange: (patch: Partial<ImportGroupChoice>) => void;
+  reservedAccountIds: Set<string>;
+}) {
+  const playerLabel = group.playerIdMasked ? `玩家 ${group.playerIdMasked}` : "未识别身份";
+  const meta = group.playerIdMasked
+    ? `${group.serverIdMasked ?? "服务器未知"} · ${regionDisplay(group.region)} · ${formatNumber(group.recordCount)} 条`
+    : `文件未包含可验证的玩家 ID · ${formatNumber(group.recordCount)} 条`;
+  const knownDuplicates =
+    group.duplicateEstimate !== null && group.duplicateEstimate > 0
+      ? ` · 预计已存在 ${formatNumber(group.duplicateEstimate)} 条`
+      : "";
+  const selectedTargetIsExisting = Boolean(choice.target && !choice.target.startsWith("new:"));
+
+  return (
+    <li className={`import-group ${choice.checked ? "is-selected" : ""}`}>
+      <label className="check-row import-group-check">
+        <input
+          type="checkbox"
+          checked={choice.checked}
+          onChange={(event) => onChange({ checked: event.target.checked })}
+        />
+        <span className="import-group-title">
+          <strong>{playerLabel}</strong>
+          <span className="import-group-meta">{meta}</span>
+        </span>
+      </label>
+
+      <div className="import-group-dest">
+        {group.matchStatus === "existing" && (
+          <span>
+            将并入已有账号「{group.existingAccountLabel ?? "未命名账号"}」{knownDuplicates}
+          </span>
+        )}
+        {group.matchStatus === "new" && (
+          <span>将在本机新建独立账号（{regionDisplay(group.region)}），不会合并到现有账号。</span>
+        )}
+        {group.matchStatus === "needs_region" && (
+          <>
+            <span>玩家 ID 与服务器标识完整，但文件未声明所属区域；请补选区域后按身份匹配或新建账号。</span>
+            {choice.checked && (
+              <select
+                className="input"
+                aria-label={`${playerLabel} 所属区域`}
+                value={choice.region}
+                onChange={(event) => onChange({ region: event.target.value })}
+              >
+                <option value="">请选择所属区域…</option>
+                <option value="cn">国服（Asia/Shanghai）</option>
+                <option value="global">国际服（UTC）</option>
+              </select>
+            )}
+          </>
+        )}
+        {group.matchStatus === "unidentified" && (
+          <>
+            <span>无法验证账号身份；默认不导入，勾选后必须明确选择归属。</span>
+            {choice.checked && (
+              <>
+                <select
+                  className="input"
+                  aria-label="未识别身份记录的目标账号"
+                  value={choice.target}
+                  onChange={(event) => onChange({ target: event.target.value })}
+                >
+                  <option value="">请选择目标账号…</option>
+                  {accounts.map((account) => {
+                    const reserved = reservedAccountIds.has(account.id);
+                    return (
+                      <option key={account.id} value={account.id} disabled={reserved}>
+                        并入「{account.label}」（{account.regionLabel} · {account.playerIdMasked}）
+                        {reserved ? " · 已被其他分组匹配" : ""}
+                      </option>
+                    );
+                  })}
+                  <option value="new:cn">新建导入账号（国服 · Asia/Shanghai）</option>
+                  <option value="new:global">新建导入账号（国际服 · UTC）</option>
+                </select>
+                {choice.target.startsWith("new:") && (
+                  <input
+                    className="input"
+                    maxLength={60}
+                    placeholder="新账号名称（可选，默认“导入账号”）"
+                    value={choice.newLabel}
+                    onChange={(event) => onChange({ newLabel: event.target.value })}
+                  />
+                )}
+                {selectedTargetIsExisting && (
+                  <p className="field-hint import-warning">
+                    该文件无法验证账号身份，继续将把记录并入所选现有账号；如不确定，请取消勾选或改为新建导入账号。
+                  </p>
+                )}
+                <p className="field-hint">未识别身份的分组无法预估与目标账号的重复记录数。</p>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </li>
+  );
+}
+
 export function ImportPanel({
   accounts,
   onDone,
+  onSwitchAccount,
 }: {
   accounts: Account[];
   onDone?: (result: ApplyImportResult) => void;
+  onSwitchAccount?: (accountId: string) => void;
 }) {
   const invalidate = useInvalidateAll();
   const toast = useToast();
   const [preview, setPreview] = useState<ImportPreview | null>(null);
-  const [target, setTarget] = useState<string>(accounts[0]?.id ?? "new:cn");
+  const [choices, setChoices] = useState<Record<number, ImportGroupChoice>>({});
+  const [lastResult, setLastResult] = useState<ApplyImportResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -425,9 +587,8 @@ export function ImportPanel({
     try {
       const result = await api.previewImport(path);
       setPreview(result);
-      if (!accounts.some((a) => a.id === target) && !target.startsWith("new:")) {
-        setTarget(accounts[0]?.id ?? "new:cn");
-      }
+      setChoices(initialImportChoices(result));
+      setLastResult(null);
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -444,32 +605,97 @@ export function ImportPanel({
       }
     }
     setPreview(null);
+    setChoices({});
     setError(null);
+  }
+
+  function updateChoice(groupIndex: number, patch: Partial<ImportGroupChoice>) {
+    setChoices((current) => ({
+      ...current,
+      [groupIndex]: {
+        ...(current[groupIndex] ?? { checked: false, region: "", target: "", newLabel: "" }),
+        ...patch,
+      },
+    }));
+  }
+
+  function setAllChoices(checked: boolean) {
+    if (!preview) return;
+    setChoices((current) => {
+      const next: Record<number, ImportGroupChoice> = { ...current };
+      for (const group of preview.groups) {
+        const base = next[group.groupIndex] ?? { checked: false, region: "", target: "", newLabel: "" };
+        next[group.groupIndex] = { ...base, checked };
+      }
+      return next;
+    });
   }
 
   async function apply() {
     if (!preview) return;
-    if (preview.requiresTargetAccount && !target) {
-      setError("请选择一个现有账号，或选择新建导入账号的区域。");
+    const selections: ImportGroupSelection[] = [];
+    for (const group of preview.groups) {
+      const choice = choices[group.groupIndex];
+      if (!choice?.checked) continue;
+      if (group.matchStatus === "needs_region") {
+        if (!choice.region) {
+          setError(`请为玩家 ${group.playerIdMasked ?? ""} 选择所属区域。`);
+          return;
+        }
+        selections.push({ groupIndex: group.groupIndex, region: choice.region });
+        continue;
+      }
+      if (group.matchStatus === "unidentified") {
+        if (!choice.target) {
+          setError("请为未识别身份的分组选择目标账号，或取消勾选该分组。");
+          return;
+        }
+        if (choice.target.startsWith("new:")) {
+          selections.push({
+            groupIndex: group.groupIndex,
+            newAccountRegion: choice.target.slice(4),
+            newAccountLabel: choice.newLabel.trim() || null,
+          });
+        } else {
+          selections.push({ groupIndex: group.groupIndex, targetAccountId: choice.target });
+        }
+        continue;
+      }
+      selections.push({ groupIndex: group.groupIndex });
+    }
+    if (selections.length === 0) {
+      setError("请至少勾选一个要导入的账号分组。");
       return;
     }
-    const wantsNew = preview.requiresTargetAccount && target.startsWith("new:");
-    const targetAccountId = preview.requiresTargetAccount && !wantsNew ? target : null;
-    const newAccountRegion = wantsNew ? target.slice(4) : null;
+
     setApplying(true);
     setError(null);
     try {
-      const result = await api.applyImport(preview.importId, targetAccountId, newAccountRegion);
+      const result = await api.applyImport(preview.importId, selections);
       invalidate();
-      toast.push(`导入完成：新增 ${result.added} 条，跳过 ${result.skipped} 条重复${result.invalidSkipped ? `，忽略 ${result.invalidSkipped} 条无效记录` : ""}。`, "success");
+      const summary = `导入完成：新增 ${result.added} 条，跳过 ${result.skipped} 条重复${result.invalidSkipped ? `，忽略 ${result.invalidSkipped} 条无效记录` : ""}；匹配 ${result.accountResults.length - result.accountsCreated} 个账号，新建 ${result.accountsCreated} 个账号。`;
+      toast.push(summary, "success");
       setPreview(null);
+      setChoices({});
+      setLastResult(result);
       onDone?.(result);
     } catch (err) {
-      setError(errorText(err));
+      setError(importActionError(err));
     } finally {
       setApplying(false);
     }
   }
+
+  const checkedGroups = preview
+    ? preview.groups.filter((group) => choices[group.groupIndex]?.checked)
+    : [];
+  const selectedCount = checkedGroups.length;
+  const allDuplicatesKnown = checkedGroups.every((group) => group.duplicateEstimate !== null);
+  const selectedDuplicateEstimate = checkedGroups.reduce(
+    (sum, group) => sum + (group.duplicateEstimate ?? 0),
+    0,
+  );
+  const hasUnidentifiedGroup = preview?.groups.some((group) => group.matchStatus === "unidentified") ?? false;
 
   return (
     <div className="import-panel">
@@ -485,18 +711,46 @@ export function ImportPanel({
         选择文件并预检
       </Button>
       <p className="field-hint">导入文件不会修改原文件；分享用脱敏导出不含账号标识，不能作为备份导入。</p>
+
+      {lastResult && (
+        <div className="import-result">
+          <InlineNotice tone="info" title="导入完成">
+            新增 {formatNumber(lastResult.added)} 条，跳过 {formatNumber(lastResult.skipped)} 条重复；匹配{" "}
+            {lastResult.accountResults.length - lastResult.accountsCreated} 个账号，新建 {lastResult.accountsCreated} 个账号。
+          </InlineNotice>
+          {lastResult.accountResults.length > 0 && (
+            <div className="import-result-accounts">
+              <span className="field-label">导入到的账号：</span>
+              {lastResult.accountResults.map((account) => (
+                <div key={account.accountId} className="import-result-account">
+                  <span>
+                    {account.created ? "新建" : "已有"} · {account.label}（{regionDisplay(account.region)} · 玩家{" "}
+                    {account.playerIdMasked}）
+                  </span>
+                  {onSwitchAccount && (
+                    <Button variant="secondary" size="sm" onClick={() => onSwitchAccount(account.accountId)}>
+                      切换到该账号
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <Modal
         open={preview !== null}
         onClose={applying ? () => undefined : closePreview}
         title="导入预检"
-        width={620}
+        width={680}
         footer={
           <>
             <Button variant="ghost" onClick={closePreview} disabled={applying}>
               取消
             </Button>
-            <Button variant="primary" onClick={apply} loading={applying}>
-              确认导入
+            <Button variant="primary" onClick={apply} loading={applying} disabled={selectedCount === 0}>
+              导入所选的 {selectedCount} 个分组
             </Button>
           </>
         }
@@ -506,40 +760,54 @@ export function ImportPanel({
             <div className="preview-stats">
               <div><span>识别格式</span><strong>{preview.formatLabel}</strong></div>
               <div><span>将读取记录</span><strong>{formatNumber(preview.recordsTotal)} 条</strong></div>
-              <div><span>预计已存在</span><strong>{formatNumber(preview.duplicateEstimate)} 条</strong></div>
+              <div>
+                <span>所选分组预计已存在</span>
+                <strong>{allDuplicatesKnown ? `${formatNumber(selectedDuplicateEstimate)} 条` : "—"}</strong>
+              </div>
               <div><span>忽略无效记录</span><strong>{formatNumber(preview.invalidRecords)} 条</strong></div>
             </div>
-            {preview.accounts.length > 0 && (
+
+            {preview.groups.length > 0 && (
               <div className="preview-accounts">
-                <h4>文件中的账号</h4>
-                <ul>
-                  {preview.accounts.map((a, i) => (
-                    <li key={`${a.playerIdMasked}-${i}`}>
-                      <span>{a.label}</span>
-                      <span>{a.playerIdMasked} · {a.region === "cn" ? "国服" : "国际服"} · {a.recordCount} 条</span>
-                    </li>
+                <div className="import-groups-head">
+                  <h4>文件中的账号分组</h4>
+                  {preview.groups.length > 1 && (
+                    <div className="import-groups-tools">
+                      <Button variant="ghost" size="sm" onClick={() => setAllChoices(true)}>全选</Button>
+                      <Button variant="ghost" size="sm" onClick={() => setAllChoices(false)}>清空</Button>
+                    </div>
+                  )}
+                </div>
+                <ul className="import-group-list">
+                  {preview.groups.map((group) => (
+                    <ImportGroupRow
+                      key={group.groupIndex}
+                      group={group}
+                      accounts={accounts}
+                      choice={choices[group.groupIndex] ?? { checked: false, region: "", target: "", newLabel: "" }}
+                      onChange={(patch) => updateChoice(group.groupIndex, patch)}
+                      reservedAccountIds={
+                        new Set(
+                          preview.groups
+                            .filter(
+                              (other) =>
+                                other.groupIndex !== group.groupIndex &&
+                                choices[other.groupIndex]?.checked &&
+                                Boolean(other.existingAccountId),
+                            )
+                            .map((other) => other.existingAccountId as string),
+                        )
+                      }
+                    />
                   ))}
                 </ul>
-                <p className="field-hint">账号按玩家 ID 与服务器标识自动匹配；不存在时会新建账号。</p>
-              </div>
-            )}
-            {preview.requiresTargetAccount && (
-              <div className="form-field">
-                <label className="field-label" htmlFor="import-target">导入到哪个账号？</label>
-                <select id="import-target" className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
-                  {accounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label}（{a.regionLabel} · {a.playerIdMasked}）
-                    </option>
-                  ))}
-                  <option value="new:cn">新建导入账号（国服 · Asia/Shanghai）</option>
-                  <option value="new:global">新建导入账号（国际服 · UTC）</option>
-                </select>
                 <p className="field-hint">
-                  文件没有可确认的账号标识或区域时，可选择一个现有账号，或按所选区域新建“导入账号”。导入记录会标记来源，不会冒充官方同步数据。
+                  默认只勾选已匹配到本机账号的分组；将新建账号或无法验证身份的分组需要手动勾选。未勾选的分组不会写入。
+                  {hasUnidentifiedGroup && " 未识别身份的分组无法预估重复数，勾选后“所选分组预计已存在”会显示为 —。"}
                 </p>
               </div>
             )}
+
             {preview.notes.length > 0 && (
               <ul className="preview-notes">
                 {preview.notes.map((note) => (

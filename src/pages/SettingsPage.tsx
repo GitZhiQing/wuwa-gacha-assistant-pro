@@ -85,6 +85,8 @@ export function SettingsPage() {
   const [legacyBusy, setLegacyBusy] = useState(false);
   const [legacySummary, setLegacySummary] = useState<LegacySyncSummary | null>(null);
   const [legacyError, setLegacyError] = useState<string | null>(null);
+  const [legacyJsonConfirm, setLegacyJsonConfirm] = useState<{ path: string | null; count: number } | null>(null);
+  const currentAccount = accounts.find((account) => account.id === accountId) ?? null;
 
   const invalidateAll = () => {
     void queryClient.invalidateQueries({ queryKey: ["bootstrap"] });
@@ -205,24 +207,53 @@ export function SettingsPage() {
     }
   }
 
-  async function syncLegacyData() {
+  function legacyUnverifiedCount(message: string): number | null {
+    const prefix = "legacy_json_unverified::";
+    if (!message.startsWith(prefix)) return null;
+    const count = Number(message.slice(prefix.length));
+    return Number.isFinite(count) ? count : 0;
+  }
+
+  async function requestLegacySync(
+    sourcePath: string | null,
+    confirmJson: boolean,
+  ): Promise<LegacySyncSummary | null> {
+    if (!accountId) return null;
+    try {
+      return await api.syncLegacyAssistant(accountId, sourcePath, confirmJson);
+    } catch (err) {
+      const message = errorText(err);
+      const unverifiedCount = legacyUnverifiedCount(message);
+      if (unverifiedCount !== null && !confirmJson) {
+        setLegacyJsonConfirm({ path: sourcePath, count: unverifiedCount });
+        return null;
+      }
+      if (message.startsWith("legacy_not_found::") && sourcePath === null) {
+        const path = await pickLegacyAssistantSource();
+        if (!path) return null;
+        try {
+          return await api.syncLegacyAssistant(accountId, path, false);
+        } catch (pickedErr) {
+          const pickedMessage = errorText(pickedErr);
+          const pickedCount = legacyUnverifiedCount(pickedMessage);
+          if (pickedCount !== null) {
+            setLegacyJsonConfirm({ path, count: pickedCount });
+            return null;
+          }
+          throw pickedErr;
+        }
+      }
+      throw err;
+    }
+  }
+
+  async function syncLegacyData(options?: { path?: string | null; confirmJson?: boolean }) {
     if (!accountId) return;
     setLegacyBusy(true);
     setLegacyError(null);
     try {
-      let summary: LegacySyncSummary;
-      try {
-        summary = await api.syncLegacyAssistant(accountId);
-      } catch (err) {
-        const message = errorText(err);
-        if (message.startsWith("legacy_not_found::")) {
-          const path = await pickLegacyAssistantSource();
-          if (!path) return;
-          summary = await api.syncLegacyAssistant(accountId, path);
-        } else {
-          throw err;
-        }
-      }
+      const summary = await requestLegacySync(options?.path ?? null, options?.confirmJson ?? false);
+      if (!summary) return;
       setLegacySummary(summary);
       invalidateAll();
       if (summary.inserted === 0) {
@@ -243,6 +274,13 @@ export function SettingsPage() {
     } finally {
       setLegacyBusy(false);
     }
+  }
+
+  async function confirmLegacyJson() {
+    const pending = legacyJsonConfirm;
+    if (!pending) return;
+    await syncLegacyData({ path: pending.path, confirmJson: true });
+    setLegacyJsonConfirm(null);
   }
 
   async function exportBackup() {
@@ -548,7 +586,11 @@ export function SettingsPage() {
           <details className="settings-details">
             <summary>从文件导入已有记录</summary>
             <div className="settings-details-body">
-              <ImportPanel accounts={accounts} onDone={() => invalidateAll()} />
+              <ImportPanel
+                accounts={accounts}
+                onDone={() => invalidateAll()}
+                onSwitchAccount={setAccountId}
+              />
             </div>
           </details>
         </section>
@@ -689,6 +731,29 @@ export function SettingsPage() {
         onConfirm={() => void clearAssets()}
       >
         <p>将移除已下载的图片更新缓存，界面回到随应用内置的图片；不会删除本地图片目录里的图片。</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={legacyJsonConfirm !== null}
+        title="旧版 JSON 快照不包含玩家 ID"
+        confirmLabel="确认属于当前账号并继续"
+        cancelLabel="取消"
+        danger
+        busy={legacyBusy}
+        onCancel={() => setLegacyJsonConfirm(null)}
+        onConfirm={() => void confirmLegacyJson()}
+      >
+        <p>所选目录是旧版抽卡助手的 JSON 快照格式，文件里没有可验证的玩家 ID。</p>
+        {legacyJsonConfirm && (
+          <p>
+            继续会把识别出的 <strong>{formatNumber(legacyJsonConfirm.count)}</strong> 条记录并入当前账号{" "}
+            <strong>
+              {currentAccount ? `${currentAccount.label}（${currentAccount.playerIdMasked}）` : "（未知账号）"}
+            </strong>
+            。如果这些数据来自其他玩家，请取消。
+          </p>
+        )}
+        <p>如果只是迁移自己的记录，也可以先取消，切换到对应账号后再同步；旧版 gacha.db 会按玩家 ID 校验，不受此确认影响。</p>
       </ConfirmDialog>
     </div>
   );

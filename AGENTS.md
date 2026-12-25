@@ -22,6 +22,7 @@
 - Rust 后端：`src-tauri/src/`（`db` / `attribution` / `rules` / `dto` / `state` / `legacy` 等）。
 - 前端：`src/` 仅 3 个路由（`/` 抽卡分析、`/codex` 卡池图鉴、`/settings` 设置），仅浅色主题；演示桥在 `src/lib/demo.ts`。
 - 玩家数据：`%APPDATA%\com.wuwa.gacha-assistant\wuwa-gacha-assistant.sqlite3`；完整链接/`record_id` 不得进入 SQLite、日志、DTO、导出或事件。
+- 导入身份边界：带 `player_id + server_id` 的记录只能按身份匹配/新建账号，后端拒绝映射到其他账号；无身份导入默认新建且现有账号需显式选择；旧版 `data/*.json` 快照导入前必须二次确认；已有账号区服/时区不能被链接确认覆盖。
 
 ## 文档
 - 当前架构：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -36,6 +37,6 @@
 
 ## 当前状态（2026-12-26）
 - 游戏 4.0；400 条卡池（双区）、195 个资源、662 条内置图片记录（354 个图片文件 + manifest）。
-- 门禁：`data:update -- --online`（离线 + 在线审计）、`test:data` 30 项、Rust 98 项、前端 25 项、发版脚本 19 项均通过。
+- 门禁：`data:update -- --online`（离线 + 在线审计）、`test:data` 30 项、Rust 110 项、前端 30 项、发版脚本 19 项均通过。
 - 发版 CI：仅由 `.github/workflows/release.yml` 在 `vX.Y.Z` 标签触发（内部调用 `verify.yml`），构建 x64 NSIS + 便携 zip 并自动发布 Release；不设 push/PR 自动 CI，开发与提交前在本地跑门禁。本地用 `scripts/release.mjs` 完成 prepare/check/ship/wait/abort。
 - 新版本先跑 `npm run data:update -- --online`，按审计输出补 `overrides.banners`/标题/四星；不要猜规则或编造尚未公布的卡池。

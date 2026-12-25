@@ -125,7 +125,7 @@
 
 ### 5.1 记录处理链路
 
-1. **取数/导入**：`fetcher.rs`（官方链接一次返回整池 `data` 数组，应用不做分页截断）、`import_export.rs`（备份/WuWa Tracker）、`legacy.rs`（旧版助手 `gacha.db` 或 `data/*.json`，只读、按玩家 ID 匹配）。
+1. **取数/导入**：`fetcher.rs`（官方链接一次返回整池 `data` 数组，应用不做分页截断）、`import_export.rs`（备份/WuWa Tracker，按 `(player_id, server_id)` 分组；多身份逐组选择，缺 region 保留身份后补选，无身份组需显式选择目标）、`legacy.rs`（旧版助手 `gacha.db` 只读且仅按当前账号 `player_id` 过滤；`data/*.json` 快照不含可验证身份，导入前必须显式确认）。
 2. **标准化**：`normalize.rs` 输出 `NormalizedRecord`（resource_id, quality, resource_kind, units, pulled_at_raw, api_name, raw_json）。
 3. **合并**：`db.merge_pool_snapshot()` 以 `(account_id, pool_type_id, pulled_at_raw, resource_id, units, occurrence)` 指纹去重插入；多次同步幂等。
 4. **重算**：应用启动/数据变更/设置时区/目录更新后调用 `state.recompute_account()`：

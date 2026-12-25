@@ -8,21 +8,17 @@ use crate::dto::{
     BootstrapDto, CatalogStatusDto, CodexDto, GachaSummaryDto, ImportPreviewDto, LogCandidateDto,
     OverviewDto, PendingLinkSummaryDto, RecordsDto, ResolvedAssetDto, SyncStateDto,
 };
-use crate::import_export::{self, ParsedImport};
+use crate::import_export::{self, ImportGroupSelection, ParsedImport};
 use crate::legacy::{LegacyPoolSummary, LegacySyncSummary};
 use crate::link::parse_gacha_link;
 use crate::model::Account;
-use crate::normalize::NormalizedRecord;
 use crate::state::{AppSettings, AppState, PendingImport};
 use crate::sync::SyncSummary;
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, State};
 
 type Shared = Arc<AppState>;
-type ImportGroupKey = (String, u32, String);
-type ImportGroups<'a> = HashMap<ImportGroupKey, Vec<(usize, &'a import_export::ParsedRecord)>>;
 
 fn account_by_id(state: &AppState, id: &str) -> Result<Account, String> {
     state
@@ -470,14 +466,8 @@ pub fn preview_import(state: State<'_, Shared>, path: String) -> Result<ImportPr
     }
     let bytes = std::fs::read(&p).map_err(|_| "file_read_failed".to_string())?;
     let parsed: ParsedImport = import_export::parse_import_bytes(&bytes).map_err(|e| e.message)?;
-    let duplicate_estimate = import_export::estimate_duplicates(&state.inner().db, &parsed, None);
     let import_id = uuid::Uuid::new_v4().to_string();
-    let preview = dto::build_import_preview(
-        state.inner(),
-        import_id.clone(),
-        &parsed,
-        duplicate_estimate,
-    );
+    let preview = dto::build_import_preview(state.inner(), import_id.clone(), &parsed);
     prune_pending_imports(state.inner());
     state.pending_imports.lock().insert(
         import_id,
@@ -501,8 +491,7 @@ pub fn apply_import(
     app: AppHandle,
     state: State<'_, Shared>,
     import_id: String,
-    target_account_id: Option<String>,
-    new_account_region: Option<String>,
+    selections: Vec<ImportGroupSelection>,
 ) -> Result<ApplyImportResultDto, String> {
     let pending = state
         .pending_imports
@@ -511,129 +500,35 @@ pub fn apply_import(
         .cloned()
         .ok_or_else(|| "import_expired".to_string())?;
     let parsed = pending.parsed;
-    let db = state.inner().db.clone();
     let seen_at = crate::diag::now_utc_rfc3339();
+    let outcome =
+        import_export::apply_selected_import(&state.inner().db, &parsed, &selections, &seen_at)?;
 
-    let mut accounts_created = 0usize;
-    let mut index_to_account: HashMap<usize, String> = HashMap::new();
-    let mut affected: Vec<String> = Vec::new();
-    let mut all_to_target: Option<String> = None;
-
-    if let Some(target) = &target_account_id {
-        let exists = db
-            .get_account(target)
-            .map_err(|_| "db_error".to_string())?
-            .is_some();
-        if !exists {
-            return Err("account_not_found".into());
-        }
-        all_to_target = Some(target.clone());
-        affected.push(target.clone());
-    } else if parsed.accounts.is_empty() {
-        let (region_norm, tz) = match new_account_region.as_deref() {
-            Some("cn") => ("cn", "Asia/Shanghai"),
-            Some("global") => ("global", "UTC"),
-            _ => return Err("target_account_required".into()),
-        };
-        let short = uuid::Uuid::new_v4().to_string();
-        let short = &short[..8];
-        let account = db
-            .create_account(
-                &format!("import-{short}"),
-                &format!("import-{short}"),
-                region_norm,
-                tz,
-                "导入账号",
-            )
-            .map_err(|_| "db_error".to_string())?;
-        accounts_created += 1;
-        affected.push(account.id.clone());
-        all_to_target = Some(account.id);
-    } else {
-        for (idx, pa) in parsed.accounts.iter().enumerate() {
-            let existing = db
-                .find_account(&pa.player_id, &pa.server_id)
-                .map_err(|_| "db_error".to_string())?;
-            let account = match existing {
-                Some(a) => a,
-                None => {
-                    accounts_created += 1;
-                    db.create_account(
-                        &pa.player_id,
-                        &pa.server_id,
-                        &pa.region,
-                        &pa.timezone,
-                        &pa.label,
-                    )
-                    .map_err(|_| "db_error".to_string())?
-                }
-            };
-            index_to_account.insert(idx, account.id.clone());
-            if !affected.contains(&account.id) {
-                affected.push(account.id.clone());
-            }
-        }
-    }
-
-    // Group by (account, pool_type, source) and merge each group as a chronological snapshot.
-    let mut groups: ImportGroups<'_> = HashMap::new();
-    for (idx, r) in parsed.records.iter().enumerate() {
-        let account_id = if let Some(target) = &all_to_target {
-            target.clone()
-        } else {
-            let Some(acc_idx) = r.account_index else {
-                return Err("account_mapping_missing".into());
-            };
-            index_to_account
-                .get(&acc_idx)
-                .cloned()
-                .ok_or_else(|| "account_mapping_missing".to_string())?
-        };
-        groups
-            .entry((account_id, r.pool_type_id, r.source.clone()))
-            .or_default()
-            .push((idx, r));
-    }
-
-    let mut added = 0usize;
-    let mut skipped = 0usize;
-    for ((account_id, pool_type_id, source), mut items) in groups {
-        items.sort_by(|a, b| {
-            (a.1.pulled_at_raw.as_str(), a.0).cmp(&(b.1.pulled_at_raw.as_str(), b.0))
-        });
-        let normalized: Vec<NormalizedRecord> = items
-            .iter()
-            .map(|(_, r)| NormalizedRecord {
-                resource_id: r.resource_id,
-                quality: r.quality,
-                resource_kind: r.resource_kind.clone(),
-                units: r.units,
-                pulled_at_raw: r.pulled_at_raw.clone(),
-                api_name: r.api_name.clone(),
-                raw_json: r.raw_json.clone(),
-            })
-            .collect();
-        let outcome = db
-            .merge_pool_snapshot(&account_id, pool_type_id, &normalized, &source, &seen_at)
-            .map_err(|_| "db_error".to_string())?;
-        added += outcome.inserted;
-        skipped += outcome.skipped;
-    }
-
-    for account_id in &affected {
+    for account_id in &outcome.affected_account_ids {
         let _ = state.inner().recompute_account(account_id);
     }
     state.pending_imports.lock().remove(&import_id);
     let _ = app.emit(
         "records://updated",
-        serde_json::json!({"accountIds": affected}),
+        serde_json::json!({"accountIds": outcome.affected_account_ids}),
     );
     Ok(ApplyImportResultDto {
-        added,
-        skipped,
-        invalid_skipped: parsed.invalid_records,
-        accounts_created,
-        account_ids: affected,
+        added: outcome.added,
+        skipped: outcome.skipped,
+        invalid_skipped: outcome.invalid_skipped,
+        accounts_created: outcome.accounts_created,
+        account_ids: outcome.affected_account_ids,
+        account_results: outcome
+            .accounts
+            .into_iter()
+            .map(|entry| dto::ImportAccountResultDto {
+                label: entry.account.label.clone(),
+                region: entry.account.region.clone(),
+                player_id_masked: crate::diag::mask_identifier(&entry.account.player_id),
+                account_id: entry.account.id,
+                created: entry.created,
+            })
+            .collect(),
     })
 }
 
@@ -647,6 +542,7 @@ pub fn sync_legacy_assistant(
     state: State<'_, Shared>,
     account_id: String,
     source_path: Option<String>,
+    confirm_unverified_json: Option<bool>,
 ) -> Result<LegacySyncSummary, String> {
     let account = account_by_id(state.inner(), &account_id)?;
     let explicit = source_path
@@ -662,6 +558,12 @@ pub fn sync_legacy_assistant(
     if pools.is_empty() {
         return Err("旧版抽卡助手中没有可同步的记录。".into());
     }
+    let source_records_total: usize = pools.iter().map(|p| p.records.len()).sum();
+    crate::legacy::ensure_json_confirmed(
+        &source_kind,
+        confirm_unverified_json.unwrap_or(false),
+        source_records_total,
+    )?;
 
     let seen_at = crate::diag::now_utc_rfc3339();
     let mut pool_summaries = Vec::new();

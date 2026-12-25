@@ -910,12 +910,18 @@ pub struct SyncStateDto {
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ImportAccountPreviewDto {
+pub struct ImportGroupPreviewDto {
+    pub group_index: usize,
     pub label: String,
-    pub player_id_masked: String,
-    pub server_id_masked: String,
-    pub region: String,
+    pub player_id_masked: Option<String>,
+    pub server_id_masked: Option<String>,
+    pub region: Option<String>,
     pub record_count: usize,
+    pub duplicate_estimate: Option<usize>,
+    /// existing | new | needs_region | unidentified
+    pub match_status: String,
+    pub existing_account_id: Option<String>,
+    pub existing_account_label: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -924,12 +930,21 @@ pub struct ImportPreviewDto {
     pub import_id: String,
     pub format: String,
     pub format_label: String,
-    pub accounts: Vec<ImportAccountPreviewDto>,
+    pub groups: Vec<ImportGroupPreviewDto>,
     pub records_total: usize,
     pub invalid_records: usize,
     pub duplicate_estimate: usize,
     pub notes: Vec<String>,
-    pub requires_target_account: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportAccountResultDto {
+    pub account_id: String,
+    pub label: String,
+    pub region: String,
+    pub player_id_masked: String,
+    pub created: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -940,6 +955,7 @@ pub struct ApplyImportResultDto {
     pub invalid_skipped: usize,
     pub accounts_created: usize,
     pub account_ids: Vec<String>,
+    pub account_results: Vec<ImportAccountResultDto>,
 }
 
 // ---------- bundle loading ----------
@@ -1887,47 +1903,84 @@ pub fn build_sync_state(
 }
 
 pub fn build_import_preview(
-    _state: &AppState,
+    state: &AppState,
     import_id: String,
     parsed: &crate::import_export::ParsedImport,
-    duplicate_estimate: usize,
 ) -> ImportPreviewDto {
     let format_label = if parsed.format == crate::import_export::BACKUP_FORMAT {
         "本应用完整备份".to_string()
     } else {
         "WuWa Tracker 导出".to_string()
     };
-    let accounts: Vec<ImportAccountPreviewDto> = parsed
-        .accounts
-        .iter()
-        .map(|a| ImportAccountPreviewDto {
-            label: a.label.clone(),
-            player_id_masked: mask_identifier(&a.player_id),
-            server_id_masked: mask_identifier(&a.server_id),
-            region: a.region.clone(),
-            record_count: parsed
-                .records
-                .iter()
-                .filter(|r| {
-                    r.account_index
-                        == parsed
-                            .accounts
-                            .iter()
-                            .position(|x| x.player_id == a.player_id && x.server_id == a.server_id)
-                })
-                .count(),
-        })
-        .collect();
+    let mut duplicate_estimate = 0usize;
+    let mut groups = Vec::with_capacity(parsed.groups.len());
+    for (group_index, group) in parsed.groups.iter().enumerate() {
+        let record_count = parsed
+            .records
+            .iter()
+            .filter(|r| r.group_index == group_index)
+            .count();
+        let (player_id_masked, server_id_masked) = match &group.identity {
+            Some(identity) => (
+                Some(mask_identifier(&identity.player_id)),
+                Some(mask_identifier(&identity.server_id)),
+            ),
+            None => (None, None),
+        };
+
+        let mut match_status = "unidentified";
+        let mut existing_account_id = None;
+        let mut existing_account_label = None;
+        let mut group_duplicate_estimate = None;
+
+        if let Some(identity) = &group.identity {
+            let existing = state
+                .db
+                .find_account(&identity.player_id, &identity.server_id)
+                .ok()
+                .flatten();
+            if let Some(account) = existing {
+                match_status = "existing";
+                existing_account_id = Some(account.id.clone());
+                existing_account_label = Some(account.label.clone());
+                group_duplicate_estimate =
+                    crate::import_export::estimate_group_duplicates(&state.db, parsed, group_index);
+            } else {
+                match_status = if group.region.is_some() {
+                    "new"
+                } else {
+                    "needs_region"
+                };
+                group_duplicate_estimate = Some(0);
+            }
+            if let Some(count) = group_duplicate_estimate {
+                duplicate_estimate += count;
+            }
+        }
+
+        groups.push(ImportGroupPreviewDto {
+            group_index,
+            label: group.label.clone(),
+            player_id_masked,
+            server_id_masked,
+            region: group.region.clone(),
+            record_count,
+            duplicate_estimate: group_duplicate_estimate,
+            match_status: match_status.to_string(),
+            existing_account_id,
+            existing_account_label,
+        });
+    }
+
     ImportPreviewDto {
         import_id,
         format: parsed.format.clone(),
         format_label,
+        groups,
         records_total: parsed.records.len(),
         invalid_records: parsed.invalid_records,
         duplicate_estimate,
         notes: parsed.notes.clone(),
-        requires_target_account: parsed.accounts.is_empty(),
-        accounts,
     }
 }
 
@@ -2748,5 +2801,46 @@ mod tests {
         assert!(credits.sources.iter().any(|s| s.id == "nanoka"));
         assert!(!credits.removal.is_empty());
         assert!(!credits.updated_at.is_empty());
+    }
+
+    #[test]
+    fn import_preview_reports_identity_match_region_and_unidentified_groups() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = std::sync::Arc::new(
+            crate::db::Database::open(&dir.path().join("preview.sqlite3")).unwrap(),
+        );
+        let state = crate::state::AppState::new(dir.path().to_path_buf(), db).unwrap();
+        let existing = state
+            .db
+            .create_account("10001", "srv-1", "cn", "Asia/Shanghai", "主账号")
+            .unwrap();
+        let raw = serde_json::json!([
+            {"gachaType":1,"itemId":1211,"rarity":5,"name":"A","count":1,"time":"2026-01-15 10:00:00","playerId":"10001","serverId":"srv-1","region":"cn"},
+            {"gachaType":1,"itemId":1212,"rarity":5,"name":"B","count":1,"time":"2026-01-15 10:00:01","playerId":"20002","serverId":"srv-2"},
+            {"gachaType":1,"itemId":1213,"rarity":5,"name":"C","count":1,"time":"2026-01-15 10:00:02"}
+        ]);
+        let parsed = crate::import_export::parse_import_bytes(raw.to_string().as_bytes()).unwrap();
+        let preview = build_import_preview(&state, "import-1".to_string(), &parsed);
+        assert_eq!(preview.records_total, 3);
+        assert_eq!(preview.groups.len(), 3);
+
+        let matched = &preview.groups[0];
+        assert_eq!(matched.match_status, "existing");
+        assert_eq!(
+            matched.existing_account_id.as_deref(),
+            Some(existing.id.as_str())
+        );
+        assert_eq!(matched.existing_account_label.as_deref(), Some("主账号"));
+        assert_eq!(matched.duplicate_estimate, Some(0));
+
+        let needs_region = &preview.groups[1];
+        assert_eq!(needs_region.match_status, "needs_region");
+        assert!(needs_region.region.is_none());
+        assert_eq!(needs_region.duplicate_estimate, Some(0));
+
+        let unidentified = &preview.groups[2];
+        assert_eq!(unidentified.match_status, "unidentified");
+        assert!(unidentified.player_id_masked.is_none());
+        assert_eq!(unidentified.duplicate_estimate, None);
     }
 }

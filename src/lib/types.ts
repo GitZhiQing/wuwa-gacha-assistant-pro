@@ -399,24 +399,46 @@ export interface Overview {
   lastSync: SyncSummary | null;
 }
 
-export interface ImportAccountPreview {
+export type ImportGroupMatchStatus = "existing" | "new" | "needs_region" | "unidentified";
+
+export interface ImportGroupPreview {
+  groupIndex: number;
   label: string;
-  playerIdMasked: string;
-  serverIdMasked: string;
-  region: string;
+  playerIdMasked: string | null;
+  serverIdMasked: string | null;
+  region: string | null;
   recordCount: number;
+  duplicateEstimate: number | null;
+  matchStatus: ImportGroupMatchStatus;
+  existingAccountId: string | null;
+  existingAccountLabel: string | null;
 }
 
 export interface ImportPreview {
   importId: string;
   format: string;
   formatLabel: string;
-  accounts: ImportAccountPreview[];
+  groups: ImportGroupPreview[];
   recordsTotal: number;
   invalidRecords: number;
   duplicateEstimate: number;
   notes: string[];
-  requiresTargetAccount: boolean;
+}
+
+export interface ImportGroupSelection {
+  groupIndex: number;
+  region?: string | null;
+  targetAccountId?: string | null;
+  newAccountRegion?: string | null;
+  newAccountLabel?: string | null;
+}
+
+export interface ImportAccountResult {
+  accountId: string;
+  label: string;
+  region: string;
+  playerIdMasked: string;
+  created: boolean;
 }
 
 export interface ApplyImportResult {
@@ -425,6 +447,7 @@ export interface ApplyImportResult {
   invalidSkipped: number;
   accountsCreated: number;
   accountIds: string[];
+  accountResults: ImportAccountResult[];
 }
 
 export interface LegacyPoolSummary {

@@ -72,6 +72,19 @@ fn invalid_data(message: &str) -> String {
 
 /// Reads the old app's SQLite database. Only rows whose `user_id` equals the
 /// current account's game player id are imported.
+/// JSON snapshot folders do not carry a verifiable player id, so they require an
+/// explicit user confirmation before being merged into the active account.
+pub fn ensure_json_confirmed(
+    source_kind: &str,
+    confirm_unverified_json: bool,
+    records_total: usize,
+) -> Result<(), String> {
+    if source_kind == "json" && !confirm_unverified_json {
+        return Err(format!("legacy_json_unverified::{records_total}"));
+    }
+    Ok(())
+}
+
 pub fn read_legacy_db(path: &Path, player_id: &str) -> Result<Vec<LegacyPool>, String> {
     let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|e| format!("无法打开旧版抽卡助手数据库（可能被旧版应用占用）：{e}"))?;
@@ -396,5 +409,15 @@ mod tests {
         let (kind2, _, pools2) = load_from_path(&data, "whatever").unwrap();
         assert_eq!(kind2, "json");
         assert_eq!(pools2[0].records.len(), 2);
+    }
+
+    #[test]
+    fn json_snapshot_requires_explicit_confirmation_but_database_does_not() {
+        assert_eq!(
+            ensure_json_confirmed("json", false, 42).unwrap_err(),
+            "legacy_json_unverified::42"
+        );
+        assert!(ensure_json_confirmed("json", true, 42).is_ok());
+        assert!(ensure_json_confirmed("database", false, 42).is_ok());
     }
 }

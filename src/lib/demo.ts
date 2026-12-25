@@ -993,16 +993,29 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
     case "open_external":
       return undefined as T;
     case "preview_import": {
+      const anchor = state.accounts[0] ?? null;
       const preview: ImportPreview = {
         importId: "demo-import",
         format: "wuwa_tracker",
         formatLabel: "WuWa Tracker 导出",
-        accounts: [],
+        groups: [
+          {
+            groupIndex: 0,
+            label: "导入账号",
+            playerIdMasked: "••••2345",
+            serverIdMasked: "••••9f3a",
+            region: "cn",
+            recordCount: 12,
+            duplicateEstimate: anchor ? 2 : 0,
+            matchStatus: anchor ? "existing" : "new",
+            existingAccountId: anchor?.id ?? null,
+            existingAccountLabel: anchor?.label ?? null,
+          },
+        ],
         recordsTotal: 12,
         invalidRecords: 0,
-        duplicateEstimate: 2,
+        duplicateEstimate: anchor ? 2 : 0,
         notes: ["已识别 WuWa Tracker 导出格式；导入记录会标记来源并单独显示。"],
-        requiresTargetAccount: true,
       };
       return preview as T;
     }
@@ -1029,6 +1042,13 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
         invalidSkipped: 0,
         accountsCreated: 0,
         accountIds: state.accounts.map((a) => a.id),
+        accountResults: state.accounts.map((a) => ({
+          accountId: a.id,
+          label: a.label,
+          region: a.region,
+          playerIdMasked: a.playerIdMasked,
+          created: false,
+        })),
       };
       return result as T;
     }

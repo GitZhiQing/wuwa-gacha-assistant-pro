@@ -316,18 +316,21 @@ impl AppState {
     // ---------- links / accounts ----------
 
     pub fn pending_summary_for_link(&self, link: &GachaLink) -> PendingLinkSummary {
-        let (region, timezone) = self
-            .catalog
-            .read()
-            .catalog
-            .server(&link.server_id)
-            .map(|s| (Some(s.region.clone()), Some(s.timezone.clone())))
-            .unwrap_or((None, None));
         let existing = self
             .db
             .find_account(&link.player_id, &link.server_id)
             .ok()
             .flatten();
+        let (region, timezone) = match &existing {
+            Some(account) => (Some(account.region.clone()), Some(account.timezone.clone())),
+            None => self
+                .catalog
+                .read()
+                .catalog
+                .server(&link.server_id)
+                .map(|s| (Some(s.region.clone()), Some(s.timezone.clone())))
+                .unwrap_or((None, None)),
+        };
         let info = self.links.read();
         let captured_at = info
             .get_by_key(&link.account_key())
@@ -365,6 +368,28 @@ impl AppState {
             .write()
             .insert_link(link.clone(), origin, source_label);
 
+        let existing = self
+            .db
+            .find_account(&link.player_id, &link.server_id)
+            .ok()
+            .flatten();
+        if let Some(account) = existing {
+            let remember = self
+                .settings
+                .read()
+                .remember_link_accounts
+                .contains(&account.id);
+            if remember {
+                let _ = credentials::store_link(&key, link.expose_raw_url());
+            }
+            return IngestOutcome {
+                account_id: Some(account.id.clone()),
+                account_created: false,
+                known_region: Some(account.region.clone()),
+                known_timezone: Some(account.timezone.clone()),
+            };
+        }
+
         let server = self.catalog.read().catalog.server(&link.server_id).cloned();
         let Some(server) = server else {
             return IngestOutcome {
@@ -374,12 +399,6 @@ impl AppState {
                 known_timezone: None,
             };
         };
-        let existing = self
-            .db
-            .find_account(&link.player_id, &link.server_id)
-            .ok()
-            .flatten();
-        let created = existing.is_none();
         let label = if server.region == "cn" {
             "国服账号"
         } else {
@@ -412,7 +431,7 @@ impl AppState {
         }
         IngestOutcome {
             account_id: Some(account.id),
-            account_created: created,
+            account_created: true,
             known_region: Some(server.region),
             known_timezone: Some(server.timezone),
         }
@@ -439,23 +458,21 @@ impl AppState {
         let player_id = link_info.player_id.clone();
         let server_id = link_info.server_id.clone();
         let existed = self.db.find_account(&player_id, &server_id).ok().flatten();
-        let label = if region_norm == "cn" {
-            "国服账号"
-        } else {
-            "国际服账号"
+        let (account, created) = match existed {
+            Some(old) => (old, false),
+            None => {
+                let label = if region_norm == "cn" {
+                    "国服账号"
+                } else {
+                    "国际服账号"
+                };
+                let account = self
+                    .db
+                    .create_account(&player_id, &server_id, region_norm, tz, label)
+                    .map_err(|_| "db_error".to_string())?;
+                (account, true)
+            }
         };
-        let mut account = self
-            .db
-            .create_account(&player_id, &server_id, region_norm, tz, label)
-            .map_err(|_| "db_error".to_string())?;
-        if let Some(old) = &existed {
-            account = old.clone();
-            let _ = self
-                .db
-                .update_account_region_timezone(&account.id, region_norm, tz);
-            account.region = region_norm.to_string();
-            account.timezone = tz.to_string();
-        }
         if remember {
             let mut s = self.settings.write();
             if !s.remember_link_accounts.contains(&account.id) {
@@ -465,7 +482,9 @@ impl AppState {
             let _ = self.persist_settings();
             let _ = credentials::store_link(&key, link_info.expose_raw_url());
         }
-        let _ = self.recompute_account(&account.id);
+        if created {
+            let _ = self.recompute_account(&account.id);
+        }
         Ok(account)
     }
 
@@ -806,5 +825,78 @@ mod tests {
         assert_eq!(s.log_candidates, vec!["a".to_string()]);
         s.theme = "neon".into();
         assert!(s.validate().is_err());
+    }
+
+    fn test_link(player_id: &str, server_id: &str) -> GachaLink {
+        let raw = format!(
+            "https://aki-gm-resources.aki-game.com/aki/gacha/index.html#/record?svr_id={server_id}&player_id={player_id}&record_id=test-token&resources_id=1"
+        );
+        crate::link::parse_gacha_link(&raw).unwrap()
+    }
+
+    #[test]
+    fn existing_account_link_uses_account_identity_without_asking_or_overwriting() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Arc::new(Database::open(&dir.path().join("link-existing.sqlite3")).unwrap());
+        let state = AppState::new(dir.path().to_path_buf(), db).unwrap();
+        let account = state
+            .db
+            .create_account("10001", "srv-existing", "global", "UTC", "国际服账号")
+            .unwrap();
+        state
+            .set_account_timezone(&account.id, "Asia/Tokyo")
+            .unwrap();
+
+        let link = test_link("10001", "srv-existing");
+        let outcome = state.ingest_link(link.clone(), "manual", None);
+        assert_eq!(outcome.account_id.as_deref(), Some(account.id.as_str()));
+
+        let summary = state.pending_summary_for_link(&link);
+        assert!(summary.server_known);
+        assert_eq!(summary.region.as_deref(), Some("global"));
+        assert_eq!(summary.timezone.as_deref(), Some("Asia/Tokyo"));
+        assert_eq!(
+            summary.existing_account_id.as_deref(),
+            Some(account.id.as_str())
+        );
+
+        // Even if the user confirms a conflicting region, an existing account keeps
+        // its region and timezone.
+        let confirmed = state
+            .confirm_pending_link_region(&summary.pending_id, "cn", false)
+            .unwrap();
+        assert_eq!(confirmed.region, "global");
+        assert_eq!(confirmed.timezone, "Asia/Tokyo");
+        let stored = state.db.get_account(&account.id).unwrap().unwrap();
+        assert_eq!(stored.region, "global");
+        assert_eq!(stored.timezone, "Asia/Tokyo");
+        assert_eq!(state.db.list_accounts().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn new_link_still_requires_an_explicit_region_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Arc::new(Database::open(&dir.path().join("link-new.sqlite3")).unwrap());
+        let state = AppState::new(dir.path().to_path_buf(), db).unwrap();
+        let link = test_link("20002", "srv-new");
+        let outcome = state.ingest_link(link.clone(), "manual", None);
+        assert!(outcome.account_id.is_none());
+
+        let summary = state.pending_summary_for_link(&link);
+        assert!(!summary.server_known);
+        assert!(summary.existing_account_id.is_none());
+
+        let created = state
+            .confirm_pending_link_region(&summary.pending_id, "global", false)
+            .unwrap();
+        assert_eq!(created.player_id, "20002");
+        assert_eq!(created.server_id, "srv-new");
+        assert_eq!(created.region, "global");
+        assert_eq!(created.timezone, "UTC");
+
+        let again = state.ingest_link(link.clone(), "manual", None);
+        assert_eq!(again.account_id.as_deref(), Some(created.id.as_str()));
+        assert!(!again.account_created);
+        assert!(state.pending_summary_for_link(&link).server_known);
     }
 }

@@ -12,6 +12,7 @@ import type {
   CatalogStatus,
   Codex,
   GachaSummary,
+  ImportGroupSelection,
   ImportPreview,
   LegacySyncSummary,
   LogCandidate,
@@ -87,20 +88,20 @@ export const api = {
   exportBackup: (path: string) => call<void>("export_backup", { path }),
   exportShare: (accountId: string, path: string) =>
     call<void>("export_share", { accountId, path }),
-  syncLegacyAssistant: (accountId: string, sourcePath: string | null = null) =>
-    call<LegacySyncSummary>("sync_legacy_assistant", { accountId, sourcePath }),
+  syncLegacyAssistant: (
+    accountId: string,
+    sourcePath: string | null = null,
+    confirmUnverifiedJson = false,
+  ) =>
+    call<LegacySyncSummary>("sync_legacy_assistant", {
+      accountId,
+      sourcePath,
+      confirmUnverifiedJson,
+    }),
   previewImport: (path: string) => call<ImportPreview>("preview_import", { path }),
   discardImport: (importId: string) => call<void>("discard_import", { importId }),
-  applyImport: (
-    importId: string,
-    targetAccountId: string | null,
-    newAccountRegion: string | null = null,
-  ) =>
-    call<ApplyImportResult>("apply_import", {
-      importId,
-      targetAccountId,
-      newAccountRegion,
-    }),
+  applyImport: (importId: string, selections: ImportGroupSelection[]) =>
+    call<ApplyImportResult>("apply_import", { importId, selections }),
   openExternal: (url: string) => call<void>("open_external", { url }),
 };
 

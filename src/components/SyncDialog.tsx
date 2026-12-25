@@ -39,7 +39,7 @@ export function SyncDialog({
   initialChannel: SyncChannel;
   onClose: () => void;
 }) {
-  const { accountId, accounts, account, bootstrap } = useActiveAccount();
+  const { accountId, accounts, account, bootstrap, setAccountId } = useActiveAccount();
   const queryClient = useQueryClient();
   const toast = useToast();
   const [channel, setChannel] = useState<SyncChannel>(initialChannel);
@@ -354,10 +354,8 @@ export function SyncDialog({
                 </div>
                 <ImportPanel
                   accounts={accounts}
-                  onDone={() => {
-                    invalidate();
-                    toast.push("导入完成。", "success");
-                  }}
+                  onDone={() => invalidate()}
+                  onSwitchAccount={setAccountId}
                 />
               </>
             )}
