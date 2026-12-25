@@ -21,7 +21,13 @@
     "data:audit": "node tools/data-pipeline/audit.mjs",
     "data:update": "node scripts/update-data.mjs",
     "test:data": "node --test tools/data-pipeline/tests/*.test.mjs",
-    "data:build": "node scripts/refresh-and-build.mjs"
+    "data:build": "node scripts/refresh-and-build.mjs",
+    "release:prepare": "node scripts/release.mjs prepare",
+    "release:check": "node scripts/release.mjs check",
+    "release:ship": "node scripts/release.mjs ship",
+    "release:wait": "node scripts/release.mjs wait",
+    "release:abort": "node scripts/release.mjs abort",
+    "test:release": "node --test scripts/release.test.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.0",

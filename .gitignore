@@ -6,6 +6,7 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 coverage/
+release-artifacts/
 
 # Build-time data cache / local agent state
 .cache/

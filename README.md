@@ -60,9 +60,15 @@
 
 **系统要求**：Windows 10 / 11（WebView2 Runtime，Windows 11 已自带）
 
-1. 前往 [Releases](../../releases) 下载最新版本；若暂未发布安装包，可按文末「从源码运行」自行构建
+1. 前往 [Releases](../../releases) 下载最新版本：
+   - **安装版** `wuwa-gacha-assistant-vX.Y.Z-windows-x64-setup.exe`：双击安装，适合大多数玩家。
+   - **便携版** `wuwa-gacha-assistant-vX.Y.Z-windows-x64-portable.zip`：解压后运行 `鸣潮抽卡助手.exe`，无需安装。
 2. 打开应用，点击右上角 **同步记录**
 3. 选择适合你的同步方式，完成后回到 **抽卡分析** 查看统计
+
+- 安装版与便携版共用 `%APPDATA%\com.wuwa.gacha-assistant\wuwa-gacha-assistant.sqlite3` 中的数据；覆盖安装或替换新版 exe 不会清除抽卡记录。便携版只是免安装，不是把数据放在程序目录。
+- 当前发布包未进行代码签名，首次运行时 Windows SmartScreen 可能提示“未知发布者”；可在 Release 附件中用 `SHA256SUMS.txt` 核对安装包或便携 zip 的 SHA-256。
+- 暂未发布安装包时，可按文末「从源码运行」自行构建。
 
 ### 选择同步方式
 
@@ -123,6 +129,7 @@ npm run data:update -- --online --build  # 更新数据并构建 debug exe
 
 - 架构与目录说明：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - 新版本数据更新手册：[docs/VERSION_UPDATE.md](docs/VERSION_UPDATE.md)
+- 应用发版与 Release Notes 手册：[docs/RELEASE.md](docs/RELEASE.md)
 - 仓库已包含生成好的卡池快照与内置素材，克隆后可直接构建；如需重新生成素材，请运行 `npm run data:refresh`（构建期需要联网）。
 
 </details>
