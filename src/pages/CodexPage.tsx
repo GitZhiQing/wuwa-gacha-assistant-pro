@@ -57,12 +57,11 @@ function BannerGalleryCard({ banner, onOpen }: { banner: Banner; onOpen: () => v
         {banner.phase === "current" && <span className="banner-countdown-tag">{bannerAvailability(banner)}</span>}
       </button>
       <div className="banner-card-body">
-        <div className="banner-card-tag-row">
-          <span className="pill pill-teal">{banner.poolTypeName}</span>
-          <span className="pill pill-version">{banner.version === STANDARD_VERSION ? "常驻" : `${banner.version} 版本`}</span>
-          <span className="pill pill-gold">{banner.runKindLabel}</span>
-        </div>
         <h3>{banner.title}</h3>
+        <p className="banner-card-meta">
+          {banner.poolTypeName} · {banner.version === STANDARD_VERSION ? "常驻" : `${banner.version} 版本`}
+          {!isStandard && ` · ${banner.runKindLabel}`}
+        </p>
         <p className="banner-card-date">
           <CalendarDays size={13} aria-hidden />
           {formatDateRange(banner.startsAt, banner.endsAt)}
@@ -82,12 +81,6 @@ function BannerGalleryCard({ banner, onOpen }: { banner: Banner; onOpen: () => v
             </div>
           ))}
         </div>
-        {banner.featuredFourStars.length > 0 && (
-          <p className="banner-card-four">
-            四星：{banner.featuredFourStars.map((item) => item.name).join("、")}
-          </p>
-        )}
-        {isStandard && <p className="banner-card-four">常驻名单 · 无 UP 与歪卡</p>}
       </div>
     </article>
   );
@@ -223,36 +216,35 @@ export function CodexPage() {
   const header = (
     <PageHeader
       title="卡池图鉴"
-      subtitle={
+      meta={
         codexQuery.data
           ? `收录 ${codexQuery.data.banners.length} 个卡池 · ${codexQuery.data.resources.length} 个角色与武器 · 游戏版本 ${codexQuery.data.gameVersion || "—"}`
-          : "查看当期与历史卡池、角色立绘与武器图标。"
-      }
-      actions={
-        <>
-          <div className="codex-tabs" role="tablist" aria-label="图鉴类别">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "banners"}
-              className={`codex-tab ${tab === "banners" ? "is-active" : ""}`}
-              onClick={() => setTab("banners")}
-            >
-              卡池
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "resources"}
-              className={`codex-tab ${tab === "resources" ? "is-active" : ""}`}
-              onClick={() => setTab("resources")}
-            >
-              角色与武器
-            </button>
-          </div>
-        </>
+          : undefined
       }
     />
+  );
+
+  const tabs = (
+    <div className="codex-tabs" role="tablist" aria-label="图鉴类别">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === "banners"}
+        className={`codex-tab ${tab === "banners" ? "is-active" : ""}`}
+        onClick={() => setTab("banners")}
+      >
+        卡池
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === "resources"}
+        className={`codex-tab ${tab === "resources" ? "is-active" : ""}`}
+        onClick={() => setTab("resources")}
+      >
+        角色与武器
+      </button>
+    </div>
   );
 
   if (!accountId || !account) {
@@ -261,7 +253,7 @@ export function CodexPage() {
         {header}
         <EmptyState
           title="连接账号后查看卡池图鉴"
-          description="卡池排期、角色立绘与武器图标已随应用内置，连接账号后会按你所在区服展示。"
+          description="卡池排期与角色武器图已内置，连接账号后按所在区服展示。"
           action={
             <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
               同步记录
@@ -297,6 +289,7 @@ export function CodexPage() {
   return (
     <div className="page codex-page">
       {header}
+      <div className="codex-toolbar">{tabs}</div>
 
       {tab === "banners" && (
         <section className="codex-panel">

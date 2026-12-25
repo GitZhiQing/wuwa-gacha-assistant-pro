@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
-import { Check, Info, X, AlertTriangle, LoaderCircle } from "lucide-react";
+import { Check, ChevronDown, Info, X, AlertTriangle, LoaderCircle } from "lucide-react";
 import type { Inference, Pity } from "../lib/types";
 import { guaranteeLabel, inferenceLabel, inferenceTone, ruleStatusTone } from "../lib/format";
 
@@ -86,28 +86,166 @@ export function Spinner({ label = "加载中" }: { label?: string }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, subtitle, actions }: { eyebrow?: string; title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({ title, meta, actions }: { title: string; meta?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="page-header">
       <div>
-        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         <h1 className="page-title">{title}</h1>
-        {subtitle && <p className="page-subtitle">{subtitle}</p>}
+        {meta && <div className="page-meta">{meta}</div>}
       </div>
       {actions && <div className="page-actions">{actions}</div>}
     </header>
   );
 }
 
-export function SectionHeading({ title, hint, actions }: { title: string; hint?: ReactNode; actions?: ReactNode }) {
+export function SectionHeading({ id, title, actions }: { id?: string; title: string; actions?: ReactNode }) {
   return (
     <div className="section-heading">
-      <div>
-        <h2>{title}</h2>
-        {hint && <p className="section-hint">{hint}</p>}
-      </div>
+      <h2 id={id}>{title}</h2>
       {actions && <div className="section-actions">{actions}</div>}
     </div>
+  );
+}
+
+/* ---------------- popovers / menus ---------------- */
+
+export function InfoHint({ label, children, align = "start" }: { label: string; children: ReactNode; align?: "start" | "end" }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const ref = useRef<HTMLSpanElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <span className={`info-hint ${align === "end" ? "is-end" : ""}`} ref={ref}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="info-hint-trigger"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Info size={13} aria-hidden />
+      </button>
+      {open && (
+        <span id={id} role="tooltip" className="info-hint-pop">
+          {children}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function ActionMenu({
+  label,
+  icon,
+  align = "end",
+  variant = "secondary",
+  size = "sm",
+  disabled,
+  children,
+}: {
+  label: string;
+  icon?: ReactNode;
+  align?: "start" | "end";
+  variant?: "primary" | "secondary" | "ghost";
+  size?: "md" | "sm";
+  disabled?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div className={`action-menu ${align === "start" ? "is-start" : ""}`} ref={ref}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`btn btn-${variant} ${size === "sm" ? "btn-sm" : ""} action-menu-trigger`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {icon}
+        <span>{label}</span>
+        <ChevronDown size={14} aria-hidden />
+      </button>
+      {open && (
+        <div
+          className="action-menu-pop"
+          role="menu"
+          aria-label={label}
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest('[role="menuitem"]')) setOpen(false);
+          }}
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function MenuItem({
+  title,
+  description,
+  icon,
+  disabled,
+  onSelect,
+}: {
+  title: string;
+  description?: string;
+  icon?: ReactNode;
+  disabled?: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button type="button" role="menuitem" className="menu-item" disabled={disabled} onClick={onSelect}>
+      {icon && <span className="menu-item-icon" aria-hidden>{icon}</span>}
+      <span className="menu-item-copy">
+        <strong>{title}</strong>
+        {description && <span>{description}</span>}
+      </span>
+    </button>
   );
 }
 

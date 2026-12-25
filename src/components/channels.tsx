@@ -226,10 +226,12 @@ export function LogSourceManager({
   candidates,
   watchedPaths,
   compact = false,
+  showIntro = true,
 }: {
   candidates: LogCandidate[];
   watchedPaths: string[];
   compact?: boolean;
+  showIntro?: boolean;
 }) {
   const invalidate = useInvalidateAll();
   const toast = useToast();
@@ -277,12 +279,14 @@ export function LogSourceManager({
 
   return (
     <div className="log-manager">
-      <div className="log-instruction">
-        <div>
-          <strong>在游戏内打开一次 唤取 → 唤取记录，然后回到助手。</strong>
-          <p>应用只读监听本地日志，不会修改或锁定游戏文件；识别到唤取记录链接后会自动提示同步。</p>
+      {showIntro && (
+        <div className="log-instruction">
+          <div>
+            <strong>在游戏内打开一次 唤取 → 唤取记录，然后回到助手。</strong>
+            <p>应用只读监听本地日志，不会修改或锁定游戏文件；识别到唤取记录链接后会自动提示同步。</p>
+          </div>
         </div>
-      </div>
+      )}
       {candidates.length === 0 ? (
         <InlineNotice tone="neutral" title="尚未找到游戏日志">
           自动发现失败时，可以手动选择游戏目录或日志文件。
@@ -394,9 +398,6 @@ export function ManualLinkForm({ onCaptured }: { onCaptured?: (pending: PendingL
         <Button variant="primary" icon={<Link2 size={16} />} loading={busy} onClick={submit}>
           校验并捕获
         </Button>
-        <span className="field-hint">
-          只接受官方唤取记录链接；链接仅在本机校验，不会打开链接本身，也不会写入日志或数据库。
-        </span>
       </div>
     </div>
   );
@@ -571,7 +572,6 @@ export function ImportPanel({
   onSwitchAccount?: (accountId: string) => void;
 }) {
   const invalidate = useInvalidateAll();
-  const toast = useToast();
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [choices, setChoices] = useState<Record<number, ImportGroupChoice>>({});
   const [lastResult, setLastResult] = useState<ApplyImportResult | null>(null);
@@ -673,8 +673,6 @@ export function ImportPanel({
     try {
       const result = await api.applyImport(preview.importId, selections);
       invalidate();
-      const summary = `导入完成：新增 ${result.added} 条，跳过 ${result.skipped} 条重复${result.invalidSkipped ? `，忽略 ${result.invalidSkipped} 条无效记录` : ""}；匹配 ${result.accountResults.length - result.accountsCreated} 个账号，新建 ${result.accountsCreated} 个账号。`;
-      toast.push(summary, "success");
       setPreview(null);
       setChoices({});
       setLastResult(result);
@@ -699,9 +697,6 @@ export function ImportPanel({
 
   return (
     <div className="import-panel">
-      <p className="body-text">
-        支持本应用完整备份与已登记的 WuWa Tracker 导出；每种格式独立适配，未登记格式会被拒绝。导入前会展示预检结果和变更摘要。
-      </p>
       {error && !preview && (
         <InlineNotice tone="danger" title="无法读取该文件">
           {error}
@@ -710,7 +705,6 @@ export function ImportPanel({
       <Button variant="secondary" icon={<Upload size={16} />} loading={loading} onClick={chooseFile}>
         选择文件并预检
       </Button>
-      <p className="field-hint">导入文件不会修改原文件；分享用脱敏导出不含账号标识，不能作为备份导入。</p>
 
       {lastResult && (
         <div className="import-result">

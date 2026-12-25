@@ -211,12 +211,12 @@ export function BannerDetailModal({
         <BannerCover banner={banner} eager className="banner-modal-cover" />
         <div className="banner-modal-tags">
           <span className="pill pill-teal">{banner.poolTypeName}</span>
-          <span className="pill pill-version">{banner.version === "常驻" ? "常驻" : `${banner.version} 版本`}</span>
           <span className={`pill ${banner.phase === "current" ? "pill-live" : ""}`}>{bannerPhaseLabel(banner.phase)}</span>
           {banner.phase === "current" && <span className="muted small">{bannerAvailability(banner)}</span>}
-          <span className="pill pill-gold">{banner.runKindLabel}</span>
         </div>
-        <p className="banner-modal-dates">{formatDateRange(banner.startsAt, banner.endsAt)}</p>
+        <p className="banner-modal-dates">
+          {banner.version === "常驻" ? "常驻" : `${banner.version} 版本`} · {banner.runKindLabel} · {formatDateRange(banner.startsAt, banner.endsAt)}
+        </p>
 
         <div className="modal-section">
           <h3>{fiveLabel}</h3>
@@ -267,11 +267,13 @@ export function BannerDetailModal({
         )}
 
         <div className="modal-section modal-rule">
-          <h3>规则说明</h3>
+          <div className="modal-rule-head">
+            <h3>规则说明</h3>
+            <span className="badge badge-neutral">
+              {banner.verification === "confirmed" ? banner.ruleStatusLabel : "资料待确认"}
+            </span>
+          </div>
           <p>{ruleSummaryText(banner)}</p>
-          <p className="field-hint">
-            资料状态：{banner.verification === "confirmed" ? "官方公告已确认" : "待确认"} · 规则状态：{banner.ruleStatusLabel}
-          </p>
         </div>
 
         {banner.sources.length > 0 && (
@@ -319,7 +321,6 @@ export function ResourceDetailModal({
         </div>
         <div className="resource-modal-info">
           <div className="resource-modal-title">
-            <h3>{resource.name}</h3>
             <span className="muted small">{resource.nameEn}</span>
           </div>
           <div className="resource-modal-tags">
@@ -338,7 +339,7 @@ export function ResourceDetailModal({
                 ))}
               </ul>
             ) : (
-              <p className="muted small">暂无关联卡池（可能为常驻或未在卡池中单独列出）。</p>
+              <p className="muted small">暂无关联卡池。</p>
             )}
           </div>
         </div>

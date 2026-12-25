@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, CalendarDays, ChevronRight, Download, RefreshCw, Sparkles } from "lucide-react";
+import { CalendarDays, Download, RefreshCw } from "lucide-react";
 import { api, errorText } from "../lib/api";
 import { useActiveAccount, useSyncDialog } from "../lib/app-context";
 import {
@@ -26,6 +25,7 @@ import {
 import {
   Button,
   EmptyState,
+  InfoHint,
   InlineNotice,
   PageHeader,
   Spinner,
@@ -59,68 +59,67 @@ function upAvgText(stats: GachaStats): string {
   return "—";
 }
 
-function groupSubtitle(group: GachaGroup): string {
-  if (group.key === "standard") return "常驻池不计歪";
-  if (group.ruleStatus !== "confirmed") return "规则待确认，仅计出卡";
-  if (group.key === "featured-weapon" || group.key === "collab-weapon") return "必出 UP，不歪";
-  return "";
-}
-
-function SummaryTile({
-  group,
-  active,
+function PoolSummaryTable({
+  groups,
+  activeKey,
   onSelect,
 }: {
-  group: GachaGroup;
-  active: boolean;
-  onSelect: () => void;
+  groups: GachaGroup[];
+  activeKey: string;
+  onSelect: (key: string) => void;
 }) {
-  const stats = group.stats;
-  const provisional = group.ruleStatus !== "confirmed";
-  const standard = group.key === "standard";
   return (
-    <button
-      type="button"
-      className={`summary-tile ${active ? "is-active" : ""}`}
-      onClick={onSelect}
-      aria-pressed={active}
-    >
-      <div className="summary-tile-head">
-        <span className="summary-tile-label">{group.label}</span>
-        {active && <span className="summary-tile-dot" aria-hidden />}
-      </div>
-      <div className="summary-tile-pulls">
-        <strong className="num">{formatNumber(stats.totalPulls)}</strong>
-        <span>抽</span>
-      </div>
-      <div className="summary-tile-stats">
-        <div>
-          <span className="summary-stat-value num">
-            {formatNumber(stats.fiveStarCount)}
-            {!provisional && !standard && (
-              <>
-                <em>/</em>
-                <b className={stats.lossCount > 0 ? "is-loss" : ""}>{formatNumber(stats.lossCount)}</b>
-              </>
-            )}
-          </span>
-          <span className="summary-stat-label">
-            {standard ? "出卡数" : provisional ? "出卡数" : "出卡 / 歪"}
-          </span>
-        </div>
-        <div>
-          <span className="summary-stat-value num">
-            {standard || provisional ? (
-              <span className="summary-stat-muted">{standard ? "—" : "待确认"}</span>
-            ) : (
-              upAvgText(stats)
-            )}
-          </span>
-          <span className="summary-stat-label">UP 平均</span>
-        </div>
-      </div>
-      {groupSubtitle(group) && <span className="summary-tile-note">{groupSubtitle(group)}</span>}
-    </button>
+    <section className="pool-table-card card" aria-label="卡池统计">
+      <table className="pool-table">
+        <thead>
+          <tr>
+            <th scope="col">卡池</th>
+            <th scope="col">抽数</th>
+            <th scope="col">出卡</th>
+            <th scope="col">歪</th>
+            <th scope="col">UP 平均</th>
+          </tr>
+        </thead>
+        <tbody>
+          {groups.map((group) => {
+            const stats = group.stats;
+            const active = group.key === activeKey;
+            const provisional = group.ruleStatus !== "confirmed";
+            const standard = group.key === "standard";
+            const hideLoss = provisional || standard;
+            return (
+              <tr key={group.key} className={active ? "is-active" : ""}>
+                <th scope="row">
+                  <div className="pool-row-label">
+                    <button
+                      type="button"
+                      className="pool-row-button"
+                      aria-pressed={active}
+                      onClick={() => onSelect(group.key)}
+                    >
+                      {group.label}
+                    </button>
+                    {provisional && (
+                      <InfoHint label={`${group.label}统计口径`}>
+                        特殊池目前只统计抽数与出卡，不推断歪与 UP 平均；规则确认后自动更新。
+                      </InfoHint>
+                    )}
+                  </div>
+                </th>
+                <td className="num">{formatNumber(stats.totalPulls)}</td>
+                <td className="num">{formatNumber(stats.fiveStarCount)}</td>
+                <td className={`num ${!hideLoss && stats.lossCount > 0 ? "is-loss" : ""}`}>
+                  {hideLoss ? "—" : formatNumber(stats.lossCount)}
+                </td>
+                <td className="num">
+                  {provisional ? "待确认" : standard ? "—" : upAvgText(stats)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }
 
@@ -148,9 +147,6 @@ function CurrentBannerCard({
     <section className="side-card current-banner-card" aria-label="当期卡池">
       <div className="side-card-head">
         <h2>当期卡池</h2>
-        <Link to="/codex" className="link-btn">
-          全部卡池 <ChevronRight size={14} aria-hidden />
-        </Link>
       </div>
       <div className="side-tabs" role="tablist" aria-label="当期卡池类别">
         {availableTabs.map((item) => (
@@ -169,29 +165,25 @@ function CurrentBannerCard({
           </button>
         ))}
       </div>
-      <button type="button" className="current-banner-cover-btn" onClick={() => onOpen(banner)} aria-label={`查看 ${banner.title} 详情`}>
+      <div className="current-banner-cover">
         <BannerCover banner={banner} eager className="side-cover" />
-        <span className="current-banner-phase">{banner.phase === "current" ? bannerAvailability(banner) : banner.phase === "upcoming" ? "即将开放" : "已结束"}</span>
-      </button>
+        <span className="current-banner-phase">
+          {banner.phase === "current" ? bannerAvailability(banner) : banner.phase === "upcoming" ? "即将开放" : "已结束"}
+        </span>
+      </div>
       {tab.items.length > 1 && (
-        <div className="banner-picks" role="tablist" aria-label="同类别卡池">
+        <select
+          className="select banner-pick-select"
+          aria-label="选择同类别卡池"
+          value={banner.id}
+          onChange={(event) => setPickId(event.target.value)}
+        >
           {tab.items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`banner-pick ${item.id === banner.id ? "is-active" : ""}`}
-              onClick={() => setPickId(item.id)}
-              title={item.title}
-            >
-              {item.title}
-            </button>
+            <option key={item.id} value={item.id}>{item.title}</option>
           ))}
-        </div>
+        </select>
       )}
       <h3 className="current-banner-title">{banner.title}</h3>
-      <p className="current-banner-meta">
-        {banner.poolTypeName} · {banner.phase === "current" ? bannerAvailability(banner) : formatDateTime(banner.endsAt).slice(0, 10)}
-      </p>
       <div className="current-banner-up">
         {banner.featuredFiveStars.slice(0, 3).map((item) => (
           <div key={item.id} className="current-up-person">
@@ -207,14 +199,9 @@ function CurrentBannerCard({
           </div>
         ))}
       </div>
-      {banner.featuredFourStars.length > 0 && (
-        <p className="current-banner-four">
-          四星 UP：{banner.featuredFourStars.map((item) => item.name).join("、")}
-        </p>
-      )}
-      <button type="button" className="btn btn-secondary btn-sm current-banner-detail" onClick={() => onOpen(banner)}>
+      <Button variant="secondary" size="sm" className="current-banner-detail" onClick={() => onOpen(banner)}>
         {isStandard ? "查看名单与规则" : "查看 UP 与规则"}
-      </button>
+      </Button>
     </section>
   );
 }
@@ -255,20 +242,17 @@ function PityPanel({ groups }: { groups: GachaGroup[] }) {
               <div className="pity-progress" aria-hidden>
                 <div className={`pity-progress-fill ${min !== null && current === null ? "is-min" : ""}`} style={{ width: `${pct}%` }} />
               </div>
-              <div className="pity-row-foot">
-                {!confirmed ? (
-                  <span className="muted small">该池仅统计抽数与出卡</span>
-                ) : group.guarantee ? (
-                  <span className="pity-guarantee">
-                    下一金：{group.guarantee === "small" ? "小保底（50/50）" : guaranteeLabel(group.guarantee)}
-                  </span>
-                ) : (
-                  <span className="muted small">下一金状态待确认</span>
-                )}
-                {confirmed && current !== null && (
-                  <span className="muted small">距保底 {Math.max(0, hard - current)} 抽</span>
-                )}
-              </div>
+              {confirmed && (
+                <div className="pity-row-foot">
+                  {group.guarantee ? (
+                    <span className="pity-guarantee">
+                      下一金：{group.guarantee === "small" ? "小保底（50/50）" : guaranteeLabel(group.guarantee)}
+                    </span>
+                  ) : (
+                    <span className="muted small">下一金状态待确认</span>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
@@ -327,25 +311,23 @@ export function AnalysisPage() {
   if (!accountId || !account) {
     return (
       <div className="page analysis-page">
-        <PageHeader title="抽卡分析" subtitle="同步你的抽卡记录，查看每个卡池的出卡、歪卡与保底进度。" />
-        <div className="first-run-card card">
-          <div className="first-run-art" aria-hidden>
-            <Sparkles size={34} />
-          </div>
-          <h2>从第一次唤取记录开始</h2>
-          <p>
-            在游戏里打开一次 <strong>唤取 → 唤取记录</strong>，回到这里点击“同步记录”，应用会自动识别并读取你的抽卡记录。也可以导入已有记录。
-          </p>
-          <div className="first-run-actions">
+        <PageHeader title="抽卡分析" />
+        <EmptyState
+          title="从第一次唤取记录开始"
+          description={<><strong>唤取 → 唤取记录</strong> 打开一次后同步，或导入已有记录。</>}
+          action={
             <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
               同步记录
             </Button>
+          }
+          secondary={
             <Button variant="secondary" icon={<Download size={16} />} onClick={() => openSync("file")}>
               导入已有记录
             </Button>
-          </div>
-          <p className="field-hint">不读取账号密码、不抓包、不修改游戏文件；记录只保存在本机。</p>
-        </div>
+          }
+        >
+          <p className="field-hint">不读取账号密码，不抓包；记录只保存在本机。</p>
+        </EmptyState>
       </div>
     );
   }
@@ -353,7 +335,7 @@ export function AnalysisPage() {
   if (summaryQuery.isPending) {
     return (
       <div className="page analysis-page">
-        <PageHeader eyebrow="抽卡分析" title="抽卡分析" />
+        <PageHeader title="抽卡分析" />
         <Spinner label="正在整理抽卡记录…" />
       </div>
     );
@@ -361,7 +343,7 @@ export function AnalysisPage() {
   if (summaryQuery.isError || !summaryQuery.data) {
     return (
       <div className="page analysis-page">
-        <PageHeader eyebrow="抽卡分析" title="抽卡分析" />
+        <PageHeader title="抽卡分析" />
         <InlineNotice tone="danger" title="无法读取抽卡统计">
           {errorText(summaryQuery.error)}
         </InlineNotice>
@@ -390,22 +372,19 @@ export function AnalysisPage() {
   const header = (
     <PageHeader
       title="抽卡分析"
-      subtitle={
+      meta={
         <>
-          {account.label} · {account.regionLabel} · 最近同步 {formatDateTime(account.lastFullSyncAt)}
+          最近同步 {formatDateTime(account.lastFullSyncAt)}
           <span className="dot-sep" aria-hidden> · </span>
           抽卡数据 {data.catalogVersion}
         </>
       }
       actions={
-        <>
-          <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
-            同步记录
-          </Button>
+        hasRecords ? (
           <Button variant="secondary" icon={<Download size={16} />} onClick={() => openSync("file")}>
             导入记录
           </Button>
-        </>
+        ) : undefined
       }
     />
   );
@@ -418,7 +397,7 @@ export function AnalysisPage() {
           <div className="analysis-main">
             <EmptyState
               title="还没有抽卡记录"
-              description="在游戏里打开一次 唤取 → 唤取记录，然后点击“同步记录”；也可以导入已有记录。同步完成后，这里会按卡池展示每个五星的抽数、歪卡与大保底情况。"
+              description={<><strong>唤取 → 唤取记录</strong> 打开一次后同步，或导入已有记录。</>}
               action={
                 <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
                   同步记录
@@ -476,12 +455,11 @@ export function AnalysisPage() {
           {coverageFrom && coverageTo && (
             <p className="analysis-coverage" aria-label="抽卡数据时间跨度">
               <CalendarDays size={15} aria-hidden />
-              <span>记录时间跨度</span>
               <strong>{coverageFrom === coverageTo ? coverageFrom : `${coverageFrom} 至 ${coverageTo}`}</strong>
               {data.spanDays !== null && data.spanDays !== undefined && (
                 <>
                   <span className="coverage-sep" aria-hidden>·</span>
-                  <span>共 {formatNumber(data.spanDays)} 天</span>
+                  <span>{formatNumber(data.spanDays)} 天</span>
                 </>
               )}
               <span className="coverage-sep" aria-hidden>·</span>
@@ -511,19 +489,14 @@ export function AnalysisPage() {
             </div>
           </section>
 
-          <section className="summary-tiles" aria-label="卡池统计">
-            {visibleGroups.map((group) => (
-              <SummaryTile
-                key={group.key}
-                group={group}
-                active={group.key === (activeGroup?.key ?? activeKey)}
-                onSelect={() => {
-                  setActiveKey(group.key);
-                  setExpandedId(null);
-                }}
-              />
-            ))}
-          </section>
+          <PoolSummaryTable
+            groups={visibleGroups}
+            activeKey={activeGroup?.key ?? activeKey}
+            onSelect={(key) => {
+              setActiveKey(key);
+              setExpandedId(null);
+            }}
+          />
 
           {unclassified > 0 && (
             <p className="analysis-note">
@@ -534,58 +507,28 @@ export function AnalysisPage() {
           {activeGroup && (
             <section className="history-panel card" aria-label={`${activeGroup.label}记录`}>
               <div className="history-head">
-                <div className="history-tabs" role="tablist" aria-label="卡池分组">
-                  {visibleGroups.map((group) => (
-                    <button
-                      key={group.key}
-                      type="button"
-                      role="tab"
-                      aria-selected={group.key === activeGroup.key}
-                      className={`history-tab ${group.key === activeGroup.key ? "is-active" : ""}`}
-                      onClick={() => {
-                        setActiveKey(group.key);
-                        setExpandedId(null);
-                      }}
-                    >
-                      {group.label}
-                      <span>{group.stats.fiveStarCount}</span>
-                    </button>
-                  ))}
+                <h3>{activeGroup.label}</h3>
+                <div className="history-head-actions">
+                  {activeGroup.ruleStatus !== "confirmed" && (
+                    <span className="badge badge-neutral">规则待确认</span>
+                  )}
+                  <label className="switch-row">
+                    <input type="checkbox" checked={showFour} onChange={(e) => setShowFour(e.target.checked)} />
+                    <span className="switch-track" aria-hidden />
+                    <span>显示四星</span>
+                  </label>
                 </div>
-                <label className="switch-row">
-                  <input type="checkbox" checked={showFour} onChange={(e) => setShowFour(e.target.checked)} />
-                  <span className="switch-track" aria-hidden />
-                  <span>显示四星</span>
-                </label>
-              </div>
-
-              <div className="history-subhead">
-                <div>
-                  <strong>{activeGroup.label}</strong>
-                  <span className="muted small">
-                    {formatNumber(activeGroup.stats.totalPulls)} 抽 · 出卡 {activeGroup.stats.fiveStarCount}
-                    {activeGroup.ruleStatus === "confirmed" && activeGroup.key !== "standard" && (
-                      <> · 歪 {activeGroup.stats.lossCount}</>
-                    )}
-                    {activeGroup.ruleStatus === "confirmed" && activeGroup.key !== "standard" && (
-                      <> · UP 平均 {upAvgText(activeGroup.stats)} 抽</>
-                    )}
-                  </span>
-                </div>
-                {activeGroup.ruleStatus !== "confirmed" && (
-                  <span className="badge badge-neutral">特殊池仅统计出卡</span>
-                )}
               </div>
 
               {activeGroup.fiveStars.length === 0 && (!showFour || activeGroup.otherRecords.length === 0) ? (
                 <div className="history-empty">
-                  <p>这个卡池分组下还没有记录。</p>
+                  <p>这个卡池下还没有记录。</p>
                 </div>
               ) : (
                 <ol className="gacha-list">{rendered}</ol>
               )}
               {showFour && activeGroup.fiveStars.length > 0 && activeGroup.otherRecords.length === 0 && (
-                <p className="field-hint history-four-hint">该分组暂无四星记录可展示。</p>
+                <p className="field-hint history-four-hint">暂无四星记录。</p>
               )}
             </section>
           )}
@@ -594,13 +537,6 @@ export function AnalysisPage() {
         <aside className="analysis-side">
           <CurrentBannerCard banners={data.currentBanners} onOpen={setModalBanner} />
           <PityPanel groups={data.groups} />
-          <Link to="/codex" className="side-link-card">
-            <div>
-              <strong>卡池图鉴</strong>
-              <span>查看全部当期与历史卡池、角色和武器</span>
-            </div>
-            <ArrowRight size={16} aria-hidden />
-          </Link>
         </aside>
       </div>
 

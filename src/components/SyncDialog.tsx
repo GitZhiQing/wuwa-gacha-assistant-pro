@@ -21,14 +21,22 @@ import {
   ManualLinkForm,
   PendingLinkCard,
 } from "./channels";
+import { SyncGuide, guideActiveStep } from "./SyncGuide";
 import { Button, ConfirmDialog, InlineNotice, Modal, useToast } from "./ui";
 
-const CHANNELS: Array<{ id: SyncChannel; label: string; icon: typeof FolderSearch }> = [
-  { id: "local", label: "本地日志", icon: FolderSearch },
+const CHANNELS: Array<{ id: SyncChannel; label: string; icon: typeof FolderSearch; recommended?: boolean }> = [
+  { id: "local", label: "本地日志", icon: FolderSearch, recommended: true },
   { id: "cloud", label: "云鸣潮", icon: Cloud },
   { id: "link", label: "粘贴链接", icon: Link2 },
   { id: "file", label: "导入文件", icon: FileUp },
 ];
+
+const INITIAL_GUIDE_STATE: Record<SyncChannel, boolean> = {
+  local: false,
+  cloud: false,
+  link: false,
+  file: false,
+};
 
 export function SyncDialog({
   open,
@@ -48,6 +56,7 @@ export function SyncDialog({
   const [cloudNotice, setCloudNotice] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [lastMessage, setLastMessage] = useState<{ result: string; message: string } | null>(null);
+  const [collapsedGuides, setCollapsedGuides] = useState<Record<SyncChannel, boolean>>(INITIAL_GUIDE_STATE);
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["bootstrap"] });
@@ -61,6 +70,7 @@ export function SyncDialog({
       setChannel(initialChannel);
       setSyncError(null);
       setLastMessage(null);
+      setCollapsedGuides(INITIAL_GUIDE_STATE);
     }
   }, [open, initialChannel]);
 
@@ -95,7 +105,6 @@ export function SyncDialog({
         "cloud://captured",
         () => {
           setCloudNotice(null);
-          setChannel("local");
           toast.push("已从云鸣潮页面捕获唤取记录链接，请在顶部确认并同步。", "success");
           invalidate();
         },
@@ -144,6 +153,10 @@ export function SyncDialog({
   const linkReady = data?.linkReady ?? Boolean(account && (account.hasActiveLink || account.hasRememberedLink));
   const syncBusy = Boolean(data?.syncBusy) || syncMutation.isPending;
   const cloudOpen = Boolean(cloud.open);
+  const activeStepFor = (target: SyncChannel) => guideActiveStep(target, Boolean(pending), cloudOpen);
+  const toggleGuide = (target: SyncChannel) => {
+    setCollapsedGuides((current) => ({ ...current, [target]: !current[target] }));
+  };
 
   async function openCloud() {
     setCloudBusy(true);
@@ -175,7 +188,7 @@ export function SyncDialog({
   if (!open) return null;
   return (
     <>
-      <Modal open={open} onClose={onClose} title={account ? `同步记录 · ${account.label}` : "同步记录"} width={820}>
+      <Modal open={open} onClose={onClose} title={account ? `获取抽卡记录 · ${account.label}` : "获取抽卡记录"} width={820}>
         <div className="sync-dialog">
           {account && (
             <div className="sync-dialog-status">
@@ -184,13 +197,13 @@ export function SyncDialog({
                 <span className="muted small">最近完整同步 {formatDateTime(account.lastFullSyncAt)}</span>
               </div>
               <div className="sync-dialog-status-actions">
-                {linkReady && (
+                {linkReady && !pending && (
                   <Button
                     variant="primary"
                     size="sm"
                     icon={<RefreshCw size={14} />}
                     loading={syncMutation.isPending}
-                    onClick={() => accountId && syncMutation.mutate(pending?.origin ?? "manual")}
+                    onClick={() => accountId && syncMutation.mutate("manual")}
                   >
                     立即同步
                   </Button>
@@ -253,6 +266,7 @@ export function SyncDialog({
                 >
                   <Icon size={15} aria-hidden />
                   <span>{item.label}</span>
+                  {item.recommended && <span className="sync-rec">推荐</span>}
                 </button>
               );
             })}
@@ -260,104 +274,80 @@ export function SyncDialog({
 
           <div className="sync-panel" role="tabpanel">
             {channel === "local" && (
-              <>
-                <div className="sync-panel-head">
-                  <div>
-                    <h3>本地日志（推荐）</h3>
-                    <p>在游戏里打开一次 唤取 → 唤取记录，应用会自动识别链接并提示同步。</p>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    icon={<RefreshCw size={14} />}
-                    onClick={async () => {
-                      try {
-                        await api.refreshLogCandidates();
-                        invalidate();
-                        toast.push("已重新扫描本地日志位置。", "info");
-                      } catch (err) {
-                        toast.push(errorText(err), "error");
-                      }
-                    }}
-                  >
-                    重新扫描日志
-                  </Button>
-                </div>
+              <SyncGuide
+                channel="local"
+                activeStep={activeStepFor("local")}
+                collapsed={collapsedGuides.local}
+                onToggle={() => toggleGuide("local")}
+              >
                 <LogSourceManager
                   candidates={data?.logCandidates ?? bootstrap.logCandidates}
                   watchedPaths={data?.watchedPaths ?? bootstrap.watchedPaths}
+                  showIntro={false}
                 />
-              </>
+              </SyncGuide>
             )}
 
             {channel === "cloud" && (
-              <>
-                <div className="sync-panel-head">
-                  <div>
-                    <h3>云鸣潮</h3>
-                    <p>没有本地客户端时使用。登录完全在官方页面内完成，应用不会读取账号、密码或验证码。</p>
-                  </div>
-                </div>
-                {cloudOpen ? (
-                  <div className="cloud-box">
-                    <div className="cloud-host">
-                      <MonitorSmartphone size={16} aria-hidden />
-                      <span>当前官方页面：</span>
-                      <strong>{cloud.host ?? "读取中…"}</strong>
-                    </div>
-                    {cloudNotice && (
-                      <InlineNotice tone="amber" icon={<TriangleAlert size={15} />} title="需要手动完成一步">
-                        {cloudNotice}
-                      </InlineNotice>
-                    )}
-                    <ol className="manual-steps">
-                      <li>在弹出的窗口中自行登录官方云鸣潮页面。</li>
-                      <li>点击 <strong>工具 → 唤取记录</strong>；应用会在识别到记录页后自动捕获链接。</li>
-                      <li>捕获后回到这里确认同步即可。</li>
-                    </ol>
-                    <Button variant="secondary" size="sm" onClick={closeCloud}>关闭云窗口</Button>
-                  </div>
-                ) : (
-                  <div className="cloud-box">
-                    <ul className="bullet-list cloud-notes">
-                      <li>云鸣潮不支持多端同时在线，在工具内登录可能挤掉其它云会话。</li>
-                      <li>应用使用独立隔离窗口，不与系统浏览器共享登录状态，关闭窗口即清理会话数据。</li>
-                      <li>只辅助进入“工具 → 唤取记录”，不会自动填写登录信息或跳过验证码。</li>
-                    </ul>
+              <SyncGuide
+                channel="cloud"
+                activeStep={activeStepFor("cloud")}
+                collapsed={collapsedGuides.cloud}
+                onToggle={() => toggleGuide("cloud")}
+              >
+                <div className="cloud-box">
+                  {cloudOpen ? (
+                    <>
+                      <div className="cloud-host">
+                        <MonitorSmartphone size={16} aria-hidden />
+                        <span>当前官方页面：</span>
+                        <strong>{cloud.host ?? "读取中…"}</strong>
+                      </div>
+                      {cloudNotice && (
+                        <InlineNotice tone="amber" icon={<TriangleAlert size={15} />} title="需要手动完成一步">
+                          {cloudNotice}
+                        </InlineNotice>
+                      )}
+                      <ol className="manual-steps">
+                        <li>在弹出的窗口中自行登录官方云鸣潮页面。</li>
+                        <li>点击 <strong>工具 → 唤取记录</strong>；应用会在识别到记录页后自动捕获链接。</li>
+                        <li>捕获后回到这里确认同步即可。</li>
+                      </ol>
+                      <Button variant="secondary" size="sm" onClick={closeCloud}>关闭云窗口</Button>
+                    </>
+                  ) : (
                     <Button variant="primary" icon={<Cloud size={16} />} onClick={() => setCloudConfirm(true)}>
                       打开云鸣潮窗口
                     </Button>
-                  </div>
-                )}
-              </>
+                  )}
+                </div>
+              </SyncGuide>
             )}
 
             {channel === "link" && (
-              <>
-                <div className="sync-panel-head">
-                  <div>
-                    <h3>粘贴官方链接</h3>
-                    <p>从游戏内复制的唤取记录链接可以直接粘贴到这里，只接受官方唤取记录链接。</p>
-                  </div>
-                </div>
+              <SyncGuide
+                channel="link"
+                activeStep={activeStepFor("link")}
+                collapsed={collapsedGuides.link}
+                onToggle={() => toggleGuide("link")}
+              >
                 <ManualLinkForm onCaptured={() => invalidate()} />
-              </>
+              </SyncGuide>
             )}
 
             {channel === "file" && (
-              <>
-                <div className="sync-panel-head">
-                  <div>
-                    <h3>导入已有记录</h3>
-                    <p>支持本应用完整备份或 WuWa Tracker 导出文件，导入前会展示预览。</p>
-                  </div>
-                </div>
+              <SyncGuide
+                channel="file"
+                activeStep={activeStepFor("file")}
+                collapsed={collapsedGuides.file}
+                onToggle={() => toggleGuide("file")}
+              >
                 <ImportPanel
                   accounts={accounts}
                   onDone={() => invalidate()}
                   onSwitchAccount={setAccountId}
                 />
-              </>
+              </SyncGuide>
             )}
           </div>
 

@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  ChevronDown,
   Download,
   FolderOpen,
   Globe,
   History,
   KeyRound,
+  Link2,
   Pencil,
   Plus,
-  RefreshCw,
   RotateCcw,
   Save,
   Trash2,
@@ -19,11 +19,14 @@ import { api, errorText, pickCatalogFile, pickLegacyAssistantSource, pickSavePat
 import { useActiveAccount, useSyncDialog } from "../lib/app-context";
 import { formatBytes, formatDateTime, formatNumber } from "../lib/format";
 import type { Account, Bootstrap, LegacySyncSummary, Settings } from "../lib/types";
-import { ImportPanel, LogSourceManager, SourceLinks } from "../components/channels";
+import { LogSourceManager, SourceLinks } from "../components/channels";
 import {
+  ActionMenu,
   Button,
   ConfirmDialog,
+  InfoHint,
   InlineNotice,
+  MenuItem,
   PageHeader,
   SectionHeading,
   useToast,
@@ -83,10 +86,14 @@ export function SettingsPage() {
   const [resetCatalogBusy, setResetCatalogBusy] = useState(false);
   const [artBusy, setArtBusy] = useState(false);
   const [legacyBusy, setLegacyBusy] = useState(false);
-  const [legacySummary, setLegacySummary] = useState<LegacySyncSummary | null>(null);
   const [legacyError, setLegacyError] = useState<string | null>(null);
   const [legacyJsonConfirm, setLegacyJsonConfirm] = useState<{ path: string | null; count: number } | null>(null);
+  const [expandedAccountId, setExpandedAccountId] = useState<string | null>(accountId);
   const currentAccount = accounts.find((account) => account.id === accountId) ?? null;
+
+  useEffect(() => {
+    setExpandedAccountId(accountId);
+  }, [accountId]);
 
   const invalidateAll = () => {
     void queryClient.invalidateQueries({ queryKey: ["bootstrap"] });
@@ -254,11 +261,10 @@ export function SettingsPage() {
     try {
       const summary = await requestLegacySync(options?.path ?? null, options?.confirmJson ?? false);
       if (!summary) return;
-      setLegacySummary(summary);
       invalidateAll();
       if (summary.inserted === 0) {
         toast.push(
-          `旧版数据此前已同步：本次没有新增记录（跳过重复 ${formatNumber(summary.skipped)} 条）。`,
+          `旧版助手数据已同步：没有新增记录，跳过重复 ${formatNumber(summary.skipped)} 条。`,
           "info",
         );
       } else {
@@ -268,9 +274,7 @@ export function SettingsPage() {
         );
       }
     } catch (err) {
-      const message = errorText(err).replace(/^legacy_not_found::/, "");
-      setLegacyError(message);
-      toast.push(message, "error");
+      setLegacyError(errorText(err).replace(/^legacy_not_found::/, ""));
     } finally {
       setLegacyBusy(false);
     }
@@ -342,346 +346,359 @@ export function SettingsPage() {
   const settings = bootstrap.settings;
   const credits = bootstrap.credits;
 
+  const shareTarget = currentAccount ?? accounts[0] ?? null;
+
   return (
     <div className="page settings-page">
-      <PageHeader eyebrow="偏好与数据" title="设置" subtitle="账号、同步、数据备份与素材来源。" />
+      <PageHeader title="设置" />
 
-      <div className="settings-stack">
-        <section className="card" aria-labelledby="settings-accounts-title">
-          <SectionHeading
-            title="账号"
-            hint="每个账号独立保存抽卡记录与同步状态。"
-            actions={
-              <Button variant="secondary" size="sm" icon={<Plus size={14} />} onClick={() => openSync("local")}>
-                连接新账号
-              </Button>
-            }
-          />
-          <h2 id="settings-accounts-title" className="sr-only">账号</h2>
-          {accounts.length === 0 ? (
-            <InlineNotice tone="neutral" title="还没有账号">
-              同步一次抽卡记录或导入已有记录后，这里会出现你的账号。
-            </InlineNotice>
-          ) : (
-            <div className="account-list">
-              {accounts.map((account) => {
-                const active = account.id === accountId;
-                const editing = editingId === account.id;
-                const tzOptions = COMMON_TIMEZONES.some((tz) => tz.value === account.timezone)
-                  ? COMMON_TIMEZONES
-                  : [{ value: account.timezone, label: account.timezone }, ...COMMON_TIMEZONES];
-                return (
-                  <article key={account.id} className={`account-card ${active ? "is-active" : ""}`}>
-                    <div className="account-card-head">
-                      <div className="account-title">
-                        {editing ? (
-                          <>
-                            <label className="sr-only" htmlFor={`label-${account.id}`}>账号名称</label>
-                            <input
-                              id={`label-${account.id}`}
-                              className="input"
-                              value={editLabel}
-                              maxLength={40}
-                              onChange={(e) => setEditLabel(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") labelMutation.mutate({ id: account.id, label: editLabel });
-                                if (e.key === "Escape") setEditingId(null);
-                              }}
-                              autoFocus
-                            />
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              icon={<Save size={14} />}
-                              loading={labelMutation.isPending}
-                              disabled={!editLabel.trim()}
-                              onClick={() => labelMutation.mutate({ id: account.id, label: editLabel })}
-                            >
-                              保存
-                            </Button>
-                            <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>取消</Button>
-                          </>
-                        ) : (
-                          <>
-                            <h3>{account.label}</h3>
-                            {active && <span className="badge badge-accent">当前账号</span>}
-                            <button
-                              type="button"
-                              className="icon-btn"
-                              aria-label={`编辑账号名称 ${account.label}`}
-                              onClick={() => {
-                                setEditingId(account.id);
-                                setEditLabel(account.label);
-                              }}
-                            >
-                              <Pencil size={14} aria-hidden />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                      <div className="account-badges">
-                        {account.hasActiveLink && <span className="badge badge-accent">链接就绪</span>}
-                        {account.rememberLinkEnabled && <span className="badge badge-accent"><KeyRound size={12} aria-hidden />已记住</span>}
-                        {!account.hasActiveLink && !account.rememberLinkEnabled && <span className="badge badge-neutral">需要重新捕获链接</span>}
-                      </div>
-                    </div>
-                    <p className="account-meta">
-                      {account.regionLabel} · 玩家 {account.playerIdMasked} · {formatNumber(account.recordCount)} 条记录 · 最近完整同步 {formatDateTime(account.lastFullSyncAt)}
-                    </p>
-                    <div className="account-timezone">
-                      <label htmlFor={`tz-${account.id}`} className="account-timezone-label">
-                        <Globe size={14} aria-hidden /> 记录时区
-                      </label>
-                      <select
-                        id={`tz-${account.id}`}
-                        className="select timezone-select"
-                        value={account.timezone}
-                        disabled={timezoneMutation.isPending}
-                        onChange={(e) => timezoneMutation.mutate({ id: account.id, timezone: e.target.value })}
+      <div className="settings-layout">
+        <div className="settings-main">
+          <section className="card" aria-labelledby="settings-accounts-title">
+            <SectionHeading
+              id="settings-accounts-title"
+              title="账号"
+              actions={
+                <Button variant="secondary" size="sm" icon={<Plus size={14} />} onClick={() => openSync("local")}>
+                  连接新账号
+                </Button>
+              }
+            />
+            {accounts.length === 0 ? (
+              <InlineNotice tone="neutral" title="还没有账号">
+                连接新账号或导入记录后，账号会显示在这里。
+              </InlineNotice>
+            ) : (
+              <div className="account-list">
+                {accounts.map((account) => {
+                  const active = account.id === accountId;
+                  const expanded = expandedAccountId === account.id;
+                  const editing = editingId === account.id;
+                  const tzOptions = COMMON_TIMEZONES.some((tz) => tz.value === account.timezone)
+                    ? COMMON_TIMEZONES
+                    : [{ value: account.timezone, label: account.timezone }, ...COMMON_TIMEZONES];
+                  return (
+                    <article key={account.id} className={`account-item ${active ? "is-active" : ""} ${expanded ? "is-expanded" : ""}`}>
+                      <button
+                        type="button"
+                        className="account-summary"
+                        aria-expanded={expanded}
+                        aria-controls={`account-body-${account.id}`}
+                        onClick={() => setExpandedAccountId(expanded ? null : account.id)}
                       >
-                        {tzOptions.map((tz) => (
-                          <option key={tz.value} value={tz.value}>{tz.label}</option>
-                        ))}
-                      </select>
-                      <span className="field-hint">用于把游戏内记录时间对齐到卡池开放时间；国际服默认 UTC，可按所在地区修正。</span>
-                    </div>
-                    <div className="account-controls">
-                      <label className="check-row">
-                        <input
-                          type="checkbox"
-                          checked={account.rememberLinkEnabled}
-                          disabled={rememberMutation.isPending}
-                          onChange={(e) => rememberMutation.mutate({ id: account.id, enabled: e.target.checked })}
-                        />
-                        <span>记住到失效（Windows 凭据管理器；不写入数据库、设置或导出）</span>
-                      </label>
-                      {account.hasRememberedLink && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          loading={clearRememberedMutation.isPending}
-                          onClick={() => clearRememberedMutation.mutate(account.id)}
-                        >
-                          清除已记住链接
-                        </Button>
+                        <span className={`account-status-dot ${active ? "is-current" : ""}`} aria-hidden />
+                        <span className="account-summary-copy">
+                          <strong>{account.label}</strong>
+                          <span>
+                            {account.regionLabel} · 玩家 {account.playerIdMasked} · {formatNumber(account.recordCount)} 条记录
+                          </span>
+                        </span>
+                        <span className="account-summary-side">
+                          {active && <span className="account-current">当前</span>}
+                          {account.hasRememberedLink && (
+                            <span className="account-remembered" title="已记住链接">
+                              <KeyRound size={13} aria-hidden />
+                              <span className="sr-only">已记住链接</span>
+                            </span>
+                          )}
+                          {!account.hasActiveLink && !account.hasRememberedLink && (
+                            <span className="account-offline">需重新连接</span>
+                          )}
+                          <ChevronDown size={15} className={`account-chevron ${expanded ? "is-open" : ""}`} aria-hidden />
+                        </span>
+                      </button>
+
+                      {expanded && (
+                        <div className="account-body" id={`account-body-${account.id}`}>
+                          <p className="account-last-sync">最近完整同步 {formatDateTime(account.lastFullSyncAt)}</p>
+
+                          <div className="account-field">
+                            <div className="account-field-label">
+                              <label htmlFor={`tz-${account.id}`}>
+                                <Globe size={14} aria-hidden /> 记录时区
+                              </label>
+                              <InfoHint label="记录时区说明">
+                                用于把游戏内记录时间对齐到卡池开放时间；国际服默认 UTC，可按所在地区修正。
+                              </InfoHint>
+                            </div>
+                            <select
+                              id={`tz-${account.id}`}
+                              className="select timezone-select"
+                              value={account.timezone}
+                              disabled={timezoneMutation.isPending}
+                              onChange={(e) => timezoneMutation.mutate({ id: account.id, timezone: e.target.value })}
+                            >
+                              {tzOptions.map((tz) => (
+                                <option key={tz.value} value={tz.value}>{tz.label}</option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="account-field account-remember-field">
+                            <div className="account-field-label">
+                              <label>
+                                <input
+                                  type="checkbox"
+                                  checked={account.rememberLinkEnabled}
+                                  disabled={rememberMutation.isPending}
+                                  onChange={(e) => rememberMutation.mutate({ id: account.id, enabled: e.target.checked })}
+                                />
+                                <span>记住链接</span>
+                              </label>
+                              <InfoHint label="记住链接说明">
+                                通过 Windows 凭据管理器保存到失效；不写入数据库、设置或导出。
+                              </InfoHint>
+                            </div>
+                            {account.hasRememberedLink && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                loading={clearRememberedMutation.isPending}
+                                onClick={() => clearRememberedMutation.mutate(account.id)}
+                              >
+                                清除已记住的链接
+                              </Button>
+                            )}
+                          </div>
+
+                          {editing && (
+                            <div className="account-rename">
+                              <label className="sr-only" htmlFor={`label-${account.id}`}>账号名称</label>
+                              <input
+                                id={`label-${account.id}`}
+                                className="input"
+                                value={editLabel}
+                                maxLength={40}
+                                onChange={(e) => setEditLabel(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") labelMutation.mutate({ id: account.id, label: editLabel });
+                                  if (e.key === "Escape") setEditingId(null);
+                                }}
+                                autoFocus
+                              />
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                icon={<Save size={14} />}
+                                loading={labelMutation.isPending}
+                                disabled={!editLabel.trim()}
+                                onClick={() => labelMutation.mutate({ id: account.id, label: editLabel })}
+                              >
+                                保存
+                              </Button>
+                              <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>取消</Button>
+                            </div>
+                          )}
+
+                          <div className="account-actions">
+                            {!editing && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                icon={<Pencil size={14} />}
+                                onClick={() => {
+                                  setEditingId(account.id);
+                                  setEditLabel(account.label);
+                                }}
+                              >
+                                重命名
+                              </Button>
+                            )}
+                            {!active && (
+                              <Button variant="ghost" size="sm" onClick={() => setAccountId(account.id)}>
+                                设为当前账号
+                              </Button>
+                            )}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              icon={<Trash2 size={14} />}
+                              className="account-delete"
+                              onClick={() => setDeleteTarget(account)}
+                            >
+                              删除账号
+                            </Button>
+                          </div>
+                        </div>
                       )}
-                    </div>
-                    <div className="account-actions">
-                      <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={() => void exportShare(account)}>
-                        导出脱敏数据
-                      </Button>
-                      {!active && (
-                        <Button variant="ghost" size="sm" onClick={() => setAccountId(account.id)}>
-                          切换为当前账号
-                        </Button>
-                      )}
-                      <Button variant="danger" size="sm" icon={<Trash2 size={14} />} onClick={() => setDeleteTarget(account)}>
-                        删除账号数据
-                      </Button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        <section className="card" aria-labelledby="settings-sync-title">
-          <SectionHeading title="同步与导入" hint="同步记录、导入已有记录或管理本地日志位置。" />
-          <h2 id="settings-sync-title" className="sr-only">同步与导入</h2>
-          <div className="settings-action-row">
-            <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
-              同步记录
-            </Button>
-            <Button variant="secondary" icon={<Upload size={16} />} onClick={() => openSync("file")}>
-              导入已有记录
-            </Button>
-            <Button variant="secondary" icon={<Download size={16} />} onClick={() => openSync("link")}>
-              粘贴链接
-            </Button>
-            <Button
-              variant="secondary"
-              icon={<History size={16} />}
-              loading={legacyBusy}
-              disabled={!accountId}
-              onClick={() => void syncLegacyData()}
-            >
-              同步旧版助手数据
-            </Button>
-          </div>
-
-          {legacySummary && (
-            <InlineNotice tone="neutral" title="旧版抽卡助手数据已同步">
-              共读取 {formatNumber(legacySummary.recordsTotal)} 条记录（
-              {legacySummary.dateFrom?.slice(0, 10) ?? "—"} 至 {legacySummary.dateTo?.slice(0, 10) ?? "—"}）。
-              {legacySummary.inserted === 0
-                ? `这些记录此前已经同步到本地，本次没有新增，跳过重复 ${formatNumber(legacySummary.skipped)} 条。`
-                : `新增 ${formatNumber(legacySummary.inserted)} 条，跳过重复 ${formatNumber(legacySummary.skipped)} 条。`}
-              统计与卡池归属已重新计算。
-            </InlineNotice>
-          )}
-          {legacyError && (
-            <InlineNotice tone="danger" title="旧版数据同步失败">
-              {legacyError}
-            </InlineNotice>
-          )}
-
-          <details className="settings-details">
-            <summary>本地日志位置与自动同步</summary>
-            <div className="settings-details-body">
-              <LogSourceManager candidates={bootstrap.logCandidates} watchedPaths={bootstrap.watchedPaths} />
-              <div className="toggle-list">
-                <label className="check-row toggle-row">
-                  <input
-                    type="checkbox"
-                    checked={settings.autoSyncOnCapture}
-                    disabled={settingsMutation.isPending}
-                    onChange={(e) => settingsMutation.mutate({ autoSyncOnCapture: e.target.checked })}
-                  />
-                  <span>
-                    <strong>捕获到新链接后自动同步</strong>
-                    <em>关闭时保留提醒，由你确认后再同步。</em>
-                  </span>
-                </label>
-                <label className="check-row toggle-row">
-                  <input
-                    type="checkbox"
-                    checked={settings.cloudAutoAssist}
-                    disabled={settingsMutation.isPending}
-                    onChange={(e) => settingsMutation.mutate({ cloudAutoAssist: e.target.checked })}
-                  />
-                  <span>
-                    <strong>云鸣潮自动导航辅助</strong>
-                    <em>仅在官方云鸣潮页面内尝试进入“工具 → 唤取记录”，失败会转为手动步骤。</em>
-                  </span>
-                </label>
+                    </article>
+                  );
+                })}
               </div>
-            </div>
-          </details>
+            )}
+          </section>
 
-          <div className="settings-backup-row">
-            <div>
-              <strong>数据备份</strong>
-              <p className="field-hint">完整备份用于迁移，含账号标识与完整记录；脱敏导出用于分享，不能作为备份导入。导出均不含链接或凭证。</p>
-            </div>
+          <section className="card" aria-labelledby="settings-data-title">
+            <SectionHeading id="settings-data-title" title="数据" />
             <div className="settings-action-row">
-              <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={() => void exportBackup()}>
-                导出完整备份
+              <Button variant="secondary" icon={<Upload size={15} />} onClick={() => openSync("file")}>
+                导入记录
               </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<Download size={14} />}
-                disabled={!accounts.length}
-                onClick={() => {
-                  const target = accounts.find((a) => a.id === accountId) ?? accounts[0];
-                  if (target) void exportShare(target);
-                }}
-              >
-                导出脱敏数据
-              </Button>
+              <ActionMenu label="更多导入" icon={<History size={14} />} align="start" disabled={legacyBusy}>
+                <MenuItem
+                  title="粘贴链接"
+                  description="使用官方唤取记录链接"
+                  icon={<Link2 size={15} />}
+                  onSelect={() => openSync("link")}
+                />
+                <MenuItem
+                  title="同步旧版助手数据"
+                  description="从旧版助手迁移已有记录"
+                  icon={<History size={15} />}
+                  disabled={!accountId}
+                  onSelect={() => void syncLegacyData()}
+                />
+              </ActionMenu>
+              <ActionMenu label="导出" icon={<Download size={14} />}>
+                <MenuItem
+                  title="完整备份"
+                  description="迁移用，含账号标识与完整记录"
+                  icon={<Download size={15} />}
+                  onSelect={() => void exportBackup()}
+                />
+                <MenuItem
+                  title="分享副本"
+                  description="脱敏，不含链接与凭据；不能作为备份导入"
+                  icon={<Download size={15} />}
+                  disabled={!shareTarget}
+                  onSelect={() => {
+                    if (shareTarget) void exportShare(shareTarget);
+                  }}
+                />
+              </ActionMenu>
             </div>
-          </div>
 
-          <details className="settings-details">
-            <summary>从文件导入已有记录</summary>
-            <div className="settings-details-body">
-              <ImportPanel
-                accounts={accounts}
-                onDone={() => invalidateAll()}
-                onSwitchAccount={setAccountId}
-              />
-            </div>
-          </details>
-        </section>
+            {legacyError && (
+              <InlineNotice tone="danger" title="旧版数据同步失败">
+                {legacyError}
+              </InlineNotice>
+            )}
 
-        <section className="card" aria-labelledby="settings-about-title">
-          <SectionHeading title="关于与素材来源" hint="卡池数据与图片已随应用内置，离线也能完整查看。" />
-          <h2 id="settings-about-title" className="sr-only">关于与素材来源</h2>
-          <div className="stat-grid">
-            <div><span>卡池数据版本</span><strong>{catalog.catalogVersion}</strong></div>
-            <div><span>游戏版本</span><strong>{catalog.gameVersion || "—"}</strong></div>
-            <div><span>数据更新</span><strong>{formatDateTime(catalog.publishedAt)}</strong></div>
-            <div><span>收录卡池</span><strong className="num">{formatNumber(catalog.bannersCount)} 个</strong></div>
-            <div><span>角色 / 武器</span><strong className="num">{formatNumber(catalog.resonatorsCount)} / {formatNumber(catalog.weaponsCount)}</strong></div>
-            <div><span>内置图片</span><strong className="num">{formatNumber(assets.builtinAssets)} 张</strong></div>
-          </div>
-
-          <div className="about-block">
-            <h3>素材与版权</h3>
-            <p>{credits.copyright || "本应用是非商业同人工具，与库洛游戏不存在隶属、授权或认可关系。《鸣潮》名称、角色、武器与游戏美术归库洛游戏所有。"}</p>
             <details className="settings-details">
-              <summary>查看数据与图片来源</summary>
-              <div className="settings-details-body credit-sources">
-                {credits.sources.map((source) => (
-                  <article key={source.id} className="credit-source">
-                    <div className="credit-source-head">
-                      <strong>{source.name}</strong>
-                      <span className="badge badge-neutral">{creditKindLabel(source.kind)}</span>
-                    </div>
-                    <p>{source.usage}</p>
-                    {source.note && <p className="credit-source-note">{source.note}</p>}
-                    <SourceLinks
-                      sources={[
-                        {
-                          id: source.id,
-                          kind: creditKindLabel(source.kind),
-                          url: source.url,
-                          retrievedAt: credits.updatedAt || null,
-                        },
-                      ]}
-                    />
-                  </article>
-                ))}
+              <summary>日志与自动同步</summary>
+              <div className="settings-details-body">
+                <LogSourceManager candidates={bootstrap.logCandidates} watchedPaths={bootstrap.watchedPaths} />
+                <div className="toggle-list">
+                  <div className="setting-toggle-row">
+                    <label className="check-row toggle-row">
+                      <input
+                        type="checkbox"
+                        checked={settings.autoSyncOnCapture}
+                        disabled={settingsMutation.isPending}
+                        onChange={(e) => settingsMutation.mutate({ autoSyncOnCapture: e.target.checked })}
+                      />
+                      <span><strong>捕获到新链接后自动同步</strong></span>
+                    </label>
+                    <InfoHint label="自动同步说明">关闭时保留提醒，由你确认后再同步。</InfoHint>
+                  </div>
+                  <div className="setting-toggle-row">
+                    <label className="check-row toggle-row">
+                      <input
+                        type="checkbox"
+                        checked={settings.cloudAutoAssist}
+                        disabled={settingsMutation.isPending}
+                        onChange={(e) => settingsMutation.mutate({ cloudAutoAssist: e.target.checked })}
+                      />
+                      <span><strong>云鸣潮自动导航辅助</strong></span>
+                    </label>
+                    <InfoHint label="云鸣潮自动导航说明">
+                      仅在官方云鸣潮页面内尝试进入“工具 → 唤取记录”，失败会转为手动步骤。
+                    </InfoHint>
+                  </div>
+                </div>
               </div>
             </details>
-            <p className="field-hint">{credits.removal}</p>
-          </div>
+          </section>
+        </div>
 
-          <details className="settings-details">
-            <summary>高级（排查用）</summary>
-            <div className="settings-details-body">
-              <p className="field-hint">
-                本地数据与图片覆盖入口，普通使用不需要修改。当前图片占用 {formatBytes(assets.cacheBytes)}，本地覆盖图片 {assets.localArtFiles} 个。
-              </p>
-              <div className="settings-action-row">
-                <Button variant="secondary" size="sm" icon={<Upload size={14} />} loading={catalogImportBusy} onClick={() => void importCatalog()}>
-                  导入本地数据文件
-                </Button>
-                <Button variant="secondary" size="sm" icon={<Download size={14} />} loading={catalogExportBusy} onClick={() => void exportCatalog()}>
-                  导出当前数据
-                </Button>
-                {catalog.source !== "baseline" && (
-                  <Button variant="ghost" size="sm" icon={<RotateCcw size={14} />} onClick={() => setResetCatalogOpen(true)}>
-                    恢复内置数据
-                  </Button>
-                )}
-                <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} loading={artBusy} onClick={() => void openLocalArtDir()}>
-                  打开本地图片目录
-                </Button>
-                {(assets.installed || assets.cacheBytes > 0) && (
-                  <Button variant="ghost" size="sm" icon={<Trash2 size={14} />} onClick={() => setClearAssetOpen(true)}>
-                    清理下载缓存
-                  </Button>
-                )}
+        <aside className="settings-side">
+          <section className="card" aria-labelledby="settings-about-title">
+            <SectionHeading id="settings-about-title" title="关于" />
+            <dl className="about-meta">
+              <div><dt>卡池数据</dt><dd>{catalog.catalogVersion}</dd></div>
+              <div><dt>游戏版本</dt><dd>{catalog.gameVersion || "—"}</dd></div>
+              <div><dt>数据更新</dt><dd>{formatDateTime(catalog.publishedAt)}</dd></div>
+              <div><dt>收录卡池</dt><dd className="num">{formatNumber(catalog.bannersCount)} 个</dd></div>
+              <div><dt>角色 / 武器</dt><dd className="num">{formatNumber(catalog.resonatorsCount)} / {formatNumber(catalog.weaponsCount)}</dd></div>
+              <div><dt>内置图片</dt><dd className="num">{formatNumber(assets.builtinAssets)} 张</dd></div>
+            </dl>
+
+            <details className="settings-details">
+              <summary>版权与素材来源</summary>
+              <div className="settings-details-body">
+                <p className="about-copyright">
+                  {credits.copyright || "本应用是非商业同人工具，与库洛游戏不存在隶属、授权或认可关系。《鸣潮》名称、角色、武器与游戏美术归库洛游戏所有。"}
+                </p>
+                <div className="credit-sources">
+                  {credits.sources.map((source) => (
+                    <article key={source.id} className="credit-source">
+                      <div className="credit-source-head">
+                        <strong>{source.name}</strong>
+                        <span className="badge badge-neutral">{creditKindLabel(source.kind)}</span>
+                      </div>
+                      <p>{source.usage}</p>
+                      {source.note && <p className="credit-source-note">{source.note}</p>}
+                      <SourceLinks
+                        sources={[
+                          {
+                            id: source.id,
+                            kind: creditKindLabel(source.kind),
+                            url: source.url,
+                            retrievedAt: credits.updatedAt || null,
+                          },
+                        ]}
+                      />
+                    </article>
+                  ))}
+                </div>
+                <p className="field-hint">{credits.removal}</p>
               </div>
-              {catalogError && (
-                <InlineNotice tone="danger" title="本地数据导入失败">
-                  {catalogError}
-                </InlineNotice>
-              )}
-              {assets.lastError && <InlineNotice tone="amber" title="上次图片操作未完成">{assets.lastError}</InlineNotice>}
-              <p className="field-hint">
-                本地图片按 art/resonator/&lt;ID&gt;/avatar.webp、art/resonator/&lt;ID&gt;/portrait.webp、art/weapon/&lt;ID&gt;/weapon_icon.webp、art/banner/&lt;卡池ID&gt;/key_visual.webp 放置可优先于内置图片显示。
-              </p>
-            </div>
-          </details>
+            </details>
 
-          <p className="field-hint about-foot">
-            版本 v{bootstrap.appVersion} · 本应用默认无遥测、无后台上传；抽卡记录与账号信息只保存在本机。
-            {" "}<Link to="/" className="inline-link">返回抽卡分析</Link>
-          </p>
-        </section>
+            <details className="settings-details">
+              <summary>高级排查</summary>
+              <div className="settings-details-body">
+                <p className="field-hint">
+                  本地数据与图片覆盖入口，普通使用不需要修改。当前图片占用 {formatBytes(assets.cacheBytes)}，本地覆盖图片 {assets.localArtFiles} 个。
+                </p>
+                <div className="settings-action-row">
+                  <Button variant="secondary" size="sm" icon={<Upload size={14} />} loading={catalogImportBusy} onClick={() => void importCatalog()}>
+                    导入本地数据文件
+                  </Button>
+                  <Button variant="secondary" size="sm" icon={<Download size={14} />} loading={catalogExportBusy} onClick={() => void exportCatalog()}>
+                    导出当前数据
+                  </Button>
+                  {catalog.source !== "baseline" && (
+                    <Button variant="ghost" size="sm" icon={<RotateCcw size={14} />} onClick={() => setResetCatalogOpen(true)}>
+                      恢复内置数据
+                    </Button>
+                  )}
+                  <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} loading={artBusy} onClick={() => void openLocalArtDir()}>
+                    打开本地图片目录
+                  </Button>
+                  {(assets.installed || assets.cacheBytes > 0) && (
+                    <Button variant="ghost" size="sm" icon={<Trash2 size={14} />} onClick={() => setClearAssetOpen(true)}>
+                      清理下载缓存
+                    </Button>
+                  )}
+                </div>
+                {catalogError && (
+                  <InlineNotice tone="danger" title="本地数据导入失败">
+                    {catalogError}
+                  </InlineNotice>
+                )}
+                {assets.lastError && <InlineNotice tone="amber" title="上次图片操作未完成">{assets.lastError}</InlineNotice>}
+                <p className="field-hint">
+                  本地图片按 art/resonator/&lt;ID&gt;/avatar.webp、art/resonator/&lt;ID&gt;/portrait.webp、art/weapon/&lt;ID&gt;/weapon_icon.webp、art/banner/&lt;卡池ID&gt;/key_visual.webp 放置可优先于内置图片显示。
+                </p>
+              </div>
+            </details>
+
+            <p className="field-hint about-foot">
+              版本 v{bootstrap.appVersion} · 无遥测，抽卡记录与账号信息仅保存在本机。
+            </p>
+          </section>
+        </aside>
       </div>
 
       <ConfirmDialog

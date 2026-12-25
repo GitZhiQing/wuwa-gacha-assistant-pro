@@ -26,8 +26,8 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(navLinks.map((el) => el.textContent?.trim())).toEqual(["抽卡分析", "卡池图鉴", "设置"]);
 
     expect(await screen.findByText("总抽数")).toBeInTheDocument();
-    expect(screen.getByText("记录时间跨度")).toBeInTheDocument();
-    expect(screen.getByText(/共 381 天/)).toBeInTheDocument();
+    expect(screen.getByLabelText("抽卡数据时间跨度")).toBeInTheDocument();
+    expect(screen.getByText(/381 天/)).toBeInTheDocument();
     expect(screen.getByText(/494 条记录/)).toBeInTheDocument();
     expect(screen.getByText("五星出卡")).toBeInTheDocument();
     expect(screen.getByText("歪卡")).toBeInTheDocument();
@@ -56,8 +56,7 @@ describe("App (demo bridge, light-only three-page IA)", () => {
   it("switches pool groups and shows weapon guaranteed badge", async () => {
     renderAt("/");
     expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
-    const historyTabs = await screen.findByRole("tablist", { name: "卡池分组" });
-    fireEvent.click(within(historyTabs).getByRole("tab", { name: /专武池/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "专武池" }));
     expect((await screen.findAllByText("必出")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("永远的启明星").length).toBeGreaterThan(0);
   });
@@ -68,14 +67,20 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     const syncButtons = screen.getAllByRole("button", { name: "同步记录" });
     fireEvent.click(syncButtons[0]);
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("同步记录 · 主账号")).toBeInTheDocument();
+    expect(within(dialog).getByText("获取抽卡记录 · 主账号")).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /本地日志/ })).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /云鸣潮/ })).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /粘贴链接/ })).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /导入文件/ })).toBeInTheDocument();
+    expect(within(dialog).getByText("打开唤取记录")).toBeInTheDocument();
+    expect(within(dialog).getByText("回到本窗口")).toBeInTheDocument();
+    expect(within(dialog).getByText("确认并同步")).toBeInTheDocument();
     expect(within(dialog).getByText(/不读取账号密码/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /收起步骤/ }));
+    expect(within(dialog).queryByText("回到本窗口")).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("tab", { name: /云鸣潮/ }));
     expect(within(dialog).getByRole("button", { name: /打开云鸣潮窗口/ })).toBeInTheDocument();
+    expect(within(dialog).getByText("进入唤取记录")).toBeInTheDocument();
   });
 
   it("renders the codex page with banner gallery and character/weapon gallery", async () => {
@@ -111,24 +116,40 @@ describe("App (demo bridge, light-only three-page IA)", () => {
   it("syncs legacy assistant data from the settings page", async () => {
     renderAt("/settings");
     expect(await screen.findByRole("heading", { name: "设置", level: 1 })).toBeInTheDocument();
-    const button = await screen.findByRole("button", { name: /同步旧版助手数据/ });
-    fireEvent.click(button);
-    expect(await screen.findByText("旧版抽卡助手数据已同步")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /更多导入/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /同步旧版助手数据/ }));
+    expect(await screen.findByText(/旧版抽卡助手数据已同步/)).toBeInTheDocument();
     expect(document.body.textContent).toContain("982");
     expect(screen.queryByText("旧版数据同步失败")).not.toBeInTheDocument();
+  });
+
+  it("keeps backup choices and link-storage details on demand", async () => {
+    renderAt("/settings");
+    await screen.findByRole("heading", { name: "设置", level: 1 });
+
+    fireEvent.click(screen.getByRole("button", { name: "导出" }));
+    expect(screen.getByRole("menuitem", { name: /完整备份/ })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /分享副本/ })).toHaveTextContent("不能作为备份导入");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "记住链接说明" }));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Windows 凭据管理器");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
   it("renders a compact player-facing settings page without dark mode controls", async () => {
     const { container } = renderAt("/settings");
     expect(await screen.findByRole("heading", { name: "设置", level: 1 })).toBeInTheDocument();
-    expect(screen.getAllByText("账号").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("同步与导入").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("关于与素材来源").length).toBeGreaterThan(0);
-    expect(screen.getByText("卡池数据版本")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "账号", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "数据", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "关于", level: 2 })).toBeInTheDocument();
+    expect(screen.getByText("卡池数据")).toBeInTheDocument();
     expect(screen.getByText("2026.12.26.1")).toBeInTheDocument();
     expect(screen.getByText("角色 / 武器")).toBeInTheDocument();
     expect(screen.getByLabelText("记录时区")).toBeInTheDocument();
-    expect(screen.getByText("查看数据与图片来源")).toBeInTheDocument();
+    expect(screen.getByText("版权与素材来源")).toBeInTheDocument();
     expect(screen.queryByText("深色")).not.toBeInTheDocument();
     expect(screen.queryByText("外观")).not.toBeInTheDocument();
 
@@ -136,7 +157,7 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(details.length).toBeGreaterThanOrEqual(3);
     expect(details.every((el) => !el.hasAttribute("open"))).toBe(true);
 
-    const primaryText = Array.from(container.querySelectorAll(".settings-stack > .card"))
+    const primaryText = Array.from(container.querySelectorAll(".settings-layout .card"))
       .map((section) => {
         const clone = section.cloneNode(true) as HTMLElement;
         clone.querySelectorAll("details").forEach((node) => node.remove());

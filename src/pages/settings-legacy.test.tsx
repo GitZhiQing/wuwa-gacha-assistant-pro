@@ -73,9 +73,14 @@ describe("legacy JSON snapshot confirmation", () => {
       .mockResolvedValueOnce(SUMMARY);
   });
 
+  async function openLegacySync() {
+    fireEvent.click(await screen.findByRole("button", { name: /更多导入/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /同步旧版助手数据/ }));
+  }
+
   it("requires an explicit confirmation before merging unverified JSON snapshots", async () => {
     const { account } = await renderSettings();
-    fireEvent.click(await screen.findByRole("button", { name: /同步旧版助手数据/ }));
+    await openLegacySync();
 
     expect(await screen.findByText("旧版 JSON 快照不包含玩家 ID")).toBeInTheDocument();
     expect(screen.getByText(/42/)).toBeInTheDocument();
@@ -86,12 +91,12 @@ describe("legacy JSON snapshot confirmation", () => {
     await waitFor(() => {
       expect(mocks.syncLegacyAssistant).toHaveBeenLastCalledWith(account.id, null, true);
     });
-    expect(await screen.findByText("旧版抽卡助手数据已同步")).toBeInTheDocument();
+    expect(await screen.findByText(/旧版抽卡助手数据已同步/)).toBeInTheDocument();
   });
 
   it("does not import when the confirmation is cancelled", async () => {
     const { account } = await renderSettings();
-    fireEvent.click(await screen.findByRole("button", { name: /同步旧版助手数据/ }));
+    await openLegacySync();
     expect(await screen.findByText("旧版 JSON 快照不包含玩家 ID")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "取消" }));
