@@ -56,16 +56,15 @@ function costText(record: GachaFiveStar): string {
 
 function fiveStarBadges(record: GachaFiveStar): Array<{ label: string; tone: string }> {
   const badges: Array<{ label: string; tone: string }> = [];
-  if (record.isLoss) {
-    badges.push({ label: "歪", tone: "loss" });
-  } else if (record.outcome === "featured") {
-    if (record.guaranteeBefore === "large") badges.push({ label: "大保底", tone: "large" });
-    else if (record.guaranteeBefore === "featured_guaranteed") badges.push({ label: "必出", tone: "guaranteed" });
-    else badges.push({ label: "UP", tone: "up" });
-  } else if (record.outcome === "not_applicable") {
-    badges.push({ label: "常驻", tone: "standard" });
-  } else {
-    badges.push({ label: "待确认", tone: "pending" });
+  if (!record.isLoss) {
+    if (record.outcome === "featured") {
+      if (record.guaranteeBefore === "large") badges.push({ label: "大保底", tone: "large" });
+      else if (record.guaranteeBefore === "featured_guaranteed") badges.push({ label: "必出", tone: "guaranteed" });
+    } else if (record.outcome === "not_applicable") {
+      badges.push({ label: "常驻", tone: "standard" });
+    } else {
+      badges.push({ label: "待确认", tone: "pending" });
+    }
   }
   if (record.inferenceState === "confirmed") {
     const extra = extraBadge(record);
@@ -104,11 +103,8 @@ export function GachaRow({
             className="gacha-avatar"
             decorative
           />
-          {isUp && (
-            <span className="gacha-up-mark" aria-hidden="true">
-              UP
-            </span>
-          )}
+          {isUp && <span className="gacha-mark is-up">UP</span>}
+          {record.isLoss && <span className="gacha-mark is-loss">歪</span>}
         </span>
         <div className="gacha-body">
           <div className="gacha-meta-line">
@@ -125,13 +121,15 @@ export function GachaRow({
                 <span>{costText(record)}</span>
               </div>
             </div>
-            <div className="gacha-badges">
-              {badges.map((badge) => (
-                <span key={badge.label} className={`row-badge badge-${badge.tone}`}>
-                  {badge.label}
-                </span>
-              ))}
-            </div>
+            {badges.length > 0 && (
+              <div className="gacha-badges">
+                {badges.map((badge) => (
+                  <span key={badge.label} className={`row-badge badge-${badge.tone}`}>
+                    {badge.label}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         <ChevronDown size={16} className={`gacha-chevron ${expanded ? "is-open" : ""}`} aria-hidden />
