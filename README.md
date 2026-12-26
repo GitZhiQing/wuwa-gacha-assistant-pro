@@ -10,6 +10,12 @@
   <img src="https://img.shields.io/badge/%E5%8D%A1%E6%B1%A0%E7%89%88%E6%9C%AC-1.0%20%E8%87%B3%204.0-0d9488?style=flat-square" alt="卡池版本 1.0 至 4.0">
   <img src="https://img.shields.io/badge/%E5%BC%80%E6%BA%90%E8%AE%B8%E5%8F%AF-MIT-2563eb?style=flat-square" alt="开源许可 MIT">
 </p>
+<p align="center">
+  <img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0d9488?style=flat-square" alt="简体中文">
+  <a href="README.en.md"><img src="https://img.shields.io/badge/English-6b7280?style=flat-square" alt="English"></a>
+  <a href="README.ja.md"><img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-6b7280?style=flat-square" alt="日本語"></a>
+  <a href="README.ko.md"><img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-6b7280?style=flat-square" alt="한국어"></a>
+</p>
 
 **核心亮点**
 
