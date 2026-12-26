@@ -1,6 +1,6 @@
 [package]
 name = "wuwa-gacha-assistant-pro"
-version = "0.1.1"
+version = "0.1.2"
 description = "鸣潮抽卡助手 — 本地优先的抽卡记录与分析桌面应用"
 authors = ["wuwa-gacha-assistant-pro contributors"]
 license = "MIT"

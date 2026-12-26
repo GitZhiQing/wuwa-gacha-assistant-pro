@@ -767,7 +767,7 @@ export function isDemoMode(): boolean {
 
 function bootstrap(): Bootstrap {
   return {
-    appVersion: "0.1.1",
+    appVersion: "0.1.2",
     accounts: state.accounts,
     settings: state.settings,
     catalog: CATALOG,
