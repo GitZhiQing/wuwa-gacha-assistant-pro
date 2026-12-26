@@ -12,6 +12,7 @@
 - 旧版“鸣潮抽卡助手”与新版本共用 `com.wuwa.gacha-assistant` 数据目录。升级说明中必须提醒：迁移完成前不要卸载旧版助手，不要在卸载时勾选“删除应用数据”，也不要使用 `/DELETEAPPDATA`；卸载器的删除操作可能同时移除旧版 `gacha.db`/`data` 和新版数据库。新版本首次启动会把仍存在的旧版数据自动备份到 `%LOCALAPPDATA%\WuwaGachaAssistantBackup\legacy`。
 - 产物不进行代码签名，首次运行可能触发 Windows SmartScreen 提示。
 - 标签格式固定为 `vX.Y.Z`，仅支持稳定版本，不支持 prerelease / build metadata 标签。
+- 安装器资源位于 `src-tauri/installer/`：`installer.nsi` 基于 Tauri CLI 2.13.1 官方模板本地定制；`SimpChinese.nlf/.nsh` 提供简体中文界面与文案；`header.bmp`/`sidebar.bmp` 由 `node scripts/gen-installer-assets.mjs` 生成。升级 Tauri CLI 时请对照官方 `installer.nsi` 同步模板改动。
 
 ## 版本策略
 

@@ -45,6 +45,22 @@
       "icons/icon.ico"
     ],
     "shortDescription": "鸣潮抽卡记录助手",
-    "longDescription": "本地优先、零账号密码的鸣潮抽卡记录与分析工具。非官方同人工具，与库洛游戏无关。"
+    "longDescription": "本地优先、零账号密码的鸣潮抽卡记录与分析工具。非官方同人工具，与库洛游戏无关。",
+    "windows": {
+      "allowDowngrades": false,
+      "nsis": {
+        "languages": [
+          "SimpChinese"
+        ],
+        "displayLanguageSelector": false,
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "uninstallerHeaderImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp",
+        "template": "installer/installer.nsi"
+      }
+    }
   }
 }
