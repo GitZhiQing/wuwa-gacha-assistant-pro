@@ -272,7 +272,7 @@ pub fn refresh_log_candidates(
 // ---------- cloud ----------
 
 #[tauri::command]
-pub fn open_cloud_window(app: AppHandle, state: State<'_, Shared>) -> Result<(), String> {
+pub async fn open_cloud_window(app: AppHandle, state: State<'_, Shared>) -> Result<(), String> {
     let auto = state.settings.read().cloud_auto_assist;
     cloud::open_cloud_window(&app, auto)
 }
