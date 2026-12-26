@@ -2093,6 +2093,7 @@ pub struct CodexResourceDto {
     pub name_en: String,
     pub aliases: Vec<String>,
     pub banner_ids: Vec<String>,
+    pub standard: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -2622,6 +2623,12 @@ pub fn build_codex(state: &AppState, account_id: &str) -> Result<CodexDto, Strin
             }
         }
     }
+    let standard_ids: HashSet<i64> = catalog
+        .rosters
+        .iter()
+        .filter(|roster| roster.id.starts_with("standard-"))
+        .flat_map(|roster| roster.resource_ids.iter().copied())
+        .collect();
     let resources = catalog
         .resources
         .iter()
@@ -2635,6 +2642,7 @@ pub fn build_codex(state: &AppState, account_id: &str) -> Result<CodexDto, Strin
             name_en: r.name_for("en").unwrap_or_default(),
             aliases: r.aliases.clone(),
             banner_ids: banner_ids_by_resource.remove(&r.id).unwrap_or_default(),
+            standard: standard_ids.contains(&r.id),
         })
         .collect();
     Ok(CodexDto {
@@ -2790,6 +2798,9 @@ mod tests {
         let lumi = codex.resources.iter().find(|r| r.id == 1504).unwrap();
         assert_eq!(lumi.rarity, 4);
         assert_eq!(lumi.name, "灯灯");
+        assert!(!anna.standard);
+        let verina = codex.resources.iter().find(|r| r.id == 1503).unwrap();
+        assert!(verina.standard);
     }
 
     #[test]
