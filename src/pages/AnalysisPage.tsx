@@ -252,12 +252,44 @@ type TimelineEntry =
   | { type: "other"; key: string; ts: string; record: GachaOtherRecord };
 
 export function AnalysisPage() {
-  const { accountId, account } = useActiveAccount();
+  const { accounts, accountId, account, setAccountId } = useActiveAccount();
   const { openSync } = useSyncDialog();
   const [activeKey, setActiveKey] = useState("featured-resonator");
   const [showFour, setShowFour] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [modalBanner, setModalBanner] = useState<Banner | null>(null);
+
+  const accountInitial = account?.label?.trim().slice(0, 1) || "账";
+  const headerActions = (
+    <>
+      {accounts.length > 0 ? (
+        <Select
+          className="header-account-select"
+          ariaLabel="切换账号"
+          value={accountId ?? ""}
+          onChange={setAccountId}
+          options={accounts.map((a) => ({
+            value: a.id,
+            label: `${a.label} · ${a.regionLabel}`,
+          }))}
+          icon={<span className="header-account-initial" aria-hidden>{accountInitial}</span>}
+          align="end"
+          minMenuWidth={220}
+        />
+      ) : (
+        <span className="header-account-empty">尚未连接账号</span>
+      )}
+      <Button
+        variant="primary"
+        size="sm"
+        className="header-sync-button"
+        icon={<RefreshCw size={14} aria-hidden />}
+        onClick={() => openSync("local")}
+      >
+        获取抽卡记录
+      </Button>
+    </>
+  );
 
   const summaryQuery = useQuery({
     queryKey: ["gachaSummary", accountId],
@@ -297,7 +329,7 @@ export function AnalysisPage() {
   if (!accountId || !account) {
     return (
       <div className="page analysis-page">
-        <PageHeader title="抽卡数据" />
+        <PageHeader title="抽卡数据" actions={headerActions} />
         <EmptyState
           title="从第一次唤取记录开始"
           description={<><strong>唤取 → 唤取记录</strong> 打开一次后同步。</>}
@@ -317,7 +349,7 @@ export function AnalysisPage() {
   if (summaryQuery.isPending) {
     return (
       <div className="page analysis-page">
-        <PageHeader title="抽卡数据" />
+        <PageHeader title="抽卡数据" actions={headerActions} />
         <Spinner label="正在整理抽卡记录…" />
       </div>
     );
@@ -325,7 +357,7 @@ export function AnalysisPage() {
   if (summaryQuery.isError || !summaryQuery.data) {
     return (
       <div className="page analysis-page">
-        <PageHeader title="抽卡数据" />
+        <PageHeader title="抽卡数据" actions={headerActions} />
         <InlineNotice tone="danger" title="无法读取抽卡数据">
           {errorText(summaryQuery.error)}
         </InlineNotice>
@@ -358,6 +390,7 @@ export function AnalysisPage() {
   const header = (
     <PageHeader
       title="抽卡数据"
+      actions={headerActions}
       meta={
         <>
           <span>最近同步 {formatDateTime(account.lastFullSyncAt)}</span>

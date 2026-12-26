@@ -169,7 +169,7 @@ export function SettingsPage() {
             <SectionHeading id="settings-accounts-title" title="账号" icon={<UserRound size={18} />} />
             {accounts.length === 0 ? (
               <InlineNotice tone="neutral" title="还没有账号">
-                点击右上角「获取抽卡记录」，或到下方「管理数据」导入已有记录后，账号会显示在这里。
+                回到「数据」页点击右上角「获取抽卡记录」，或到下方「管理数据」导入已有记录后，账号会显示在这里。
               </InlineNotice>
             ) : (
               <div className="account-list">

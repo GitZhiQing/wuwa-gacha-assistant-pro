@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Copy, Minus, RefreshCw, Square, UserRound, X } from "lucide-react";
-import { useActiveAccount, useSyncDialog } from "../lib/app-context";
-import { Select } from "./ui";
+import { Copy, Minus, Square, X } from "lucide-react";
 
 function isDesktopRuntime(): boolean {
   return typeof window !== "undefined" && typeof window.__TAURI_INTERNALS__ !== "undefined";
@@ -26,8 +24,6 @@ export function BrandMark() {
 }
 
 export function Shell() {
-  const { accounts, accountId, setAccountId } = useActiveAccount();
-  const { openSync } = useSyncDialog();
   const [desktop] = useState(isDesktopRuntime);
   const [maximized, setMaximized] = useState(false);
 
@@ -70,67 +66,42 @@ export function Shell() {
   return (
     <div className={`app-shell ${desktop ? "is-frameless" : ""} ${maximized ? "is-maximized" : ""}`.trim()}>
       <a className="skip-link" href="#main-content">跳到主要内容</a>
-      <header className="topbar" data-tauri-drag-region={desktop ? "" : undefined}>
-        <div className="topbar-inner" data-tauri-drag-region={desktop ? "" : undefined}>
-          <NavLink to="/" className="topbar-brand" aria-label="鸣潮抽卡助手首页">
-            <BrandMark />
-            <span>鸣潮抽卡助手</span>
-          </NavLink>
-          <div className="topbar-right">
-            <nav className="topbar-nav" aria-label="主导航">
-              {NAV.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) => `topbar-nav-item ${isActive ? "is-active" : ""}`}
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-            {accounts.length > 0 ? (
-              <Select
-                className="account-switch"
-                variant="dark"
-                ariaLabel="切换账号"
-                value={accountId ?? ""}
-                onChange={setAccountId}
-                options={accounts.map((a) => ({
-                  value: a.id,
-                  label: `${a.label} · ${a.regionLabel}`,
-                }))}
-                icon={<UserRound size={14} aria-hidden />}
-                align="end"
-                minMenuWidth={180}
-              />
-            ) : (
-              <span className="topbar-muted">尚未连接账号</span>
-            )}
-            <button type="button" className="topbar-button" onClick={() => openSync("local")}>
-              <RefreshCw size={15} aria-hidden />
-              <span>获取抽卡记录</span>
+      <header className="titlebar" data-tauri-drag-region={desktop ? "" : undefined}>
+        <NavLink to="/" className="titlebar-brand" aria-label="鸣潮抽卡助手首页">
+          <BrandMark />
+          <span>鸣潮抽卡助手</span>
+        </NavLink>
+        <nav className="titlebar-nav" aria-label="主导航">
+          {NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `titlebar-nav-item ${isActive ? "is-active" : ""}`}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="titlebar-drag" data-tauri-drag-region={desktop ? "" : undefined} aria-hidden="true" />
+        {desktop && (
+          <div className="window-controls" role="group" aria-label="窗口控制">
+            <button type="button" className="window-control" aria-label="最小化" onClick={minimizeWindow}>
+              <Minus size={15} aria-hidden />
             </button>
-            {desktop && (
-              <div className="window-controls" role="group" aria-label="窗口控制">
-                <button type="button" className="window-control" aria-label="最小化" onClick={minimizeWindow}>
-                  <Minus size={16} aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className="window-control"
-                  aria-label={maximized ? "还原窗口" : "最大化"}
-                  onClick={toggleMaximizeWindow}
-                >
-                  {maximized ? <Copy size={14} aria-hidden /> : <Square size={14} aria-hidden />}
-                </button>
-                <button type="button" className="window-control is-close" aria-label="关闭窗口" onClick={closeWindow}>
-                  <X size={16} aria-hidden />
-                </button>
-              </div>
-            )}
+            <button
+              type="button"
+              className="window-control"
+              aria-label={maximized ? "还原窗口" : "最大化"}
+              onClick={toggleMaximizeWindow}
+            >
+              {maximized ? <Copy size={14} aria-hidden /> : <Square size={14} aria-hidden />}
+            </button>
+            <button type="button" className="window-control is-close" aria-label="关闭窗口" onClick={closeWindow}>
+              <X size={15} aria-hidden />
+            </button>
           </div>
-        </div>
+        )}
       </header>
       <main id="main-content" className="main" tabIndex={-1}>
         <Outlet />

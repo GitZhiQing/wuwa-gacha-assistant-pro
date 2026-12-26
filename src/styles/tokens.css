@@ -36,9 +36,9 @@
   --bar-mid-ink: #ffffff;
   --bar-red: #d92d20;
   --bar-red-ink: #ffffff;
-  --cta: #00d2d6;
-  --cta-hover: #29e2e4;
-  --cta-ink: #04282a;
+  --cta: #099da1;
+  --cta-hover: #0aaab0;
+  --cta-ink: #ffffff;
 
   /* Rarity system */
   --r5-line: #b79a63;
@@ -73,12 +73,12 @@
 
   /* Scheme B — KuroBBS-like near-black header with bright cyan accent. */
   --header: #191918;
-  --header-elevated: #333333;
+  --header-elevated: #2f2e2c;
   --header-elevated-hover: #3f3f3f;
   --header-text: #ffffff;
   --header-muted: #9b9b9b;
   --header-line: transparent;
-  --header-accent: #00d2d6;
+  --header-accent: #099da1;
   --header-status: #a9a9a9;
   --header-online: #5fd3b0;
 
@@ -99,7 +99,7 @@
   --radius-card: 8px;
   --radius-large: 12px;
 
-  --topbar-h: 58px;
+  --titlebar-h: 36px;
   --page-max: 1280px;
 }
 

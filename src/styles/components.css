@@ -22,11 +22,12 @@
 .btn-primary {
   background: var(--cta);
   color: var(--cta-ink);
-  box-shadow: 0 4px 12px rgba(0, 210, 214, 0.22);
+  box-shadow: 0 1px 6px rgba(9, 157, 161, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--cta-hover);
+  box-shadow: 0 2px 10px rgba(9, 157, 161, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .btn-secondary {
@@ -437,7 +438,7 @@
 .custom-select.is-dark.is-open .custom-select-trigger,
 .custom-select.is-dark .custom-select-trigger:focus-visible {
   border-color: var(--header-accent);
-  box-shadow: 0 0 0 2px rgba(0, 210, 214, 0.22);
+  box-shadow: 0 0 0 2px rgba(9, 157, 161, 0.22);
 }
 
 .custom-select.is-dark .custom-select-leading,
@@ -470,7 +471,7 @@
 }
 
 .custom-select-menu.is-dark .custom-select-option.is-selected {
-  background: rgba(0, 210, 214, 0.14);
+  background: rgba(9, 157, 161, 0.14);
   color: #e9ffff;
 }
 
@@ -481,6 +482,103 @@
 .custom-select-menu.is-dark .custom-select-option:disabled {
   opacity: 0.4;
   color: #9a9a96;
+}
+
+/* 页头账号切换（仅数据页） */
+.custom-select.header-account-select {
+  flex: none;
+  width: auto;
+  max-width: 240px;
+}
+
+.custom-select.header-account-select .custom-select-trigger {
+  width: auto;
+  max-width: 240px;
+  min-height: 30px;
+  height: 30px;
+  padding: 2px 25px 2px 3px;
+  gap: 6px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: #4a4640;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.custom-select.header-account-select .custom-select-trigger:hover:not(:disabled) {
+  border-color: transparent;
+  background: rgba(33, 31, 28, 0.055);
+  color: var(--text);
+}
+
+.custom-select.header-account-select.is-open .custom-select-trigger,
+.custom-select.header-account-select .custom-select-trigger:focus-visible {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(34, 30, 22, 0.05);
+  color: var(--text);
+}
+
+.custom-select.header-account-select .custom-select-leading {
+  color: inherit;
+}
+
+.custom-select.header-account-select .custom-select-value {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select.header-account-select .custom-select-chevron {
+  right: 8px;
+  width: 12px;
+  height: 12px;
+}
+
+.custom-select.header-account-select.is-open .custom-select-chevron {
+  color: var(--accent-strong);
+}
+
+.header-account-initial {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: #eceae5;
+  color: #5f5a52;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.header-account-empty {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.page-actions .btn-primary.header-sync-button {
+  min-height: 30px;
+  padding: 0 11px;
+  gap: 5px;
+  border-radius: 8px;
+  box-shadow: 0 1px 6px rgba(9, 157, 161, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.page-actions .btn-primary.header-sync-button:hover:not(:disabled) {
+  box-shadow: 0 2px 10px rgba(9, 157, 161, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.page-actions .header-sync-button svg {
+  width: 13px;
+  height: 13px;
 }
 
 .mono {

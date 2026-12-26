@@ -322,7 +322,7 @@ export function Spinner({ label = "加载中" }: { label?: string }) {
 export function PageHeader({ title, meta, actions }: { title: string; meta?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="page-header">
-      <div>
+      <div className="page-heading">
         <h1 className="page-title">{title}</h1>
         {meta && <div className="page-meta">{meta}</div>}
       </div>
