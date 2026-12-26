@@ -7,7 +7,7 @@
 <p align="center">Record every Convene, see every bit of luck</p>
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-1f2937?style=flat-square" alt="Windows 10 or 11">
-  <img src="https://img.shields.io/badge/Card%20Pool-1.0%20to%204.0-0d9488?style=flat-square" alt="Card pool 1.0 to 4.0">
+  <img src="https://img.shields.io/badge/Banners-1.0%20to%204.0-0d9488?style=flat-square" alt="Banners 1.0 to 4.0">
   <img src="https://img.shields.io/badge/License-MIT-2563eb?style=flat-square" alt="MIT license">
 </p>
 <p align="center">
@@ -23,7 +23,7 @@
 
 - **Multiple import methods**: Local logs, Cloud Wuthering Waves, Convene record links, and legacy data migration cover many scenarios with ease.
 - **Local and secure**: All data stays on your device; no personal information is collected and no game files are modified.
-- **Clean and elegant UI**: The visual design closely follows the "Kuro" style — modern, elegant, and clearly structured.
+- **Clean and elegant UI**: The visual design closely follows Kuro Games' style — modern, elegant, and clearly structured.
 
 ## Screenshots
 
@@ -37,7 +37,7 @@
 
 ## Quick Start
 
-Go to [Releases](https://github.com/GitZhiQing/wuwa-gacha-assistant-pro/releases) to download the latest installer or portable version. Open the app, click "Fetch Gacha Records" in the top-right corner, and follow the steps in the window to sync. Reinstalling or replacing the app with a new version will not clear existing records; the installer and portable versions share the same local data.
+Go to [Releases](https://github.com/GitZhiQing/wuwa-gacha-assistant-pro/releases) to download the latest installer or portable version. Open the app, click "获取抽卡记录" ("Fetch Gacha Records") in the top-right corner, and follow the steps in the window to sync. Reinstalling or replacing the app with a new version will not clear existing records; the installer and portable versions share the same local data.
 
 Screenshots use demo data; actual content is subject to the current version.
 
@@ -49,7 +49,7 @@ The official API only keeps records from a recent period. Older records can be r
 
 ### 2. Does it support the international server?
 
-Yes. Card pool schedules cover both the Chinese and international servers. Choose your server when syncing for the first time or creating an account; you can adjust the time zone later in Settings. An existing account's server will not be overwritten by later link confirmations.
+Yes. Banner schedules cover both the Chinese and international servers. Choose your server when syncing for the first time or creating an account; you can adjust the time zone later in Settings. An existing account's server will not be overwritten by later link confirmations.
 
 ### 3. Does it read account passwords or modify the game?
 
@@ -61,7 +61,7 @@ Yes. In Settings → Data, click "Change Directory", select an empty folder, the
 
 ### 5. Does it need an internet connection?
 
-No. All card pool data and images are bundled with the app. The browser only opens when you actively click an external source link.
+No. All banner data and images are bundled with the app. The browser only opens when you actively click an external source link.
 
 ### 6. How do I update to a new version?
 
@@ -73,7 +73,7 @@ On first launch, the new app automatically backs up any existing legacy gacha.db
 
 ## Data & Disclaimer
 
-Currently up to game version 4.0, with card pool schedules covering both the Chinese and international servers. Key visuals come from official Wuthering Waves announcements, Bilibili posts, and promotional images; character and weapon icons and illustrations come from the public game data index Nanoka, with a few historical key visuals falling back to BWiki or GameKee. See [NOTICE.md](NOTICE.md) for full sources and rights notices, or view them directly on the Settings page in the app.
+Currently up to game version 4.0, with banner schedules covering both the Chinese and international servers. Key visuals come from official Wuthering Waves announcements, Bilibili posts, and promotional images; character and weapon icons and illustrations come from the public game data index Nanoka, with a few historical key visuals falling back to BWiki or GameKee. See [NOTICE.md](NOTICE.md) for full sources and rights notices, or view them directly on the Settings page in the app.
 
 Source code, scripts, and documentation are licensed under the [MIT License](LICENSE). This project is an unofficial, non-commercial fan tool and is not affiliated with, authorized by, partnered with, or endorsed by Kuro Games. The Wuthering Waves name, characters, weapons, art, and text data belong to Kuro Games; bundled game assets and third-party assets are not covered by the MIT license and are used solely for non-commercial fan display.
 
