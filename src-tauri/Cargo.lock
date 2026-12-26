@@ -5464,7 +5464,7 @@ dependencies = [
 
 [[package]]
 name = "wuwa-gacha-assistant-pro"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
