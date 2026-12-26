@@ -5,7 +5,11 @@
 <h1 align="center">鸣潮抽卡助手 Pro</h1>
 
 <p align="center">记录每一次唤取，看清每一份运气</p>
-<p align="center">Windows 10 或 11，收录 1.0 至 4.0 卡池，离线可用</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/%E9%80%82%E7%94%A8%E7%B3%BB%E7%BB%9F-Windows%2010%20%2F%2011-1f2937?style=flat-square" alt="适用系统 Windows 10 或 11">
+  <img src="https://img.shields.io/badge/%E5%8D%A1%E6%B1%A0%E7%89%88%E6%9C%AC-1.0%20%E8%87%B3%204.0-0d9488?style=flat-square" alt="卡池版本 1.0 至 4.0">
+  <img src="https://img.shields.io/badge/%E5%BC%80%E6%BA%90%E8%AE%B8%E5%8F%AF-MIT-2563eb?style=flat-square" alt="开源许可 MIT">
+</p>
 
 同步官方唤取记录后，鸣潮抽卡助手 Pro 会自动整理全部历史卡池，算出每个卡池的抽数、出金、歪卡、UP 平均和当前保底，并用时间线回顾每一金。
 
