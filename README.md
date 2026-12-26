@@ -5,6 +5,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-1f2937?style=flat-square" alt="Platform">
+  <img src="https://img.shields.io/badge/banners-1.0%20~%204.0-0d9488?style=flat-square" alt="Banners 1.0-4.0">
   <img src="https://img.shields.io/badge/code%20license-MIT-2563eb?style=flat-square" alt="Code license MIT">
 </p>
 
