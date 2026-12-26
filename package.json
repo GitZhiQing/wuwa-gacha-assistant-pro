@@ -1,7 +1,7 @@
 {
   "name": "wuwa-gacha-assistant-pro",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "本地优先的《鸣潮》抽卡记录与分析桌面应用（Tauri 2 + Rust + React）",
   "license": "MIT",
   "engines": {
