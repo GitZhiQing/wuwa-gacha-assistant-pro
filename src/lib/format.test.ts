@@ -49,6 +49,8 @@ describe("format helpers", () => {
   it("labels sources without exposing internal details", () => {
     expect(sourceLabel("official")).toBe("官方同步");
     expect(sourceLabel("import:wuwa_tracker")).toBe("导入 · WuWa Tracker");
+    expect(sourceLabel("import:legacy-assistant")).toBe("导入 · 旧版助手");
+    expect(sourceLabel("import:app-data-dir")).toBe("导入 · 本应用旧数据");
     expect(sourceLabel("import:custom")).toBe("导入 · custom");
   });
 

@@ -99,6 +99,8 @@ export const api = {
       confirmUnverifiedJson,
     }),
   previewImport: (path: string) => call<ImportPreview>("preview_import", { path }),
+  previewAppDataImport: (path: string) =>
+    call<ImportPreview>("preview_app_data_import", { path }),
   discardImport: (importId: string) => call<void>("discard_import", { importId }),
   applyImport: (importId: string, selections: ImportGroupSelection[]) =>
     call<ApplyImportResult>("apply_import", { importId, selections }),
@@ -162,8 +164,18 @@ export async function pickJsonFile(): Promise<string | null> {
   return typeof selected === "string" ? selected : null;
 }
 
+export async function pickAppDataDirectory(): Promise<string | null> {
+  if (isDemoMode()) return "C:\\Users\\Demo\\AppData\\Roaming\\com.wuwa.gacha-assistant";
+  const selected = await open({
+    multiple: false,
+    directory: true,
+    title: "选择旧版本应用数据目录（包含 wuwa-gacha-assistant.sqlite3）",
+  });
+  return typeof selected === "string" ? selected : null;
+}
+
 export async function pickLegacyAssistantSource(): Promise<string | null> {
-  if (isDemoMode()) return "C:\Users\Demo\AppData\Roaming\com.wuwa.gacha-assistant";
+  if (isDemoMode()) return "C:\\Users\\Demo\\AppData\\Roaming\\com.wuwa.gacha-assistant";
   const selected = await open({
     multiple: false,
     directory: true,

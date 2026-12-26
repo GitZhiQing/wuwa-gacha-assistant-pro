@@ -1,16 +1,8 @@
 import type { ReactNode } from "react";
-import { Check, ChevronDown, Cloud, Copy, FileText, Info, Lock } from "lucide-react";
+import { Check, ChevronDown, Cloud, Copy, Info, Lock } from "lucide-react";
 import type { SyncChannel } from "../lib/app-context";
 
-type GuideVisual =
-  | "record-page"
-  | "auto-capture"
-  | "confirm"
-  | "cloud-window"
-  | "copy-link"
-  | "file-source"
-  | "file-pick"
-  | "precheck";
+type GuideVisual = "record-page" | "auto-capture" | "confirm" | "cloud-window" | "copy-link";
 
 interface GuideStep {
   title: string;
@@ -61,18 +53,6 @@ const GUIDES: Record<SyncChannel, GuideContent> = {
       "链接只在本机校验，不打开链接本身，也不写入数据库。",
     ],
   },
-  file: {
-    fit: "已有本应用备份或 WuWa Tracker 导出",
-    steps: [
-      { title: "准备文件", desc: "在 设置 → 数据 → 导出 生成完整备份，或准备 Tracker 导出。", visual: "file-source" },
-      { title: "选择并预检", desc: "选择 JSON 文件，应用会先展示预检结果。", visual: "file-pick" },
-      { title: "核对并导入", desc: "确认账号分组与重复条数后导入。", visual: "precheck" },
-    ],
-    help: [
-      "脱敏分享副本不能作为备份导入，请使用「完整备份」。",
-      "未登记的格式会被拒绝；导入不会修改原文件。",
-    ],
-  },
 };
 
 function ChannelVisual({ kind }: { kind: GuideVisual }) {
@@ -113,37 +93,10 @@ function ChannelVisual({ kind }: { kind: GuideVisual }) {
       </span>
     );
   }
-  if (kind === "copy-link") {
-    return (
-      <span className="sync-vis sync-vis-address">
-        <span className="sync-vis-address-bar">…/aki/gacha/index.html<span className="sync-vis-hash">#/record?…</span></span>
-        <span className="sync-vis-copy"><Copy size={13} aria-hidden /></span>
-      </span>
-    );
-  }
-  if (kind === "file-source") {
-    return (
-      <span className="sync-vis sync-vis-source">
-        <span className="sync-vis-chip">完整备份</span>
-        <span className="sync-vis-chip">Tracker 导出</span>
-        <span className="sync-vis-arrow">→</span>
-        <span className="sync-vis-file"><FileText size={13} aria-hidden /></span>
-      </span>
-    );
-  }
-  if (kind === "file-pick") {
-    return (
-      <span className="sync-vis sync-vis-filepick">
-        <FileText size={13} aria-hidden />
-        <span>备份文件 .json</span>
-        <span className="sync-vis-mini-btn">预检</span>
-      </span>
-    );
-  }
   return (
-    <span className="sync-vis sync-vis-precheck">
-      <span className="sync-vis-check"><Check size={12} aria-hidden />核对账号分组</span>
-      <span className="sync-vis-check"><Check size={12} aria-hidden />核对重复记录</span>
+    <span className="sync-vis sync-vis-address">
+      <span className="sync-vis-address-bar">…/aki/gacha/index.html<span className="sync-vis-hash">#/record?…</span></span>
+      <span className="sync-vis-copy"><Copy size={13} aria-hidden /></span>
     </span>
   );
 }

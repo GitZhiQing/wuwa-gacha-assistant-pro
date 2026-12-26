@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
   Cloud,
-  FileUp,
   FolderSearch,
   Link2,
   Lock,
@@ -15,12 +14,7 @@ import { api, errorText, onAppEvent } from "../lib/api";
 import { useActiveAccount } from "../lib/app-context";
 import type { SyncChannel } from "../lib/app-context";
 import { formatDateTime } from "../lib/format";
-import {
-  ImportPanel,
-  LogSourceManager,
-  ManualLinkForm,
-  PendingLinkCard,
-} from "./channels";
+import { LogSourceManager, ManualLinkForm, PendingLinkCard } from "./channels";
 import { SyncGuide, guideActiveStep } from "./SyncGuide";
 import { Button, ConfirmDialog, InlineNotice, Modal, useToast } from "./ui";
 
@@ -28,14 +22,12 @@ const CHANNELS: Array<{ id: SyncChannel; label: string; icon: typeof FolderSearc
   { id: "local", label: "本地日志", icon: FolderSearch, recommended: true },
   { id: "cloud", label: "云鸣潮", icon: Cloud },
   { id: "link", label: "粘贴链接", icon: Link2 },
-  { id: "file", label: "导入文件", icon: FileUp },
 ];
 
 const INITIAL_GUIDE_STATE: Record<SyncChannel, boolean> = {
-  local: false,
-  cloud: false,
-  link: false,
-  file: false,
+  local: true,
+  cloud: true,
+  link: true,
 };
 
 export function SyncDialog({
@@ -47,7 +39,7 @@ export function SyncDialog({
   initialChannel: SyncChannel;
   onClose: () => void;
 }) {
-  const { accountId, accounts, account, bootstrap, setAccountId } = useActiveAccount();
+  const { accountId, account, bootstrap } = useActiveAccount();
   const queryClient = useQueryClient();
   const toast = useToast();
   const [channel, setChannel] = useState<SyncChannel>(initialChannel);
@@ -70,6 +62,9 @@ export function SyncDialog({
       setChannel(initialChannel);
       setSyncError(null);
       setLastMessage(null);
+      setCloudNotice(null);
+      setCloudConfirm(false);
+      setCloudBusy(false);
       setCollapsedGuides(INITIAL_GUIDE_STATE);
     }
   }, [open, initialChannel]);
@@ -137,7 +132,7 @@ export function SyncDialog({
     },
     onError: (error) => {
       const text = errorText(error);
-      if (text.includes("link_missing") || text.includes("未捕获") || text.includes("link")) {
+      if (text.includes("link_missing") || text.includes("未捕获")) {
         setSyncError("还没有捕获到有效链接，请先在游戏内打开一次 唤取 → 唤取记录，或改用其它方式。");
       } else if (text.includes("sync_busy")) {
         setSyncError("已有同步正在进行，请稍候。");
@@ -215,7 +210,7 @@ export function SyncDialog({
 
           {!account && (
             <InlineNotice tone="info" title="第一次使用">
-              在游戏内打开一次 唤取 → 唤取记录，回到这里点“重新扫描日志”即可自动捕获；也可以用云鸣潮、粘贴链接或导入已有记录。
+              在游戏内打开一次 唤取 → 唤取记录，回到这里点“重新扫描日志”即可自动捕获；也可以用云鸣潮或粘贴链接。
             </InlineNotice>
           )}
 
@@ -335,20 +330,6 @@ export function SyncDialog({
               </SyncGuide>
             )}
 
-            {channel === "file" && (
-              <SyncGuide
-                channel="file"
-                activeStep={activeStepFor("file")}
-                collapsed={collapsedGuides.file}
-                onToggle={() => toggleGuide("file")}
-              >
-                <ImportPanel
-                  accounts={accounts}
-                  onDone={() => invalidate()}
-                  onSwitchAccount={setAccountId}
-                />
-              </SyncGuide>
-            )}
           </div>
 
           <p className="sync-dialog-foot">

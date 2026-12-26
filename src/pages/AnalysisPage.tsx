@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Download, RefreshCw } from "lucide-react";
+import { CalendarDays, RefreshCw } from "lucide-react";
 import { api, errorText } from "../lib/api";
 import { useActiveAccount, useSyncDialog } from "../lib/app-context";
 import {
@@ -295,18 +295,14 @@ export function AnalysisPage() {
         <PageHeader title="抽卡分析" />
         <EmptyState
           title="从第一次唤取记录开始"
-          description={<><strong>唤取 → 唤取记录</strong> 打开一次后同步，或导入已有记录。</>}
+          description={<><strong>唤取 → 唤取记录</strong> 打开一次后同步。</>}
           action={
             <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
-              同步记录
-            </Button>
-          }
-          secondary={
-            <Button variant="secondary" icon={<Download size={16} />} onClick={() => openSync("file")}>
-              导入已有记录
+              获取抽卡记录
             </Button>
           }
         >
+          <p className="field-hint">已有备份或旧数据？到 设置 → 数据 → 管理数据 导入。</p>
           <p className="field-hint">不读取账号密码，不抓包；记录只保存在本机。</p>
         </EmptyState>
       </div>
@@ -355,17 +351,10 @@ export function AnalysisPage() {
       title="抽卡分析"
       meta={
         <>
-          最近同步 {formatDateTime(account.lastFullSyncAt)}
+          最近完整同步 {formatDateTime(account.lastFullSyncAt)}
           <span className="dot-sep" aria-hidden> · </span>
           抽卡数据 {data.catalogVersion}
         </>
-      }
-      actions={
-        hasRecords ? (
-          <Button variant="secondary" icon={<Download size={16} />} onClick={() => openSync("file")}>
-            导入记录
-          </Button>
-        ) : undefined
       }
     />
   );
@@ -378,18 +367,15 @@ export function AnalysisPage() {
           <div className="analysis-main">
             <EmptyState
               title="还没有抽卡记录"
-              description={<><strong>唤取 → 唤取记录</strong> 打开一次后同步，或导入已有记录。</>}
+              description={<><strong>唤取 → 唤取记录</strong> 打开一次后同步。</>}
               action={
                 <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
-                  同步记录
+                  获取抽卡记录
                 </Button>
               }
-              secondary={
-                <Button variant="secondary" icon={<Download size={16} />} onClick={() => openSync("file")}>
-                  导入已有记录
-                </Button>
-              }
-            />
+            >
+              <p className="field-hint">已有备份或旧数据？到 设置 → 数据 → 管理数据 导入。</p>
+            </EmptyState>
           </div>
           <aside className="analysis-side">
             <CurrentBannerCard banners={data.currentBanners} onOpen={setModalBanner} />

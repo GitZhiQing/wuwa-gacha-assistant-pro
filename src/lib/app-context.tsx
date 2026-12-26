@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Account, Bootstrap } from "./types";
 
-export type SyncChannel = "local" | "cloud" | "link" | "file";
+export type SyncChannel = "local" | "cloud" | "link";
 
 export interface ActiveAccountContextValue {
   bootstrap: Bootstrap;

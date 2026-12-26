@@ -66,14 +66,14 @@ export function Shell() {
               <span className="topbar-muted">尚未连接账号</span>
             )}
             {active && (
-              <span className="topbar-sync-status" title={linkReady ? "链接已就绪" : "需要打开唤取记录或导入记录"}>
+              <span className="topbar-sync-status" title={linkReady ? "链接已就绪" : "需要打开唤取记录或导入已有记录"}>
                 <span className={`dot ${pendingCount > 0 || linkReady ? "is-on" : ""}`} aria-hidden />
                 {pendingCount > 0 ? `待确认 ${pendingCount}` : linkReady ? "链接就绪" : "未连接"}
               </span>
             )}
             <button type="button" className="topbar-button" onClick={() => openSync("local")}>
               <RefreshCw size={15} aria-hidden />
-              <span>同步记录</span>
+              <span>获取抽卡记录</span>
             </button>
           </div>
         </div>

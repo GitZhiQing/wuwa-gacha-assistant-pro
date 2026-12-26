@@ -29,7 +29,7 @@ const ZERO: GachaStats = {
 };
 
 describe("AnalysisPage empty state", () => {
-  it("shows sync/import calls-to-action and current banners when there are no records yet", async () => {
+  it("shows one acquisition call-to-action and points imports to settings", async () => {
     const bootstrap = await demoInvoke<Bootstrap>("get_bootstrap");
     const summary = await demoInvoke<GachaSummary>("get_gacha_summary");
     const empty: GachaSummary = {
@@ -69,8 +69,9 @@ describe("AnalysisPage empty state", () => {
       </QueryClientProvider>,
     );
     expect(await screen.findByRole("heading", { name: "还没有抽卡记录" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /同步记录/ }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: /导入已有记录/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /获取抽卡记录/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: /导入已有记录/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/设置 → 数据 → 管理数据/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "当期卡池" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
     expect(screen.queryByText("总抽数")).not.toBeInTheDocument();

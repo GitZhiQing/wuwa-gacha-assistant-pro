@@ -62,25 +62,29 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(screen.getAllByText("永远的启明星").length).toBeGreaterThan(0);
   });
 
-  it("opens the sync dialog from the top bar with four channels and password disclaimer", async () => {
+  it("opens the sync dialog from the top bar with three channels and password disclaimer", async () => {
     renderAt("/");
     expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
-    const syncButtons = screen.getAllByRole("button", { name: "同步记录" });
+    const syncButtons = screen.getAllByRole("button", { name: "获取抽卡记录" });
     fireEvent.click(syncButtons[0]);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("获取抽卡记录 · 主账号")).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /本地日志/ })).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /云鸣潮/ })).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /粘贴链接/ })).toBeInTheDocument();
-    expect(within(dialog).getByRole("tab", { name: /导入文件/ })).toBeInTheDocument();
+    expect(within(dialog).queryByRole("tab", { name: /导入文件/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByText("打开唤取记录")).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /查看步骤/ })).toBeInTheDocument();
+    expect(within(dialog).getByText(/不读取账号密码/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /查看步骤/ }));
     expect(within(dialog).getByText("打开唤取记录")).toBeInTheDocument();
     expect(within(dialog).getByText("回到本窗口")).toBeInTheDocument();
     expect(within(dialog).getByText("确认并同步")).toBeInTheDocument();
-    expect(within(dialog).getByText(/不读取账号密码/)).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: /收起步骤/ }));
     expect(within(dialog).queryByText("回到本窗口")).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("tab", { name: /云鸣潮/ }));
     expect(within(dialog).getByRole("button", { name: /打开云鸣潮窗口/ })).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /查看步骤/ }));
     expect(within(dialog).getByText("进入唤取记录")).toBeInTheDocument();
   });
 
@@ -114,25 +118,36 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(await screen.findByRole("heading", { name: "雪色所映千般未来" })).toBeInTheDocument();
   });
 
-  it("syncs legacy assistant data from the settings page", async () => {
+  it("opens the data dialog from the settings page and migrates legacy data", async () => {
     renderAt("/settings");
     expect(await screen.findByRole("heading", { name: "设置", level: 1 })).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole("button", { name: /更多导入/ }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: /同步旧版助手数据/ }));
-    expect(await screen.findByText(/旧版抽卡助手数据已同步/)).toBeInTheDocument();
-    expect(document.body.textContent).toContain("982");
-    expect(screen.queryByText("旧版数据同步失败")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "管理数据" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("tab", { name: "导入" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: "导出" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: "高级" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /备份文件/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /本应用旧数据/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /旧版助手/ })).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("tab", { name: /旧版助手/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "选择旧版助手目录并迁移" }));
+    expect(await within(dialog).findByText("旧版助手数据已导入")).toBeInTheDocument();
+    expect(dialog.textContent).toContain("982");
   });
 
   it("keeps backup choices and link-storage details on demand", async () => {
     renderAt("/settings");
     await screen.findByRole("heading", { name: "设置", level: 1 });
 
-    fireEvent.click(screen.getByRole("button", { name: "导出" }));
-    expect(screen.getByRole("menuitem", { name: /完整备份/ })).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /分享副本/ })).toHaveTextContent("不能作为备份导入");
+    fireEvent.click(screen.getByRole("button", { name: "管理数据" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("tab", { name: "导出" }));
+    expect(within(dialog).getByRole("button", { name: "导出完整备份" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "导出分享副本" })).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("分享副本账号")).toBeInTheDocument();
+    expect(within(dialog).getByText("脱敏，不含账号标识，不能作为备份导入。")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "记住链接说明" }));
     expect(screen.getByRole("tooltip")).toHaveTextContent("Windows 凭据管理器");
@@ -145,6 +160,9 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(await screen.findByRole("heading", { name: "设置", level: 1 })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "账号", level: 2 })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "数据", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "管理数据" })).toBeInTheDocument();
+    expect(screen.queryByText("高级排查")).not.toBeInTheDocument();
+    expect(screen.queryByText("日志与自动同步")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "关于", level: 2 })).toBeInTheDocument();
     expect(screen.getByText("卡池数据")).toBeInTheDocument();
     expect(screen.getByText("2026.12.26.1")).toBeInTheDocument();
@@ -155,7 +173,7 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(screen.queryByText("外观")).not.toBeInTheDocument();
 
     const details = Array.from(container.querySelectorAll("details"));
-    expect(details.length).toBeGreaterThanOrEqual(3);
+    expect(details.length).toBeGreaterThanOrEqual(1);
     expect(details.every((el) => !el.hasAttribute("open"))).toBe(true);
 
     const primaryText = Array.from(container.querySelectorAll(".settings-layout .card"))

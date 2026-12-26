@@ -979,12 +979,14 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
     case "discard_import":
     case "open_external":
       return undefined as T;
-    case "preview_import": {
+    case "preview_import":
+    case "preview_app_data_import": {
+      const isAppData = command === "preview_app_data_import";
       const anchor = state.accounts[0] ?? null;
       const preview: ImportPreview = {
         importId: "demo-import",
-        format: "wuwa_tracker",
-        formatLabel: "WuWa Tracker 导出",
+        format: isAppData ? "wuwa-gacha-assistant-app-data" : "wuwa_tracker",
+        formatLabel: isAppData ? "本应用旧数据目录" : "WuWa Tracker 导出",
         groups: [
           {
             groupIndex: 0,
@@ -1002,14 +1004,18 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
         recordsTotal: 12,
         invalidRecords: 0,
         duplicateEstimate: anchor ? 2 : 0,
-        notes: ["已识别 WuWa Tracker 导出格式；导入记录会标记来源并单独显示。"],
+        notes: [
+          isAppData
+            ? "已识别本应用旧数据目录；只导入账号与抽卡记录。"
+            : "已识别 WuWa Tracker 导出格式；导入记录会标记来源并单独显示。",
+        ],
       };
       return preview as T;
     }
     case "sync_legacy_assistant": {
       const summary: LegacySyncSummary = {
         sourceKind: "database",
-        sourcePath: "C:\Users\Demo\AppData\Roaming\com.wuwa.gacha-assistant\gacha.db",
+        sourcePath: "C:\\Users\\Demo\\AppData\\Roaming\\com.wuwa.gacha-assistant\\gacha.db",
         recordsTotal: 1895,
         inserted: 982,
         skipped: 913,
