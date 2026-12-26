@@ -1,6 +1,12 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { RefreshCw } from "lucide-react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { Copy, Minus, RefreshCw, Square, X } from "lucide-react";
 import { useActiveAccount, useSyncDialog } from "../lib/app-context";
+
+function isDesktopRuntime(): boolean {
+  return typeof window !== "undefined" && typeof window.__TAURI_INTERNALS__ !== "undefined";
+}
 
 const NAV = [
   { to: "/", label: "抽卡分析", end: true },
@@ -24,12 +30,50 @@ export function Shell() {
   const active = accounts.find((a) => a.id === accountId) ?? null;
   const pendingCount = bootstrap.pendingLinks.length;
   const linkReady = Boolean(active && (active.hasActiveLink || active.hasRememberedLink));
+  const [desktop] = useState(isDesktopRuntime);
+  const [maximized, setMaximized] = useState(false);
+
+  useEffect(() => {
+    if (!desktop) return;
+    const appWindow = getCurrentWindow();
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    const syncMaximized = () => {
+      void appWindow.isMaximized().then((value) => {
+        if (!disposed) setMaximized(value);
+      }).catch(() => {});
+    };
+    syncMaximized();
+    void appWindow.onResized(syncMaximized).then((stop) => {
+      if (disposed) stop();
+      else unlisten = stop;
+    }).catch(() => {});
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [desktop]);
+
+  const minimizeWindow = () => {
+    if (!desktop) return;
+    void getCurrentWindow().minimize().catch(() => {});
+  };
+
+  const toggleMaximizeWindow = () => {
+    if (!desktop) return;
+    void getCurrentWindow().toggleMaximize().catch(() => {});
+  };
+
+  const closeWindow = () => {
+    if (!desktop) return;
+    void getCurrentWindow().close().catch(() => {});
+  };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${desktop ? "is-frameless" : ""} ${maximized ? "is-maximized" : ""}`.trim()}>
       <a className="skip-link" href="#main-content">跳到主要内容</a>
-      <header className="topbar">
-        <div className="topbar-inner">
+      <header className="topbar" data-tauri-drag-region={desktop ? "" : undefined}>
+        <div className="topbar-inner" data-tauri-drag-region={desktop ? "" : undefined}>
           <NavLink to="/" className="topbar-brand" aria-label="鸣潮抽卡助手首页">
             <BrandMark />
             <span>鸣潮抽卡助手</span>
@@ -77,6 +121,24 @@ export function Shell() {
             </button>
           </div>
         </div>
+        {desktop && (
+          <div className="window-controls" role="group" aria-label="窗口控制">
+            <button type="button" className="window-control" aria-label="最小化" onClick={minimizeWindow}>
+              <Minus size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="window-control"
+              aria-label={maximized ? "还原窗口" : "最大化"}
+              onClick={toggleMaximizeWindow}
+            >
+              {maximized ? <Copy size={14} aria-hidden /> : <Square size={14} aria-hidden />}
+            </button>
+            <button type="button" className="window-control is-close" aria-label="关闭窗口" onClick={closeWindow}>
+              <X size={16} aria-hidden />
+            </button>
+          </div>
+        )}
       </header>
       <main id="main-content" className="main" tabIndex={-1}>
         <Outlet />

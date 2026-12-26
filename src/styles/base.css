@@ -118,6 +118,14 @@ img {
   background: var(--canvas);
 }
 
+.app-shell.is-frameless {
+  box-shadow: inset 0 0 0 1px rgba(20, 19, 17, 0.45);
+}
+
+.app-shell.is-frameless.is-maximized {
+  box-shadow: none;
+}
+
 .topbar {
   position: relative;
   flex: none;
@@ -128,6 +136,10 @@ img {
   border-bottom: 0;
 }
 
+.app-shell.is-frameless .topbar {
+  user-select: none;
+}
+
 .topbar-inner {
   max-width: 1440px;
   height: 100%;
@@ -136,6 +148,59 @@ img {
   display: flex;
   align-items: center;
   gap: 26px;
+}
+
+.app-shell.is-frameless .topbar-inner {
+  padding-right: 156px;
+}
+
+.window-controls {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+}
+
+.window-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--header-muted);
+  cursor: default;
+  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.window-control:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--header-text);
+}
+
+.window-control:active {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.window-control.is-close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+.window-control.is-close:active {
+  background: #a5261a;
+  color: #ffffff;
+}
+
+.window-control:focus-visible {
+  outline: 2px solid var(--header-accent);
+  outline-offset: -3px;
 }
 
 .topbar-brand {
