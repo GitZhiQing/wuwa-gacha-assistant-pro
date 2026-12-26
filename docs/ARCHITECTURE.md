@@ -66,6 +66,7 @@
 | `src-tauri/src/attribution.rs` / `rules.rs` | 时间/UP 集合归属、多池共识、保底链、矛盾检测、周期分组 |
 | `src-tauri/src/dto.rs` / `commands.rs` | 脱敏 DTO 与 Tauri 命令层 |
 | `src-tauri/src/state.rs` | 目录/资源/设置/记录编排，启动时重算归属与规则 |
+| `src-tauri/src/storage.rs` | 应用数据目录配置（`%LOCALAPPDATA%` 下的指针文件）、空目录校验、SQLite 安全备份与数据迁移/新建 |
 | `src-tauri/src/assets.rs` / `catalog.rs` | 内置/本地图片与目录加载、校验、回退 |
 | `src/` | 前端：3 个页面（抽卡分析 / 卡池图鉴 / 设置）+ 同步弹层；无 UI 框架，CSS 变量浅色主题 |
 | `src/lib/demo.ts` | 浏览器演示桥（无 Tauri 时用静态数据与内置真实图片预览 UI） |
@@ -140,6 +141,7 @@
 - 卡池目录加载优先级：`%APPDATA%/com.wuwa.gacha-assistant/catalog/local.json`（本地覆盖）→ `catalog/current.json`（可选更新包）→ 内置 baseline（`include_str!`）。
 - 图片：本地 `art/` 覆盖 → 内置 `include_dir!` 资源（`manifest.json` 的 variant 路径，支持共享哈希路径）→ 本地覆盖/占位。
 - 默认不配置在线目录/资源更新源，刷新数据即重新构建应用包体。
+- 应用数据目录默认是 `%APPDATA%\com.wuwa.gacha-assistant`，可在设置页更改；自定义路径记录在 `%LOCALAPPDATA%\com.wuwa.gacha-assistant\data-location.json`。切换时仅接受空的独立目录；迁移模式用 `VACUUM INTO` 生成一致的 SQLite 快照，再复制 `catalog/`、`assets/`、`art/` 等本地文件（跳过 `cloud/` 浏览器缓存），完成后重启应用；旧目录保留不删。
 
 ### 5.3 安全边界
 
