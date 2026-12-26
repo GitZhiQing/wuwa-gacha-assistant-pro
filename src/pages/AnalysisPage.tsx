@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { api, errorText } from "../lib/api";
 import { useActiveAccount, useSyncDialog } from "../lib/app-context";
 import {
@@ -28,6 +28,7 @@ import {
   InfoHint,
   InlineNotice,
   PageHeader,
+  Select,
   Spinner,
 } from "../components/ui";
 
@@ -50,6 +51,12 @@ function avgText(exact: number | null, min: number | null, isCount: number, know
   if (exact !== null && known === isCount) return formatAverage(exact);
   if (min !== null) return `≥${formatAverage(min)}`;
   if (exact !== null) return formatAverage(exact);
+  return "—";
+}
+
+function pairedAverageText(exact: number | null, min: number | null): string {
+  if (exact !== null) return formatAverage(exact);
+  if (min !== null) return `≥${formatAverage(min)}`;
   return "—";
 }
 
@@ -76,7 +83,7 @@ function PoolGroupCards({
         const provisional = group.ruleStatus !== "confirmed";
         const standard = group.key === "standard";
         const meta = provisional
-          ? `${formatNumber(stats.fiveStarCount)} 金 · 规则待确认`
+          ? `${formatNumber(stats.fiveStarCount)} 金 · 暂不计歪卡`
           : standard
             ? `${formatNumber(stats.fiveStarCount)} 金 · 常驻不计歪`
             : `${formatNumber(stats.fiveStarCount)} 金 / ${formatNumber(stats.lossCount)} 歪 · UP 均 ${upAvgText(stats)}`;
@@ -153,16 +160,13 @@ function CurrentBannerCard({
         </span>
       </div>
       {tab.items.length > 1 && (
-        <select
-          className="select banner-pick-select"
-          aria-label="选择同类别卡池"
+        <Select
+          className="banner-pick-select"
+          ariaLabel="选择同类别卡池"
           value={banner.id}
-          onChange={(event) => setPickId(event.target.value)}
-        >
-          {tab.items.map((item) => (
-            <option key={item.id} value={item.id}>{item.title}</option>
-          ))}
-        </select>
+          onChange={setPickId}
+          options={tab.items.map((item) => ({ value: item.id, label: item.title }))}
+        />
       )}
       <h3 className="current-banner-title">{banner.title}</h3>
       <div className="current-banner-up">
@@ -217,7 +221,7 @@ function PityPanel({ groups }: { groups: GachaGroup[] }) {
                 <strong>{label}</strong>
                 <span className="muted small">
                   {!confirmed
-                    ? "规则待确认"
+                    ? "暂未统计"
                     : current !== null
                       ? `${current} / ${hard} 抽`
                       : min !== null
@@ -228,15 +232,11 @@ function PityPanel({ groups }: { groups: GachaGroup[] }) {
               <div className="pity-progress" aria-hidden>
                 <div className={`pity-progress-fill ${min !== null && current === null ? "is-min" : ""}`} style={{ width: `${pct}%` }} />
               </div>
-              {confirmed && (
+              {confirmed && group.guarantee && (
                 <div className="pity-row-foot">
-                  {group.guarantee ? (
-                    <span className="pity-guarantee">
-                      下一金：{group.guarantee === "small" ? "小保底（50/50）" : guaranteeLabel(group.guarantee)}
-                    </span>
-                  ) : (
-                    <span className="muted small">下一金状态待确认</span>
-                  )}
+                  <span className="pity-guarantee">
+                    下一金：{group.guarantee === "small" ? "小保底（50/50）" : guaranteeLabel(group.guarantee)}
+                  </span>
                 </div>
               )}
             </div>
@@ -297,7 +297,7 @@ export function AnalysisPage() {
   if (!accountId || !account) {
     return (
       <div className="page analysis-page">
-        <PageHeader title="抽卡分析" />
+        <PageHeader title="抽卡数据" />
         <EmptyState
           title="从第一次唤取记录开始"
           description={<><strong>唤取 → 唤取记录</strong> 打开一次后同步。</>}
@@ -317,7 +317,7 @@ export function AnalysisPage() {
   if (summaryQuery.isPending) {
     return (
       <div className="page analysis-page">
-        <PageHeader title="抽卡分析" />
+        <PageHeader title="抽卡数据" />
         <Spinner label="正在整理抽卡记录…" />
       </div>
     );
@@ -325,8 +325,8 @@ export function AnalysisPage() {
   if (summaryQuery.isError || !summaryQuery.data) {
     return (
       <div className="page analysis-page">
-        <PageHeader title="抽卡分析" />
-        <InlineNotice tone="danger" title="无法读取抽卡统计">
+        <PageHeader title="抽卡数据" />
+        <InlineNotice tone="danger" title="无法读取抽卡数据">
           {errorText(summaryQuery.error)}
         </InlineNotice>
         <Button onClick={() => void summaryQuery.refetch()}>重试</Button>
@@ -350,15 +350,33 @@ export function AnalysisPage() {
     totalFive,
     data.totals.knownCostCount,
   );
+  const averageFeaturedCharacter = pairedAverageText(
+    data.totals.averageFeaturedCharacterPulls,
+    data.totals.averageFeaturedCharacterPullsMin,
+  );
 
   const header = (
     <PageHeader
-      title="抽卡分析"
+      title="抽卡数据"
       meta={
         <>
-          最近完整同步 {formatDateTime(account.lastFullSyncAt)}
-          <span className="dot-sep" aria-hidden> · </span>
-          抽卡数据 {data.catalogVersion}
+          <span>最近同步 {formatDateTime(account.lastFullSyncAt)}</span>
+          {coverageFrom && coverageTo && (
+            <>
+              <span className="analysis-meta-sep" aria-hidden>·</span>
+              <span className="analysis-meta-range" aria-label="抽卡数据时间跨度">
+                <span>{coverageFrom === coverageTo ? coverageFrom : `${coverageFrom} 至 ${coverageTo}`}</span>
+                {data.spanDays !== null && data.spanDays !== undefined && (
+                  <>
+                    <span className="analysis-meta-sep" aria-hidden>·</span>
+                    <span>{formatNumber(data.spanDays)} 天</span>
+                  </>
+                )}
+                <span className="analysis-meta-sep" aria-hidden>·</span>
+                <span>{formatNumber(data.recordCount)} 条记录</span>
+              </span>
+            </>
+          )}
         </>
       }
     />
@@ -424,20 +442,6 @@ export function AnalysisPage() {
 
       <div className="analysis-layout">
         <div className="analysis-main">
-          {coverageFrom && coverageTo && (
-            <p className="analysis-coverage" aria-label="抽卡数据时间跨度">
-              <CalendarDays size={15} aria-hidden />
-              <strong>{coverageFrom === coverageTo ? coverageFrom : `${coverageFrom} 至 ${coverageTo}`}</strong>
-              {data.spanDays !== null && data.spanDays !== undefined && (
-                <>
-                  <span className="coverage-sep" aria-hidden>·</span>
-                  <span>{formatNumber(data.spanDays)} 天</span>
-                </>
-              )}
-              <span className="coverage-sep" aria-hidden>·</span>
-              <span>{formatNumber(data.recordCount)} 条记录</span>
-            </p>
-          )}
           <section className="totals-strip" aria-label="总体统计">
             <div>
               <span>总抽数</span>
@@ -445,19 +449,19 @@ export function AnalysisPage() {
               <small>抽</small>
             </div>
             <div>
-              <span>五星出卡</span>
-              <strong className="num is-gold">{formatNumber(totalFive)}</strong>
-              <small>个</small>
+              <span>每个限定角色平均</span>
+              <strong className="num is-gold">{averageFeaturedCharacter}</strong>
+              <small>抽</small>
+            </div>
+            <div>
+              <span>每个五星平均</span>
+              <strong className="num is-gold">{averageFive}</strong>
+              <small>抽</small>
             </div>
             <div>
               <span>歪卡</span>
               <strong className={`num ${data.totals.lossCount > 0 ? "is-loss" : ""}`}>{formatNumber(data.totals.lossCount)}</strong>
               <small>次</small>
-            </div>
-            <div>
-              <span>出金平均</span>
-              <strong className="num is-gold">{averageFive}</strong>
-              <small>抽</small>
             </div>
           </section>
 
@@ -472,7 +476,7 @@ export function AnalysisPage() {
 
           {unclassified > 0 && (
             <p className="analysis-note">
-              另有 {formatNumber(unclassified)} 条五星记录规则待确认或结果无法判定，暂未计入歪卡与 UP 平均。
+              另有 {formatNumber(unclassified)} 条五星记录暂未归类，未计入歪卡与 UP 平均。
             </p>
           )}
 
@@ -487,12 +491,9 @@ export function AnalysisPage() {
                 <h3>{activeGroup.label}</h3>
                 <div className="history-head-actions">
                   {activeGroup.ruleStatus !== "confirmed" && (
-                    <>
-                      <span className="badge badge-neutral">规则待确认</span>
-                      <InfoHint label={`${activeGroup.label}统计口径`}>
-                        特殊池目前只统计抽数与出卡，不推断歪与 UP 平均；规则确认后自动更新。
-                      </InfoHint>
-                    </>
+                    <InfoHint label={`${activeGroup.label}统计说明`}>
+                      这类卡池暂只统计抽数和出卡，不计算歪卡与 UP 平均。
+                    </InfoHint>
                   )}
                   <label className="switch-row">
                     <input type="checkbox" checked={showFour} onChange={(e) => setShowFour(e.target.checked)} />

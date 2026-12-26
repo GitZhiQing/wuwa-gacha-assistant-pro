@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import type { Banner, BannerHero as BannerHeroData } from "../lib/types";
 import { formatDateRange, initials, placeholderPalette, rarityTier } from "../lib/format";
-import { ConfidenceBadge, PityGauge } from "./ui";
+import { PityGauge } from "./ui";
 
 export function useResolvedAsset(subjectType: string, subjectId: string | number, role: string) {
   const query = useQuery({
@@ -139,11 +139,6 @@ export function BannerHero({
           <div className="hero-badges">
             <span className="hero-chip">{banner.poolTypeName}</span>
             <span className="hero-chip">{banner.rerunLabel}</span>
-            <ConfidenceBadge
-              tone={banner.ruleStatus === "confirmed" ? "confirmed" : banner.ruleStatus === "provisional" ? "pending" : "uncertain"}
-              label={banner.ruleStatusLabel}
-              size="sm"
-            />
             {banner.phase === "current" && <span className="hero-chip hero-chip-current">当期</span>}
           </div>
           <h1 className="hero-title">{banner.title}</h1>

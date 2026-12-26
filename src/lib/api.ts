@@ -52,18 +52,14 @@ export const api = {
   startSync: (accountId: string, provider?: string) =>
     call<SyncSummary>("start_sync", { accountId, provider: provider ?? null }),
   submitManualLink: (text: string) => call<PendingLink>("submit_manual_link", { text }),
-  confirmPendingRegion: (pendingId: string, region: string, remember: boolean) =>
-    call<Account>("confirm_pending_region", { pendingId, region, remember }),
+  confirmPendingRegion: (pendingId: string, region: string) =>
+    call<Account>("confirm_pending_region", { pendingId, region }),
   discardPendingLink: (pendingId: string) =>
     call<void>("discard_pending_link", { pendingId }),
   updateAccountLabel: (accountId: string, label: string) =>
     call<Account>("update_account_label", { accountId, label }),
   setAccountTimezone: (accountId: string, timezone: string) =>
     call<Account>("set_account_timezone", { accountId, timezone }),
-  setRememberLink: (accountId: string, enabled: boolean) =>
-    call<Account>("set_remember_link", { accountId, enabled }),
-  clearRememberedLink: (accountId: string) =>
-    call<Account>("clear_remembered_link", { accountId }),
   deleteAccount: (accountId: string) => call<void>("delete_account", { accountId }),
   addLogCandidate: (path: string) => call<LogCandidate[]>("add_log_candidate", { path }),
   removeLogCandidate: (path: string) => call<LogCandidate[]>("remove_log_candidate", { path }),
@@ -88,6 +84,9 @@ export const api = {
   exportBackup: (path: string) => call<void>("export_backup", { path }),
   exportShare: (accountId: string, path: string) =>
     call<void>("export_share", { accountId, path }),
+  changeDataDir: (newDir: string, mode: "migrate" | "fresh") =>
+    call<string>("change_data_dir", { newDir, mode }),
+  restartApp: () => call<void>("restart_app"),
   syncLegacyAssistant: (
     accountId: string,
     sourcePath: string | null = null,
@@ -170,6 +169,16 @@ export async function pickAppDataDirectory(): Promise<string | null> {
     multiple: false,
     directory: true,
     title: "选择旧版本应用数据目录（包含 wuwa-gacha-assistant.sqlite3）",
+  });
+  return typeof selected === "string" ? selected : null;
+}
+
+export async function pickDataDirectory(): Promise<string | null> {
+  if (isDemoMode()) return "D:\\WuwaGachaAssistantData";
+  const selected = await open({
+    multiple: false,
+    directory: true,
+    title: "选择新的应用数据目录",
   });
   return typeof selected === "string" ? selected : null;
 }

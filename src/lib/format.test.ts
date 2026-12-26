@@ -45,7 +45,7 @@ describe("format helpers", () => {
     expect(inferenceTone("facts_only")).toBe("uncertain");
     expect(ruleStatusTone("provisional")).toBe("pending");
     expect(syncResultLabel("partial")).toBe("部分完成");
-    expect(syncResultLabel("expired")).toBe("链接已过期");
+    expect(syncResultLabel("expired")).toBe("唤取记录链接已过期");
   });
 
   it("maps rarity tiers and labels consistently", () => {

@@ -18,7 +18,6 @@ export interface Account {
   createdAt: string;
   lastFullSyncAt: string | null;
   hasActiveLink: boolean;
-  rememberLinkEnabled: boolean;
   hasRememberedLink: boolean;
   recordCount: number;
 }
@@ -124,6 +123,7 @@ export interface Settings {
 
 export interface Bootstrap {
   appVersion: string;
+  dataDir: string;
   accounts: Account[];
   settings: Settings;
   catalog: CatalogStatus;
@@ -378,7 +378,6 @@ export interface SyncState {
   lastSync: SyncSummary | null;
   pendingLink: PendingLink | null;
   hasActiveLink: boolean;
-  rememberLinkEnabled: boolean;
   hasRememberedLink: boolean;
   linkReady: boolean;
   logCandidates: LogCandidate[];
@@ -492,6 +491,9 @@ export interface GachaStats {
   knownCostCount: number;
   averageUpPulls: number | null;
   averageUpPullsMin: number | null;
+  featuredCharacterCount: number;
+  averageFeaturedCharacterPulls: number | null;
+  averageFeaturedCharacterPullsMin: number | null;
   lossRate: number | null;
   upRate: number | null;
   inference: Inference | null;

@@ -45,12 +45,12 @@ const GUIDES: Record<SyncChannel, GuideContent> = {
     fit: "已能打开官方唤取记录页",
     steps: [
       { title: "打开官方记录页", desc: "游戏内进入 唤取 → 唤取记录，或直接打开官方页面。", visual: "record-page" },
-      { title: "复制完整链接", desc: "复制地址栏中的完整地址，不要复制分享页。", visual: "copy-link" },
-      { title: "粘贴并校验", desc: "粘贴链接后校验捕获，再到上方确认同步。", visual: "confirm" },
+      { title: "复制唤取记录链接", desc: "复制唤取记录页地址栏中的完整链接，不要复制分享页。", visual: "copy-link" },
+      { title: "粘贴并校验", desc: "粘贴唤取记录链接后校验，再到上方确认同步。", visual: "confirm" },
     ],
     help: [
       "只接受官方唤取记录链接；公告页、首页或分享页会被拒绝。",
-      "链接只在本机校验，不打开链接本身，也不写入数据库。",
+      "唤取记录链接只在本机校验，不打开该地址，也不写入数据库。",
     ],
   },
 };

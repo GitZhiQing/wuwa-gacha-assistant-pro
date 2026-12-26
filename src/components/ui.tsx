@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown, Info, X, AlertTriangle, LoaderCircle } from "lucide-react";
-import type { Inference, Pity } from "../lib/types";
-import { guaranteeLabel, inferenceLabel, inferenceTone, rarityLabel, rarityTier, ruleStatusTone } from "../lib/format";
+import type { Pity } from "../lib/types";
+import { guaranteeLabel, rarityLabel, rarityTier } from "../lib/format";
 
 /* ---------------- toasts ---------------- */
 
@@ -31,11 +32,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toast-stack" aria-live="polite" aria-atomic="false">
         {toasts.map((t) => (
           <div key={t.id} className={`toast toast-${t.kind}`} role={t.kind === "error" ? "alert" : "status"}>
-            {t.kind === "success" ? <Check size={16} aria-hidden /> : t.kind === "error" ? <AlertTriangle size={16} aria-hidden /> : <Info size={16} aria-hidden />}
-            <span>{t.text}</span>
+            <span className="toast-icon" aria-hidden>
+              {t.kind === "success" ? <Check size={14} /> : t.kind === "error" ? <AlertTriangle size={14} /> : <Info size={14} />}
+            </span>
+            <span className="toast-message">{t.text}</span>
             <button
               type="button"
-              className="icon-btn toast-close"
+              className="toast-close"
               aria-label="关闭提示"
               onClick={() => setToasts((items) => items.filter((x) => x.id !== t.id))}
             >
@@ -77,6 +80,236 @@ export function Button({ variant = "secondary", size = "md", loading, icon, chil
   );
 }
 
+export interface SelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+interface SelectPosition {
+  left: number;
+  top: number;
+  width: number;
+  maxHeight: number;
+}
+
+export function Select({
+  id,
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  placeholder = "请选择…",
+  disabled = false,
+  className = "",
+  variant = "light",
+  align = "start",
+  minMenuWidth = 150,
+  icon,
+}: {
+  id?: string;
+  value: string;
+  options: SelectOption[];
+  onChange: (value: string) => void;
+  ariaLabel?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  className?: string;
+  variant?: "light" | "dark";
+  align?: "start" | "end";
+  minMenuWidth?: number;
+  icon?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<SelectPosition | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const selected = options.find((option) => option.value === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => {
+      const menu = menuRef.current;
+      if (!menu) return;
+      const selectedOption = menu.querySelector<HTMLButtonElement>(
+        '[role="option"][aria-selected="true"]:not(:disabled)',
+      );
+      const firstOption = menu.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)');
+      (selectedOption ?? firstOption)?.focus({ preventScroll: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const update = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      const width = Math.min(Math.max(rect.width, minMenuWidth), Math.max(160, viewportWidth - 16));
+      const menu = menuRef.current;
+      const naturalHeight = Math.min((menu?.scrollHeight ?? options.length * 36) + 10, 300);
+      const gap = 6;
+      const margin = 8;
+      const spaceBelow = viewportHeight - rect.bottom - margin - gap;
+      const spaceAbove = rect.top - margin - gap;
+      const openUp = spaceBelow < naturalHeight && spaceAbove > spaceBelow;
+      const maxHeight = Math.max(120, Math.min(300, openUp ? spaceAbove : spaceBelow));
+      const top = openUp
+        ? Math.max(margin, rect.top - Math.min(naturalHeight, maxHeight) - gap)
+        : rect.bottom + gap;
+      let left = align === "end" ? rect.right - width : rect.left;
+      left = Math.min(Math.max(margin, left), Math.max(margin, viewportWidth - width - margin));
+      setPos((prev) =>
+        prev &&
+        prev.left === left &&
+        prev.top === top &&
+        prev.width === width &&
+        prev.maxHeight === maxHeight
+          ? prev
+          : { left, top, width, maxHeight },
+      );
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [open, align, minMenuWidth, options.length]);
+
+  const choose = (option: SelectOption) => {
+    if (option.disabled) return;
+    onChange(option.value);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    if (event.key === "Tab") {
+      setOpen(false);
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]:not(:disabled)') ?? [],
+    );
+    if (!items.length) return;
+    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    let next = current;
+    if (event.key === "ArrowDown") next = current < 0 ? 0 : (current + 1) % items.length;
+    if (event.key === "ArrowUp") next = current <= 0 ? items.length - 1 : current - 1;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = items.length - 1;
+    items[next]?.focus({ preventScroll: true });
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      className={`custom-select ${variant === "dark" ? "is-dark" : ""} ${open ? "is-open" : ""} ${className}`.trim()}
+    >
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        className="custom-select-trigger"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-label={ariaLabel}
+        disabled={disabled}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (disabled) return;
+          if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        {icon && <span className="custom-select-leading" aria-hidden>{icon}</span>}
+        <span className={`custom-select-value ${selected ? "" : "is-placeholder"}`}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <ChevronDown size={14} className="custom-select-chevron" aria-hidden />
+      </button>
+      {open &&
+        createPortal(
+          <div
+            ref={menuRef}
+            id={listId}
+            role="listbox"
+            tabIndex={-1}
+            aria-label={ariaLabel}
+            className={`custom-select-menu ${variant === "dark" ? "is-dark" : ""}`}
+            style={{
+              left: pos?.left ?? 0,
+              top: pos?.top ?? 0,
+              width: pos?.width ?? minMenuWidth,
+              maxHeight: pos?.maxHeight ?? 300,
+              visibility: pos ? "visible" : "hidden",
+            }}
+            onKeyDown={onMenuKeyDown}
+          >
+            {options.map((option) => {
+              const isSelected = option.value === value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  disabled={option.disabled}
+                  className={`custom-select-option ${isSelected ? "is-selected" : ""}`}
+                  title={option.label}
+                  onClick={() => choose(option)}
+                >
+                  <span>{option.label}</span>
+                  {isSelected && <Check size={14} aria-hidden />}
+                </button>
+              );
+            })}
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
+}
+
 export function Spinner({ label = "加载中" }: { label?: string }) {
   return (
     <div className="loading-block" role="status" aria-live="polite">
@@ -98,10 +331,13 @@ export function PageHeader({ title, meta, actions }: { title: string; meta?: Rea
   );
 }
 
-export function SectionHeading({ id, title, actions }: { id?: string; title: string; actions?: ReactNode }) {
+export function SectionHeading({ id, title, actions, icon }: { id?: string; title: string; actions?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="section-heading">
-      <h2 id={id}>{title}</h2>
+      <h2 id={id}>
+        {icon && <span className="section-heading-icon" aria-hidden="true">{icon}</span>}
+        {title}
+      </h2>
       {actions && <div className="section-actions">{actions}</div>}
     </div>
   );
@@ -249,44 +485,7 @@ export function MenuItem({
   );
 }
 
-/* ---------------- confidence / rarity ---------------- */
-
-export function ConfidenceBadge({
-  tone,
-  label,
-  title,
-  size = "md",
-}: {
-  tone: "confirmed" | "pending" | "uncertain";
-  label: string;
-  title?: string;
-  size?: "sm" | "md";
-}) {
-  return (
-    <span className={`conf-badge tone-${tone} ${size === "sm" ? "conf-sm" : ""}`} title={title}>
-      <span className="conf-mark" aria-hidden>
-        {tone === "confirmed" ? <i className="conf-dot" /> : tone === "pending" ? <i className="conf-half" /> : <i className="conf-slash" />}
-      </span>
-      <span>{label}</span>
-    </span>
-  );
-}
-
-export function InferenceBadge({ inference, label, size = "md" }: { inference: Inference; label?: string; size?: "sm" | "md" }) {
-  const reasons = inference.reasonsText.length ? inference.reasonsText : inference.reasons;
-  return (
-    <ConfidenceBadge
-      tone={inferenceTone(inference)}
-      label={label ?? inferenceLabel(inference)}
-      size={size}
-      title={reasons.length ? reasons.join("；") : undefined}
-    />
-  );
-}
-
-export function RuleStatusBadge({ status, label, size = "md" }: { status: string; label: string; size?: "sm" | "md" }) {
-  return <ConfidenceBadge tone={ruleStatusTone(status)} label={label} size={size} />;
-}
+/* ---------------- rarity labels ---------------- */
 
 export function RarityLabel({
   quality,
@@ -349,7 +548,6 @@ export function PityGauge({ pity, size = "md", className = "" }: { pity: Pity; s
   const confirmed = pity.ruleStatus === "confirmed";
   const canDrawRing = confirmed && current !== null && hard !== null && hard > 0;
   const pct = canDrawRing ? Math.min(1, Math.max(0, (current as number) / (hard as number))) : 0;
-  const reasons = pity.inference.reasonsText.length ? pity.inference.reasonsText : pity.inference.reasons;
 
   let center = "—";
   let caption = "尚无记录";
@@ -357,8 +555,8 @@ export function PityGauge({ pity, size = "md", className = "" }: { pity: Pity; s
   let aria = "";
 
   if (!confirmed) {
-    caption = pity.ruleStatus === "provisional" ? "规则待确认" : "规则未知";
-    aria = `保底状态：${caption}，仅展示事实统计`;
+    caption = "暂未统计";
+    aria = "保底暂未统计";
   } else if (canDrawRing) {
     const distance = pity.distance ?? Math.max(0, (hard as number) - (current as number));
     center = String(distance);
@@ -412,43 +610,8 @@ export function PityGauge({ pity, size = "md", className = "" }: { pity: Pity; s
         <strong>{caption}</strong>
         {canDrawRing && <span>已抽 {current}/{hard}</span>}
       </div>
-      <div className="pity-sub">
-        {confirmed ? (pity.guarantee ? guaranteeLabel(pity.guarantee) : "") : pity.ruleStatusLabel}
-      </div>
-      {pity.inference.state !== "confirmed" && reasons.length > 0 && (
-        <div className="pity-reason">{reasons[0]}</div>
-      )}
-    </div>
-  );
-}
-
-/* ---------------- metric ---------------- */
-
-export function Metric({
-  label,
-  value,
-  unit,
-  hint,
-  inference,
-}: {
-  label: string;
-  value: ReactNode;
-  unit?: string;
-  hint?: ReactNode;
-  inference?: Inference;
-}) {
-  return (
-    <div className="metric">
-      <div className="metric-label">{label}</div>
-      <div className="metric-value">
-        <span>{value}</span>
-        {unit && <small>{unit}</small>}
-      </div>
-      {(hint || inference) && (
-        <div className="metric-foot">
-          {inference && <InferenceBadge inference={inference} size="sm" />}
-          {hint && <span className="metric-hint">{hint}</span>}
-        </div>
+      {confirmed && pity.guarantee && (
+        <div className="pity-sub">{guaranteeLabel(pity.guarantee)}</div>
       )}
     </div>
   );
@@ -550,6 +713,7 @@ export function Modal({
           )
         : [];
     const onKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector(".custom-select-menu")) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();

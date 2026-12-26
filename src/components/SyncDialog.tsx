@@ -21,7 +21,7 @@ import { Button, ConfirmDialog, InlineNotice, Modal, useToast } from "./ui";
 const CHANNELS: Array<{ id: SyncChannel; label: string; icon: typeof FolderSearch; recommended?: boolean }> = [
   { id: "local", label: "本地日志", icon: FolderSearch, recommended: true },
   { id: "cloud", label: "云鸣潮", icon: Cloud },
-  { id: "link", label: "粘贴链接", icon: Link2 },
+  { id: "link", label: "粘贴唤取记录链接", icon: Link2 },
 ];
 
 const INITIAL_GUIDE_STATE: Record<SyncChannel, boolean> = {
@@ -133,7 +133,7 @@ export function SyncDialog({
     onError: (error) => {
       const text = errorText(error);
       if (text.includes("link_missing") || text.includes("未捕获")) {
-        setSyncError("还没有捕获到有效链接，请先在游戏内打开一次 唤取 → 唤取记录，或改用其它方式。");
+        setSyncError("还没有捕获到有效的唤取记录链接，请先在游戏内打开一次 唤取 → 唤取记录，或改用其它方式。");
       } else if (text.includes("sync_busy")) {
         setSyncError("已有同步正在进行，请稍候。");
       } else {
@@ -203,14 +203,14 @@ export function SyncDialog({
                     立即同步
                   </Button>
                 )}
-                {pending && <span className="badge badge-accent">待确认链接</span>}
+                {pending && <span className="badge badge-accent">待确认唤取记录链接</span>}
               </div>
             </div>
           )}
 
           {!account && (
             <InlineNotice tone="info" title="第一次使用">
-              在游戏内打开一次 唤取 → 唤取记录，回到这里点“重新扫描日志”即可自动捕获；也可以用云鸣潮或粘贴链接。
+              在游戏内打开一次 唤取 → 唤取记录，回到这里点“重新扫描日志”即可自动捕获。也可以用云鸣潮或粘贴唤取记录链接。
             </InlineNotice>
           )}
 
@@ -305,7 +305,7 @@ export function SyncDialog({
                       )}
                       <ol className="manual-steps">
                         <li>在弹出的窗口中自行登录官方云鸣潮页面。</li>
-                        <li>点击 <strong>工具 → 唤取记录</strong>；应用会在识别到记录页后自动捕获链接。</li>
+                        <li>点击 <strong>工具 → 唤取记录</strong>；识别到记录页后会自动捕获唤取记录链接。</li>
                         <li>捕获后回到这里确认同步即可。</li>
                       </ol>
                       <Button variant="secondary" size="sm" onClick={closeCloud}>关闭云窗口</Button>
@@ -334,7 +334,7 @@ export function SyncDialog({
 
           <p className="sync-dialog-foot">
             <Lock size={14} aria-hidden />
-            <span>不读取账号密码、不抓包、不修改游戏文件；链接与记录只保存在本机。</span>
+            <span>应用不读取账号密码、不抓包、不修改游戏文件。唤取记录链接与抽卡记录只保存在本机。</span>
           </p>
         </div>
       </Modal>

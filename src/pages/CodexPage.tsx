@@ -13,7 +13,7 @@ import {
   BannerDetailModal,
   ResourceDetailModal,
 } from "../components/gacha";
-import { Button, EmptyState, InlineNotice, PageHeader, ResourceBadge, Spinner } from "../components/ui";
+import { Button, EmptyState, InlineNotice, PageHeader, ResourceBadge, Select, Spinner } from "../components/ui";
 
 function categoryId(poolTypeId: number): string {
   if (poolTypeId === 1) return "featured-resonator";
@@ -224,7 +224,7 @@ export function CodexPage() {
 
   const header = (
     <PageHeader
-      title="卡池图鉴"
+      title="游戏图鉴"
       meta={
         codexQuery.data
           ? `收录 ${codexQuery.data.banners.length} 个卡池 · ${codexQuery.data.resources.length} 个角色与武器 · 游戏版本 ${codexQuery.data.gameVersion || "—"}`
@@ -261,7 +261,7 @@ export function CodexPage() {
       <div className="page codex-page">
         {header}
         <EmptyState
-          title="连接账号后查看卡池图鉴"
+          title="连接账号后查看游戏图鉴"
           description="卡池排期与角色武器图已内置，连接账号后按所在区服展示。"
           action={
             <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
@@ -277,7 +277,7 @@ export function CodexPage() {
     return (
       <div className="page codex-page">
         {header}
-        <Spinner label="正在整理卡池图鉴…" />
+        <Spinner label="正在整理游戏图鉴…" />
       </div>
     );
   }
@@ -285,7 +285,7 @@ export function CodexPage() {
     return (
       <div className="page codex-page">
         {header}
-        <InlineNotice tone="danger" title="无法读取卡池图鉴">
+        <InlineNotice tone="danger" title="无法读取游戏图鉴">
           {errorText(codexQuery.error)}
         </InlineNotice>
         <Button onClick={() => void codexQuery.refetch()}>重试</Button>
@@ -353,35 +353,33 @@ export function CodexPage() {
                   aria-label="搜索卡池"
                 />
               </label>
-              <select
-                className="select filter-version"
+              <Select
+                className="filter-version"
                 value={version}
-                onChange={(e) => {
-                  setVersion(e.target.value);
+                onChange={(next) => {
+                  setVersion(next);
                   setBannerLimit(48);
                 }}
-                aria-label="按版本筛选"
-              >
-                <option value="all">全部版本</option>
-                {versionOptions.map((v) => (
-                  <option key={v} value={v}>{v} 版本</option>
-                ))}
-                {hasStandardVersion && <option value={STANDARD_VERSION}>常驻池</option>}
-              </select>
-              <select
-                className="select filter-year"
+                ariaLabel="按版本筛选"
+                options={[
+                  { value: "all", label: "全部版本" },
+                  ...versionOptions.map((v) => ({ value: v, label: `${v} 版本` })),
+                  ...(hasStandardVersion ? [{ value: STANDARD_VERSION, label: "常驻池" }] : []),
+                ]}
+              />
+              <Select
+                className="filter-year"
                 value={year}
-                onChange={(e) => {
-                  setYear(e.target.value);
+                onChange={(next) => {
+                  setYear(next);
                   setBannerLimit(48);
                 }}
-                aria-label="按年份筛选"
-              >
-                <option value="all">全部年份</option>
-                {years.map((y) => (
-                  <option key={y} value={y}>{y} 年</option>
-                ))}
-              </select>
+                ariaLabel="按年份筛选"
+                options={[
+                  { value: "all", label: "全部年份" },
+                  ...years.map((y) => ({ value: y, label: `${y} 年` })),
+                ]}
+              />
             </div>
           </div>
 

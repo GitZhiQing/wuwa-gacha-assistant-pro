@@ -37,20 +37,42 @@ function sourceMeta(source: Source): string {
   } catch {
     host = "";
   }
-  const kind = source.kind === "community" || source.kind === "社区"
-    ? "社区来源"
-    : source.kind === "official" || source.kind === "官方"
-      ? "官方来源"
-      : source.kind;
+  const kind = /^(official|官方)/.test(source.kind)
+    ? "官方来源"
+    : /^(community|社区)/.test(source.kind)
+      ? "社区来源"
+      : "其他来源";
   const date = source.retrievedAt ? `收录于 ${formatDateTime(source.retrievedAt).slice(0, 10)}` : "";
   return [kind, host, date].filter(Boolean).join(" · ");
 }
 
-export function SourceLinks({ sources, variant = "inline" }: { sources: Source[]; variant?: "inline" | "rows" }) {
+export function SourceLinks({
+  sources,
+  variant = "inline",
+}: {
+  sources: Source[];
+  variant?: "inline" | "rows" | "compact";
+}) {
   const [pending, setPending] = useState<Source | null>(null);
   const toast = useToast();
   if (!sources.length) return <span className="muted">暂无来源记录</span>;
-  const list = variant === "rows" ? (
+  const list = variant === "compact" ? (
+    <ul className="source-list source-list-compact">
+      {sources.map((source) => (
+        <li key={source.id}>
+          <button
+            type="button"
+            className="source-link-btn"
+            title={sourceMeta(source)}
+            onClick={() => setPending(source)}
+          >
+            <span>{sourceTitle(source)}</span>
+            <ExternalLink size={12} aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : variant === "rows" ? (
     <ul className="source-list source-list-rows">
       {sources.map((source) => (
         <li key={source.id}>
@@ -72,7 +94,6 @@ export function SourceLinks({ sources, variant = "inline" }: { sources: Source[]
       {sources.map((source) => (
         <li key={source.id}>
           <button type="button" className="link-btn" onClick={() => setPending(source)}>
-            <span className="source-kind">{source.kind === "official" ? "官方" : "社区"}</span>
             <span className="source-label">{source.id}</span>
             <ExternalLink size={13} aria-hidden />
           </button>
@@ -99,7 +120,7 @@ export function SourceLinks({ sources, variant = "inline" }: { sources: Source[]
           }
         }}
       >
-        <p>即将离开本应用，在系统默认浏览器中打开以下来源链接（仅供核对与审计）：</p>
+        <p>即将离开本应用，在系统默认浏览器中打开以下链接：</p>
         <p className="mono-break">{pending?.url}</p>
       </ConfirmDialog>
     </>
@@ -120,7 +141,6 @@ export function PendingLinkCard({
   const invalidate = useInvalidateAll();
   const toast = useToast();
   const [region, setRegion] = useState(pending.region ?? "cn");
-  const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState<"sync" | "discard" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const needsRegion = !pending.serverKnown || !pending.existingAccountId;
@@ -145,7 +165,7 @@ export function PendingLinkCard({
     setBusy("sync");
     setError(null);
     try {
-      const account = await api.confirmPendingRegion(pending.pendingId, region, remember);
+      const account = await api.confirmPendingRegion(pending.pendingId, region);
       invalidate();
       const summary = await api.startSync(account.id, pending.origin);
       invalidate();
@@ -174,7 +194,7 @@ export function PendingLinkCard({
   }
 
   return (
-    <section className="pending-card" aria-label="待处理链接">
+    <section className="pending-card" aria-label="待处理唤取记录链接">
       <div className="pending-head">
         <div className="pending-title">
           <span className="pulse-dot" aria-hidden />
@@ -201,11 +221,7 @@ export function PendingLinkCard({
               国际服（UTC）
             </label>
           </div>
-          <label className="check-row">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            <span>同时“记住到失效”，交给 Windows 凭据管理器保存</span>
-          </label>
-          <p className="field-hint">服务器区域只用于选择官方接口区域和时区；确认后会记住该账号设置。</p>
+          <p className="field-hint">服务器区域用于选择官方接口和时区，确认后会按账号保存。</p>
         </div>
       )}
       {error && (
@@ -229,11 +245,11 @@ export function PendingLinkCard({
           </Button>
         )}
         <Button variant="ghost" onClick={discard} loading={busy === "discard"} disabled={busy === "sync"}>
-          忽略该链接
+          忽略该唤取记录链接
         </Button>
       </div>
       <p className="field-hint">
-        链接只保存在本次运行的内存中用于拉取，不写入日志、数据库或导出文件；失效后需要重新打开唤取记录。
+        唤取记录链接会自动保存在 Windows 凭据管理器中直到失效，不会写入日志、数据库或导出文件。失效后需重新打开一次游戏内的唤取记录。
       </p>
     </section>
   );
@@ -302,7 +318,7 @@ export function LogSourceManager({
         <div className="log-instruction">
           <div>
             <strong>在游戏内打开一次 唤取 → 唤取记录，然后回到助手。</strong>
-            <p>应用只读监听本地日志，不会修改或锁定游戏文件；识别到唤取记录链接后会自动提示同步。</p>
+            <p>应用只读取本地日志，不会修改或锁定游戏文件。识别到唤取记录链接后会自动提示同步。</p>
           </div>
         </div>
       )}
@@ -386,7 +402,7 @@ export function ManualLinkForm({ onCaptured }: { onCaptured?: (pending: PendingL
       const pending = await api.submitManualLink(text);
       setText("");
       invalidate();
-      toast.push("链接校验通过，已准备同步。", "success");
+      toast.push("唤取记录链接校验通过，已准备同步。", "success");
       onCaptured?.(pending);
     } catch (err) {
       setError(errorText(err));
@@ -409,7 +425,7 @@ export function ManualLinkForm({ onCaptured }: { onCaptured?: (pending: PendingL
         onChange={(e) => setText(e.target.value)}
       />
       {error && (
-        <InlineNotice tone="danger" title="链接无效">
+        <InlineNotice tone="danger" title="唤取记录链接无效">
           {error}
         </InlineNotice>
       )}

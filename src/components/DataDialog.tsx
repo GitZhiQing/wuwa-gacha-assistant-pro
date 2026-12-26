@@ -29,7 +29,7 @@ import type {
 import { useActiveAccount } from "../lib/app-context";
 import { useInvalidateAll } from "../lib/query";
 import { formatBytes, formatDateTime, formatNumber } from "../lib/format";
-import { Button, InlineNotice, Modal, useToast } from "./ui";
+import { Button, InlineNotice, Modal, Select, useToast } from "./ui";
 
 type ImportSource = "backup" | "app_data" | "legacy";
 type PreviewMode = "file" | "app_data";
@@ -163,16 +163,17 @@ function ImportGroupRow({
           <>
             <span>玩家 ID 与服务器标识完整，但文件未声明所属区域；请补选区域后按身份匹配或新建账号。</span>
             {choice.checked && (
-              <select
-                className="input"
-                aria-label={`${playerLabel} 所属区域`}
+              <Select
+                className="import-group-select"
+                ariaLabel={`${playerLabel} 所属区域`}
                 value={choice.region}
-                onChange={(event) => onChange({ region: event.target.value })}
-              >
-                <option value="">请选择所属区域…</option>
-                <option value="cn">国服（Asia/Shanghai）</option>
-                <option value="global">国际服（UTC）</option>
-              </select>
+                onChange={(region) => onChange({ region })}
+                placeholder="请选择所属区域…"
+                options={[
+                  { value: "cn", label: "国服（Asia/Shanghai）" },
+                  { value: "global", label: "国际服（UTC）" },
+                ]}
+              />
             )}
           </>
         )}
@@ -181,25 +182,25 @@ function ImportGroupRow({
             <span>无法验证账号身份；默认不导入，勾选后必须明确选择归属。</span>
             {choice.checked && (
               <>
-                <select
-                  className="input"
-                  aria-label="未识别身份记录的目标账号"
+                <Select
+                  className="import-group-select"
+                  ariaLabel="未识别身份记录的目标账号"
                   value={choice.target}
-                  onChange={(event) => onChange({ target: event.target.value })}
-                >
-                  <option value="">请选择目标账号…</option>
-                  {accounts.map((account) => {
-                    const reserved = reservedAccountIds.has(account.id);
-                    return (
-                      <option key={account.id} value={account.id} disabled={reserved}>
-                        并入「{account.label}」（{account.regionLabel} · {account.playerIdMasked}）
-                        {reserved ? " · 已被其他分组匹配" : ""}
-                      </option>
-                    );
-                  })}
-                  <option value="new:cn">新建导入账号（国服 · Asia/Shanghai）</option>
-                  <option value="new:global">新建导入账号（国际服 · UTC）</option>
-                </select>
+                  onChange={(target) => onChange({ target })}
+                  placeholder="请选择目标账号…"
+                  options={[
+                    ...accounts.map((account) => {
+                      const reserved = reservedAccountIds.has(account.id);
+                      return {
+                        value: account.id,
+                        label: `并入「${account.label}」（${account.regionLabel} · 玩家 ${account.playerIdMasked}）${reserved ? " · 已被其他分组匹配" : ""}`,
+                        disabled: reserved,
+                      };
+                    }),
+                    { value: "new:cn", label: "新建导入账号（国服 · Asia/Shanghai）" },
+                    { value: "new:global", label: "新建导入账号（国际服 · UTC）" },
+                  ]}
+                />
                 {choice.target.startsWith("new:") && (
                   <input
                     className="input"
@@ -211,7 +212,7 @@ function ImportGroupRow({
                 )}
                 {selectedTargetIsExisting && (
                   <p className="field-hint import-warning">
-                    该文件无法验证账号身份，继续将把记录并入所选现有账号；如不确定，请取消勾选或改为新建导入账号。
+                    该文件无法验证账号身份，继续会把记录并入所选现有账号。如不确定，请取消勾选，或改为新建导入账号。
                   </p>
                 )}
                 <p className="field-hint">未识别身份的分组无法预估与目标账号的重复记录数。</p>
@@ -481,7 +482,7 @@ function ImportFlow({
               })}
             </ul>
             <p className="field-hint">
-              默认只勾选已匹配到本机账号的分组；将新建账号或无法验证身份的分组需要手动勾选。未勾选的分组不会写入。
+              默认只勾选已匹配到本机账号的分组；新建账号或无法验证身份的分组需要手动勾选。未勾选的分组不会写入。
               {hasUnidentifiedGroup && " 未识别身份的分组无法预估重复数，勾选后“所选分组预计已存在”会显示为 —。"}
             </p>
           </div>
@@ -621,7 +622,7 @@ function LegacyImportPanel({
         </div>
       </div>
       <p className="field-hint">
-        旧版助手与新版共用应用数据目录；迁移完成前不要卸载旧版助手，也不要在卸载时勾选“删除应用数据”。
+        旧版助手与新版共用应用数据目录。迁移完成前请不要卸载旧版助手，也不要在卸载时勾选“删除应用数据”。
       </p>
 
       {accounts.length === 0 ? (
@@ -631,19 +632,18 @@ function LegacyImportPanel({
       ) : (
         <div className="import-target-field">
           <label className="field-label" htmlFor="legacy-import-account">导入到账号</label>
-          <select
+          <Select
             id="legacy-import-account"
-            className="select"
+            ariaLabel="导入到账号"
             value={targetId}
             disabled={busy || Boolean(confirmJson) || Boolean(summary)}
-            onChange={(event) => setTargetId(event.target.value)}
-          >
-            {accounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.label}（{account.regionLabel} · 玩家 {account.playerIdMasked}）
-              </option>
-            ))}
-          </select>
+            onChange={setTargetId}
+            options={accounts.map((account) => ({
+              value: account.id,
+              label: `${account.label}（${account.regionLabel} · 玩家 ${account.playerIdMasked}）`,
+            }))}
+            minMenuWidth={260}
+          />
           <p className="field-hint">旧版 gacha.db 会按玩家 ID 校验归属；不匹配时会拒绝导入。</p>
         </div>
       )}
@@ -747,7 +747,7 @@ function ExportTab() {
     setError(null);
     try {
       await api.exportBackup(path);
-      toast.push("完整备份已导出（含个人信息与完整记录，不含链接或凭证）。", "success");
+      toast.push("完整备份已导出（含个人信息与完整记录，不含唤取记录链接或凭证）。", "success");
     } catch (err) {
       const message = errorText(err);
       setError(message);
@@ -780,7 +780,7 @@ function ExportTab() {
       <div className="data-row">
         <div className="data-row-copy">
           <strong>导出完整备份</strong>
-          <p>包含全部账号和完整记录，用于迁移恢复；不含链接或凭证。</p>
+          <p>包含全部账号和完整记录，用于迁移恢复；不含唤取记录链接或凭证。</p>
         </div>
         <Button
           variant="secondary"
@@ -797,20 +797,20 @@ function ExportTab() {
           <p>脱敏，不含账号标识，不能作为备份导入。</p>
         </div>
         <div className="data-row-controls">
-          <select
-            className="select"
-            aria-label="分享副本账号"
+          <Select
+            className="share-account-select"
+            ariaLabel="分享副本账号"
             value={shareAccount?.id ?? ""}
             disabled={shareBusy || accounts.length === 0}
-            onChange={(event) => setShareAccountId(event.target.value)}
-          >
-            {accounts.length === 0 && <option value="">暂无账号</option>}
-            {accounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.label}（{account.regionLabel} · 玩家 {account.playerIdMasked}）
-              </option>
-            ))}
-          </select>
+            onChange={setShareAccountId}
+            placeholder="暂无账号"
+            align="end"
+            minMenuWidth={260}
+            options={accounts.map((account) => ({
+              value: account.id,
+              label: `${account.label}（${account.regionLabel} · 玩家 ${account.playerIdMasked}）`,
+            }))}
+          />
           <Button
             variant="secondary"
             icon={<Download size={15} />}
@@ -923,7 +923,7 @@ function AdvancedTab() {
   return (
     <div className="data-tab-body">
       <p className="field-hint">
-        卡池数据与图片工具，普通使用不需要修改。当前图片缓存占用 {formatBytes(assets.cacheBytes)}，本地覆盖图片{" "}
+        卡池数据与图片工具，一般无需手动修改。当前图片缓存占用 {formatBytes(assets.cacheBytes)}，本地覆盖图片{" "}
         {assets.localArtFiles} 个。
       </p>
 
@@ -1078,7 +1078,7 @@ export function DataDialog({
         {tab === "import" && (
           <div className="import-dialog">
             <p className="field-hint">
-              按来源选择要导入的数据；导入前会先展示账号分组和重复情况，确认后才会写入本机。
+              按来源选择要导入的数据。导入前会先展示账号分组和重复情况，确认后才会写入本机。
             </p>
             <div className="sync-tabs import-source-tabs" role="tablist" aria-label="选择导入来源">
               {SOURCE_TABS.map((item) => {

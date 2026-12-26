@@ -64,7 +64,7 @@ export function BannerCover({
 function costText(record: GachaFiveStar): string {
   if (record.cost !== null) return `${record.cost} 抽`;
   if (record.costMin !== null) return `≥${record.costMin} 抽`;
-  return "抽数待确认";
+  return "抽数未知";
 }
 
 export function GachaRow({
@@ -164,12 +164,6 @@ export function GachaRow({
               <dd>{record.poolTypeName}</dd>
             </div>
           </dl>
-          {record.reasonsText.length > 0 && record.inferenceState !== "confirmed" && (
-            <p className="gacha-detail-note">{record.reasonsText.join("；")}</p>
-          )}
-          {record.bannerId === null && record.outcome && record.outcome !== "unknown" && (
-            <p className="gacha-detail-note">同期多池：结果按各卡池共同规则判定，不强行归入具体卡池。</p>
-          )}
         </div>
       )}
     </li>
@@ -301,30 +295,18 @@ function BannerDetailModalContent({ banner, onClose }: { banner: Banner; onClose
             </div>
           )}
 
-          <div className="modal-rule">
+          <div className={`modal-rule ${banner.sources.length > 0 ? "has-sources" : ""}`.trim()}>
             <div className="modal-rule-head">
-              <h3>规则说明</h3>
-              <span className={`rule-status ${banner.verification === "confirmed" ? "is-confirmed" : "is-pending"}`}>
-                {banner.verification === "confirmed" ? banner.ruleStatusLabel : "资料待确认"}
-              </span>
+              <h3>{banner.sources.length > 0 ? "规则与来源" : "规则说明"}</h3>
             </div>
             <p>{ruleSummaryText(banner)}</p>
-          </div>
-
-          {banner.sources.length > 0 && (
-            <details className="modal-sources">
-              <summary>
-                <span className="modal-sources-title">
-                  资料来源
-                  <span className="modal-sources-count">{banner.sources.length}</span>
-                </span>
-                <ChevronDown size={15} className="modal-sources-chevron" aria-hidden />
-              </summary>
-              <div className="modal-sources-body">
-                <SourceLinks sources={banner.sources} variant="rows" />
+            {banner.sources.length > 0 && (
+              <div className="modal-rule-sources">
+                <span className="modal-rule-sources-label">资料来源</span>
+                <SourceLinks sources={banner.sources} variant="compact" />
               </div>
-            </details>
-          )}
+            )}
+          </div>
         </div>
       </Modal>
       <ImageLightbox image={preview} onClose={() => setPreview(null)} />

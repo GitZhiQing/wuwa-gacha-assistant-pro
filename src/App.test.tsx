@@ -20,18 +20,18 @@ function renderAt(path: string) {
 describe("App (demo bridge, light-only three-page IA)", () => {
   it("renders the single-page gacha analysis with summary, loss badges and year separators", async () => {
     renderAt("/");
-    expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "抽卡数据", level: 1 })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "主导航" });
     const navLinks = within(nav).getAllByRole("link");
-    expect(navLinks.map((el) => el.textContent?.trim())).toEqual(["抽卡分析", "卡池图鉴", "设置"]);
+    expect(navLinks.map((el) => el.textContent?.trim())).toEqual(["数据", "图鉴", "设置"]);
 
     expect(await screen.findByText("总抽数")).toBeInTheDocument();
     expect(screen.getByLabelText("抽卡数据时间跨度")).toBeInTheDocument();
     expect(screen.getByText(/381 天/)).toBeInTheDocument();
     expect(screen.getByText(/494 条记录/)).toBeInTheDocument();
-    expect(screen.getByText("五星出卡")).toBeInTheDocument();
+    expect(screen.getByText("每个限定角色平均")).toBeInTheDocument();
+    expect(screen.getByText("每个五星平均")).toBeInTheDocument();
     expect(screen.getByText("歪卡")).toBeInTheDocument();
-    expect(screen.getByText("出金平均")).toBeInTheDocument();
 
     // Summary tiles and current banner sidebar.
     expect(screen.getAllByText("限定角色池").length).toBeGreaterThan(0);
@@ -60,7 +60,7 @@ describe("App (demo bridge, light-only three-page IA)", () => {
 
   it("switches pool groups and grades guaranteed-featured weapon pulls", async () => {
     renderAt("/");
-    expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "抽卡数据", level: 1 })).toBeInTheDocument();
     const poolTabs = await screen.findByRole("tablist", { name: "卡池分组" });
     fireEvent.click(within(poolTabs).getByRole("tab", { name: /专武池/ }));
     const weaponPanel = await screen.findByRole("tabpanel", { name: /专武池/ });
@@ -72,14 +72,14 @@ describe("App (demo bridge, light-only three-page IA)", () => {
 
   it("opens the sync dialog from the top bar with three channels and password disclaimer", async () => {
     renderAt("/");
-    expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "抽卡数据", level: 1 })).toBeInTheDocument();
     const syncButtons = screen.getAllByRole("button", { name: "获取抽卡记录" });
     fireEvent.click(syncButtons[0]);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("获取抽卡记录 · 主账号")).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /本地日志/ })).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /云鸣潮/ })).toBeInTheDocument();
-    expect(within(dialog).getByRole("tab", { name: /粘贴链接/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /粘贴唤取记录链接/ })).toBeInTheDocument();
     expect(within(dialog).queryByRole("tab", { name: /导入文件/ })).not.toBeInTheDocument();
     expect(within(dialog).queryByText("打开唤取记录")).not.toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: /查看步骤/ })).toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("App (demo bridge, light-only three-page IA)", () => {
 
   it("renders the codex page with banner gallery and character/weapon gallery", async () => {
     renderAt("/codex");
-    expect(await screen.findByRole("heading", { name: "卡池图鉴", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "游戏图鉴", level: 1 })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
     expect(screen.getAllByText(/收录 .* 个卡池/).length).toBeGreaterThan(0);
 
@@ -127,22 +127,25 @@ describe("App (demo bridge, light-only three-page IA)", () => {
 
   it("filters codex banners by game version", async () => {
     renderAt("/codex");
-    expect(await screen.findByRole("heading", { name: "卡池图鉴", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "游戏图鉴", level: 1 })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
-    const versionSelect = await screen.findByLabelText("按版本筛选");
-    fireEvent.change(versionSelect, { target: { value: "3.8" } });
+    const versionSelect = await screen.findByRole("combobox", { name: "按版本筛选" });
+    fireEvent.click(versionSelect);
+    fireEvent.click(screen.getByRole("option", { name: "3.8 版本" }));
     expect(await screen.findByRole("heading", { name: "雪色所映千般未来" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "沉溺猩红夜色" })).not.toBeInTheDocument();
-    fireEvent.change(versionSelect, { target: { value: "4.0" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "按版本筛选" }));
+    fireEvent.click(screen.getByRole("option", { name: "4.0 版本" }));
     expect(await screen.findByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "雪色所映千般未来" })).not.toBeInTheDocument();
-    fireEvent.change(versionSelect, { target: { value: "all" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "按版本筛选" }));
+    fireEvent.click(screen.getByRole("option", { name: "全部版本" }));
     expect((await screen.findAllByRole("heading", { name: "雪色所映千般未来" })).length).toBeGreaterThan(0);
   });
 
   it("opens the data dialog from the settings page and migrates legacy data", async () => {
     renderAt("/settings");
-    expect(await screen.findByRole("heading", { name: "设置", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "应用设置", level: 1 })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "管理数据" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("tab", { name: "导入" })).toBeInTheDocument();
@@ -158,28 +161,49 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(dialog.textContent).toContain("982");
   });
 
-  it("keeps backup choices and link-storage details on demand", async () => {
+  it("keeps backup choices on demand and stores links without account controls", async () => {
     renderAt("/settings");
-    await screen.findByRole("heading", { name: "设置", level: 1 });
+    await screen.findByRole("heading", { name: "应用设置", level: 1 });
+
+    expect(screen.queryByText("记住唤取记录链接")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /清除.*链接/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "管理数据" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("tab", { name: "导出" }));
     expect(within(dialog).getByRole("button", { name: "导出完整备份" })).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "导出分享副本" })).toBeInTheDocument();
-    expect(within(dialog).getByLabelText("分享副本账号")).toBeInTheDocument();
+    expect(within(dialog).getByRole("combobox", { name: "分享副本账号" })).toBeInTheDocument();
     expect(within(dialog).getByText("脱敏，不含账号标识，不能作为备份导入。")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "记住链接说明" }));
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Windows 凭据管理器");
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  it("shows the data directory and defaults to migrating when changing it", async () => {
+    renderAt("/settings");
+    await screen.findByRole("heading", { name: "应用设置", level: 1 });
+    expect(screen.getByText("数据目录")).toBeInTheDocument();
+    expect(
+      screen.getByText("C:\\Users\\Demo\\AppData\\Roaming\\com.wuwa.gacha-assistant"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "更改目录" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("D:\\WuwaGachaAssistantData")).toBeInTheDocument();
+    const migrate = within(dialog).getByRole("radio", { name: /迁移现有数据/ });
+    const fresh = within(dialog).getByRole("radio", { name: /从头开始/ });
+    expect(migrate).toBeChecked();
+    expect(fresh).not.toBeChecked();
+
+    fireEvent.click(fresh);
+    expect(fresh).toBeChecked();
+    expect(migrate).not.toBeChecked();
+    fireEvent.click(within(dialog).getByRole("button", { name: "取消" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders a compact player-facing settings page without dark mode controls", async () => {
     const { container } = renderAt("/settings");
-    expect(await screen.findByRole("heading", { name: "设置", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "应用设置", level: 1 })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "账号", level: 2 })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "数据", level: 2 })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "管理数据" })).toBeInTheDocument();

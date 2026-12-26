@@ -163,7 +163,7 @@ export function ruleSummaryText(banner: Banner): string {
     case "standard-weapon-2026":
       return "80 抽必出五星；常驻池没有 UP 与歪卡概念，保底独立计算。";
     default:
-      return "特殊卡池规则与普通限定池不同（可在游戏内唤取详情查看）；本应用仅统计抽数与出卡，不推断歪卡或大保底。";
+      return "该卡池规则以游戏内唤取详情为准；这里只统计抽数与出卡，不计算歪卡和大保底。";
   }
 }
 

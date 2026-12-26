@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Copy, Minus, RefreshCw, Square, X } from "lucide-react";
+import { Copy, Minus, RefreshCw, Square, UserRound, X } from "lucide-react";
 import { useActiveAccount, useSyncDialog } from "../lib/app-context";
+import { Select } from "./ui";
 
 function isDesktopRuntime(): boolean {
   return typeof window !== "undefined" && typeof window.__TAURI_INTERNALS__ !== "undefined";
 }
 
 const NAV = [
-  { to: "/", label: "抽卡分析", end: true },
-  { to: "/codex", label: "卡池图鉴", end: false },
+  { to: "/", label: "数据", end: true },
+  { to: "/codex", label: "图鉴", end: false },
   { to: "/settings", label: "设置", end: false },
 ];
 
@@ -92,27 +93,30 @@ export function Shell() {
           </nav>
           <div className="topbar-right">
             {accounts.length > 0 ? (
-              <label className="account-switch">
-                <span className="sr-only">切换账号</span>
-                <select
-                  value={accountId ?? ""}
-                  onChange={(event) => setAccountId(event.target.value)}
-                  aria-label="切换账号"
-                >
-                  {accounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label} · {a.regionLabel}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select
+                className="account-switch"
+                variant="dark"
+                ariaLabel="切换账号"
+                value={accountId ?? ""}
+                onChange={setAccountId}
+                options={accounts.map((a) => ({
+                  value: a.id,
+                  label: `${a.label} · ${a.regionLabel}`,
+                }))}
+                icon={<UserRound size={14} aria-hidden />}
+                align="end"
+                minMenuWidth={180}
+              />
             ) : (
               <span className="topbar-muted">尚未连接账号</span>
             )}
-            {active && (
-              <span className="topbar-sync-status" title={linkReady ? "链接已就绪" : "需要打开唤取记录或导入已有记录"}>
-                <span className={`dot ${pendingCount > 0 || linkReady ? "is-on" : ""}`} aria-hidden />
-                {pendingCount > 0 ? `待确认 ${pendingCount}` : linkReady ? "链接就绪" : "未连接"}
+            {active && (pendingCount > 0 || !linkReady) && (
+              <span
+                className={`topbar-sync-status ${pendingCount > 0 ? "is-pending" : ""}`.trim()}
+                title={pendingCount > 0 ? "有新的唤取记录链接等待确认" : "需要打开唤取记录或导入已有记录"}
+              >
+                <span className={`dot ${pendingCount > 0 ? "is-on" : ""}`} aria-hidden />
+                {pendingCount > 0 ? `待确认记录链接 ${pendingCount}` : "未连接"}
               </span>
             )}
             <button type="button" className="topbar-button" onClick={() => openSync("local")}>

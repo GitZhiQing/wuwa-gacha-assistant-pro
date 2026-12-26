@@ -42,7 +42,7 @@ const raw = (ms: number) => {
 const SETTINGS: Settings = {
   theme: "light",
   language: "zh-Hans",
-  autoSyncOnCapture: false,
+  autoSyncOnCapture: true,
   cloudAutoAssist: true,
   assetAutoDownload: false,
   logCandidates: ["C:\\Games\\Wuthering Waves\\Client\\Saved\\Logs\\Client.log"],
@@ -60,7 +60,6 @@ const ACCOUNT: Account = {
   createdAt: iso(now - 60 * DAY),
   lastFullSyncAt: iso(now - 2 * HOUR),
   hasActiveLink: true,
-  rememberLinkEnabled: true,
   hasRememberedLink: true,
   recordCount: 0,
 };
@@ -652,6 +651,12 @@ function computeStats(
   let exactCount = 0;
   let minSum = 0;
   let minCount = 0;
+  let featuredCharacterCount = 0;
+  let characterFiveCount = 0;
+  let characterExactSum = 0;
+  let characterExactCount = 0;
+  let characterMinSum = 0;
+  let characterMinCount = 0;
   for (const f of fives) {
     if (options.provisional) {
       unclassified += 1;
@@ -665,18 +670,33 @@ function computeStats(
     } else {
       unknown += 1;
     }
+    const characterPool =
+      !options.standard && !options.provisional && f.kind === "resonator" && f.poolTypeId !== 3;
+    if (characterPool) {
+      characterFiveCount += 1;
+      if (!f.isLoss && f.outcome === "featured") featuredCharacterCount += 1;
+    }
     if (f.cost !== null) {
       exactSum += f.cost;
       exactCount += 1;
+      if (characterPool) {
+        characterExactSum += f.cost;
+        characterExactCount += 1;
+      }
     } else if (f.costMin !== null) {
       minSum += f.costMin;
       minCount += 1;
+      if (characterPool) {
+        characterMinSum += f.costMin;
+        characterMinCount += 1;
+      }
     }
   }
   const totalCosted = exactCount + minCount;
   const featuredTotal = up + guaranteed;
   const coinClassified = up + loss;
   const exactAll = exactCount === fives.length && fives.length > 0;
+  const characterCosted = characterExactCount + characterMinCount;
   return {
     totalPulls,
     fiveStarCount: fives.length,
@@ -691,6 +711,15 @@ function computeStats(
     knownCostCount: totalCosted,
     averageUpPulls: featuredTotal > 0 && exactAll ? exactSum / featuredTotal : null,
     averageUpPullsMin: featuredTotal > 0 && totalCosted > 0 ? (exactSum + minSum) / featuredTotal : null,
+    featuredCharacterCount,
+    averageFeaturedCharacterPulls:
+      featuredCharacterCount > 0 && characterMinCount === 0 && characterExactCount === characterFiveCount
+        ? characterExactSum / featuredCharacterCount
+        : null,
+    averageFeaturedCharacterPullsMin:
+      featuredCharacterCount > 0 && characterCosted > 0
+        ? (characterExactSum + characterMinSum) / featuredCharacterCount
+        : null,
     lossRate: coinClassified > 0 && guaranteed === 0 ? loss / coinClassified : null,
     upRate: coinClassified > 0 && guaranteed === 0 ? up / coinClassified : null,
     inference: options.provisional
@@ -886,6 +915,7 @@ function makeSummary(result: SyncSummary["result"]): SyncSummary {
 }
 
 const state: {
+  dataDir: string;
   accounts: Account[];
   settings: Settings;
   pendingLinks: PendingLink[];
@@ -893,6 +923,7 @@ const state: {
   lastSync: SyncSummary | null;
   logs: LogCandidate[];
 } = {
+  dataDir: "C:\\Users\\Demo\\AppData\\Roaming\\com.wuwa.gacha-assistant",
   accounts: [ACCOUNT],
   settings: SETTINGS,
   pendingLinks: [],
@@ -912,6 +943,7 @@ export function isDemoMode(): boolean {
 function bootstrap(): Bootstrap {
   return {
     appVersion: "0.1.2",
+    dataDir: state.dataDir,
     accounts: state.accounts,
     settings: state.settings,
     catalog: CATALOG,
@@ -934,7 +966,6 @@ function syncState(accountId: string | null): SyncState {
     lastSync: state.lastSync,
     pendingLink: pending,
     hasActiveLink: account?.hasActiveLink ?? false,
-    rememberLinkEnabled: account?.rememberLinkEnabled ?? false,
     hasRememberedLink: account?.hasRememberedLink ?? false,
     linkReady: Boolean(account?.hasActiveLink || account?.hasRememberedLink),
     logCandidates: state.logs,
@@ -1051,20 +1082,6 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
       account.timezone = String(args.timezone);
       return account as T;
     }
-    case "set_remember_link": {
-      const account = state.accounts.find((a) => a.id === args.accountId);
-      if (!account) err("account_not_found");
-      account.rememberLinkEnabled = Boolean(args.enabled);
-      account.hasRememberedLink = Boolean(args.enabled);
-      return account as T;
-    }
-    case "clear_remembered_link": {
-      const account = state.accounts.find((a) => a.id === args.accountId);
-      if (!account) err("account_not_found");
-      account.rememberLinkEnabled = false;
-      account.hasRememberedLink = false;
-      return account as T;
-    }
     case "delete_account": {
       state.accounts = state.accounts.filter((a) => a.id !== args.accountId);
       return undefined as T;
@@ -1122,6 +1139,16 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
     case "export_share":
     case "discard_import":
     case "open_external":
+      return undefined as T;
+    case "change_data_dir": {
+      const next = String(args.newDir ?? "").trim();
+      const mode = String(args.mode ?? "");
+      if (!next) err("请选择新的数据目录。");
+      if (mode !== "migrate" && mode !== "fresh") err("无效的数据目录更改方式。");
+      state.dataDir = next;
+      return next as T;
+    }
+    case "restart_app":
       return undefined as T;
     case "preview_import":
     case "preview_app_data_import": {

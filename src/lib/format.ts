@@ -146,9 +146,9 @@ export function originLabel(origin: string): string {
     case "cloud":
       return "云鸣潮";
     case "manual":
-      return "粘贴链接";
+      return "粘贴唤取记录链接";
     case "remembered":
-      return "已记住链接";
+      return "已保存唤取记录链接";
     default:
       return origin;
   }
@@ -170,7 +170,7 @@ export function syncResultLabel(result: string): string {
     case "partial":
       return "部分完成";
     case "expired":
-      return "链接已过期";
+      return "唤取记录链接已过期";
     case "failed":
       return "同步失败";
     case "running":

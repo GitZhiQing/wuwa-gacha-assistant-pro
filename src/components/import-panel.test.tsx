@@ -46,7 +46,6 @@ const ACCOUNTS: Account[] = [
     createdAt: "2026-01-01T00:00:00Z",
     lastFullSyncAt: null,
     hasActiveLink: false,
-    rememberLinkEnabled: false,
     hasRememberedLink: false,
     recordCount: 100,
   },
@@ -61,7 +60,6 @@ const ACCOUNTS: Account[] = [
     createdAt: "2026-02-01T00:00:00Z",
     lastFullSyncAt: null,
     hasActiveLink: false,
-    rememberLinkEnabled: false,
     hasRememberedLink: false,
     recordCount: 20,
   },
@@ -221,19 +219,17 @@ describe("DataDialog backup import", () => {
     expect(await screen.findByText("请为玩家 ••••4444 选择所属区域。")).toBeInTheDocument();
     expect(mocks.applyImport).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText("玩家 ••••4444 所属区域"), {
-      target: { value: "global" },
-    });
+    fireEvent.click(screen.getByRole("combobox", { name: "玩家 ••••4444 所属区域" }));
+    fireEvent.click(screen.getByRole("option", { name: "国际服（UTC）" }));
     fireEvent.click(screen.getByRole("button", { name: "导入所选的 3 个分组" }));
     expect(
       await screen.findByText("请为未识别身份的分组选择目标账号，或取消勾选该分组。"),
     ).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("未识别身份记录的目标账号"), {
-      target: { value: "acc-2" },
-    });
+    fireEvent.click(screen.getByRole("combobox", { name: "未识别身份记录的目标账号" }));
+    fireEvent.click(screen.getByRole("option", { name: /并入「小号」/ }));
     expect(
-      screen.getByText(/该文件无法验证账号身份，继续将把记录并入所选现有账号/),
+      screen.getByText(/该文件无法验证账号身份，继续会把记录并入所选现有账号/),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "导入所选的 3 个分组" }));
 
@@ -251,9 +247,8 @@ describe("DataDialog backup import", () => {
     await openPreview();
 
     fireEvent.click(screen.getByRole("checkbox", { name: /未识别身份/ }));
-    fireEvent.change(screen.getByLabelText("未识别身份记录的目标账号"), {
-      target: { value: "new:global" },
-    });
+    fireEvent.click(screen.getByRole("combobox", { name: "未识别身份记录的目标账号" }));
+    fireEvent.click(screen.getByRole("option", { name: "新建导入账号（国际服 · UTC）" }));
     fireEvent.change(screen.getByPlaceholderText("新账号名称（可选，默认“导入账号”）"), {
       target: { value: "朋友的数据" },
     });
@@ -322,7 +317,7 @@ describe("DataDialog export and advanced tabs", () => {
     fireEvent.click(screen.getByRole("tab", { name: "导出" }));
     expect(screen.getByRole("button", { name: "导出完整备份" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "导出分享副本" })).toBeInTheDocument();
-    expect(screen.getByLabelText("分享副本账号")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "分享副本账号" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "高级" }));
     expect(screen.getByRole("button", { name: "导入卡池数据文件" })).toBeInTheDocument();

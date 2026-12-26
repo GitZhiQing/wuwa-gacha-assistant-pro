@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ConfidenceBadge, ImageLightbox, ImageZoomTrigger, Metric, PityGauge, RarityLabel, ResourceBadge } from "./ui";
+import { ImageLightbox, ImageZoomTrigger, PityGauge, RarityLabel, ResourceBadge } from "./ui";
 import type { Pity } from "../lib/types";
 
 function pity(overrides: Partial<Pity> = {}): Pity {
@@ -44,9 +44,9 @@ describe("PityGauge", () => {
         })}
       />,
     );
-    const gauge = screen.getByRole("img", { name: /规则待确认/ });
+    const gauge = screen.getByRole("img", { name: /保底暂未统计/ });
     expect(gauge).toBeInTheDocument();
-    expect(screen.getAllByText("规则待确认").length).toBeGreaterThan(0);
+    expect(screen.getByText("暂未统计")).toBeInTheDocument();
     expect(screen.queryByText("43")).not.toBeInTheDocument();
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
@@ -64,7 +64,7 @@ describe("PityGauge", () => {
     );
     expect(screen.getByText("≥12")).toBeInTheDocument();
     expect(screen.getByText("保底至少")).toBeInTheDocument();
-    expect(screen.getByText("较早历史缺失，仅能给出至少值")).toBeInTheDocument();
+    expect(screen.queryByText("较早历史缺失，仅能给出至少值")).not.toBeInTheDocument();
   });
 
   it("shows an em dash for a confirmed rule with no records yet", () => {
@@ -84,21 +84,7 @@ describe("PityGauge", () => {
   });
 });
 
-describe("badges and metrics", () => {
-  it("renders confidence badges with shape plus text (not colour alone)", () => {
-    const { container } = render(
-      <>
-        <ConfidenceBadge tone="confirmed" label="已确认" />
-        <ConfidenceBadge tone="pending" label="待确认" />
-        <ConfidenceBadge tone="uncertain" label="无法确定" />
-      </>,
-    );
-    expect(screen.getByText("已确认")).toBeInTheDocument();
-    expect(screen.getByText("待确认")).toBeInTheDocument();
-    expect(screen.getByText("无法确定")).toBeInTheDocument();
-    expect(container.querySelectorAll(".conf-mark")).toHaveLength(3);
-  });
-
+describe("rarity badges", () => {
   it("renders rarity as text at all three tiers, with a cover variant", () => {
     const { container } = render(
       <>
@@ -140,12 +126,6 @@ describe("badges and metrics", () => {
     expect(labels[2]).toHaveClass("tone-4");
     expect(labels[3]).toHaveClass("tone-3");
     expect(labels[4]).toHaveClass("resource-badge-cover");
-  });
-
-  it("renders an em dash metric when there is no value", () => {
-    render(<Metric label="UP 命中率" value="—" hint="暂无可推断数据" />);
-    expect(screen.getByText("UP 命中率")).toBeInTheDocument();
-    expect(screen.getByText("—")).toBeInTheDocument();
   });
 });
 

@@ -24,6 +24,8 @@ describe("demo bridge", () => {
     const summary = await demoInvoke<GachaSummary>("get_gacha_summary", { accountId: "acc-demo" });
     expect(summary.totals.lossCount).toBe(2);
     expect(summary.totals.upCount).toBe(5);
+    expect(summary.totals.featuredCharacterCount).toBe(5);
+    expect(summary.totals.averageFeaturedCharacterPulls).toBeCloseTo(65.4, 5);
     expect(summary.totals.unclassifiedCount).toBe(0);
     const featured = summary.groups.find((g) => g.key === "featured-resonator")!;
     expect(featured.stats.fiveStarCount).toBe(6);
@@ -57,6 +59,21 @@ describe("demo bridge", () => {
     const lumi = codex.resources.find((r) => r.id === 1504)!;
     expect(lumi.name).toBe("灯灯");
     expect(lumi.rarity).toBe(4);
+  });
+
+  it("changes the demo data directory with migrate or fresh validation", async () => {
+    const before = (await demoInvoke<Bootstrap>("get_bootstrap")).dataDir;
+    await expect(
+      demoInvoke("change_data_dir", { newDir: "D:\\WuwaData", mode: "move" }),
+    ).rejects.toThrow("无效的数据目录更改方式");
+    expect((await demoInvoke<Bootstrap>("get_bootstrap")).dataDir).toBe(before);
+    const next = await demoInvoke<string>("change_data_dir", {
+      newDir: "D:\\WuwaData",
+      mode: "migrate",
+    });
+    expect(next).toBe("D:\\WuwaData");
+    expect((await demoInvoke<Bootstrap>("get_bootstrap")).dataDir).toBe("D:\\WuwaData");
+    await demoInvoke("change_data_dir", { newDir: before, mode: "fresh" });
   });
 
   it("validates manual links before accepting them", async () => {
