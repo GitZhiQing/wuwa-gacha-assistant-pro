@@ -6,38 +6,51 @@ import {
   bannerPhaseLabel,
   costBand,
   costBarWidth,
-  extraBadge,
+  fiveStarBadge,
   isWeaponPool,
   poolKind,
   ruleSummaryText,
 } from "../lib/pools";
 import type { Banner, CodexResource, GachaFiveStar, GachaOtherRecord } from "../lib/types";
 import { CharacterAvatar, useResolvedAsset } from "./media";
-import { Modal, RarityLabel, ResourceBadge } from "./ui";
+import { ImageLightbox, ImageZoomTrigger, Modal, RarityLabel, ResourceBadge } from "./ui";
+import type { ImagePreview } from "./ui";
 import { SourceLinks } from "./channels";
 
 export function BannerCover({
   banner,
   eager = false,
   className = "",
+  onZoom,
 }: {
   banner: Pick<Banner, "id" | "title" | "poolTypeId">;
   eager?: boolean;
   className?: string;
+  onZoom?: (image: { src: string; alt: string }) => void;
 }) {
   const asset = useResolvedAsset("banner", banner.id, "key_visual");
   const [failed, setFailed] = useState(false);
   if (asset && !failed) {
-    return (
+    const alt = `${banner.title} 卡池封面`;
+    const cover = (
       <div className={`cover-image ${className}`}>
         <img
           src={asset.url}
-          alt={`${banner.title} 卡池封面`}
+          alt={alt}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           onError={() => setFailed(true)}
         />
       </div>
+    );
+    if (!onZoom) return cover;
+    return (
+      <ImageZoomTrigger
+        label={`查看 ${banner.title} 大图`}
+        onClick={() => onZoom({ src: asset.url, alt })}
+      >
+        {cover}
+      </ImageZoomTrigger>
     );
   }
   return (
@@ -54,25 +67,6 @@ function costText(record: GachaFiveStar): string {
   return "抽数待确认";
 }
 
-function fiveStarBadges(record: GachaFiveStar): Array<{ label: string; tone: string }> {
-  const badges: Array<{ label: string; tone: string }> = [];
-  if (!record.isLoss) {
-    if (record.outcome === "featured") {
-      if (record.guaranteeBefore === "large") badges.push({ label: "大保底", tone: "large" });
-      else if (record.guaranteeBefore === "featured_guaranteed") badges.push({ label: "必出", tone: "guaranteed" });
-    } else if (record.outcome === "not_applicable") {
-      badges.push({ label: "常驻", tone: "standard" });
-    } else {
-      badges.push({ label: "待确认", tone: "pending" });
-    }
-  }
-  if (record.inferenceState === "confirmed") {
-    const extra = extraBadge(record);
-    if (extra) badges.push(extra);
-  }
-  return badges;
-}
-
 export function GachaRow({
   record,
   hardPity,
@@ -86,7 +80,7 @@ export function GachaRow({
 }) {
   const cost = record.cost ?? record.costMin;
   const band = costBand(cost);
-  const badges = fiveStarBadges(record);
+  const badge = fiveStarBadge(record);
   const isWeapon = record.kind === "weapon";
   const isUp = !record.isLoss && record.outcome === "featured";
   const isStandard = record.outcome === "standard" || record.outcome === "not_applicable";
@@ -133,13 +127,9 @@ export function GachaRow({
                 <span>{costText(record)}</span>
               </div>
             </div>
-            {badges.length > 0 && (
+            {badge && (
               <div className="gacha-badges">
-                {badges.map((badge) => (
-                  <span key={badge.label} className={`row-badge badge-${badge.tone}`}>
-                    {badge.label}
-                  </span>
-                ))}
+                <span className={`row-badge badge-${badge.tone}`}>{badge.label}</span>
               </div>
             )}
           </div>
@@ -223,71 +213,51 @@ export function BannerDetailModal({
   onClose: () => void;
 }) {
   if (!banner) return null;
+  return <BannerDetailModalContent banner={banner} onClose={onClose} />;
+}
+
+function BannerDetailModalContent({ banner, onClose }: { banner: Banner; onClose: () => void }) {
+  const [preview, setPreview] = useState<ImagePreview | null>(null);
   const isStandard = [3, 4].includes(banner.poolTypeId);
   const isWeapon = isWeaponPool(banner.poolTypeId);
   const fiveLabel = isStandard ? "五星名单" : "五星 UP";
   return (
-    <Modal open onClose={onClose} title={banner.title} width={760}>
-      <div className="banner-modal">
-        <BannerCover banner={banner} eager className="banner-modal-cover" />
-        <div className="banner-modal-tags">
-          <span className="tag-neutral">{banner.poolTypeName}</span>
-          <span className={`tag-neutral ${banner.phase === "current" ? "is-live" : ""}`}>{bannerPhaseLabel(banner.phase)}</span>
-          {banner.phase === "current" && <span className="muted small">{bannerAvailability(banner)}</span>}
-        </div>
-        <p className="banner-modal-dates">
-          {banner.version === "常驻" ? "常驻" : `${banner.version} 版本`} · {banner.runKindLabel} · {formatDateRange(banner.startsAt, banner.endsAt)}
-        </p>
-
-        <div className="modal-section up-group" data-rarity="5">
-          <div className="up-group-head">
-            <h3>{fiveLabel}</h3>
-            {banner.featuredFiveStars.length > 0 && <span>{banner.featuredFiveStars.length} 名</span>}
+    <>
+      <Modal open onClose={onClose} title={banner.title} width={760}>
+        <div className="banner-modal">
+          <BannerCover
+            banner={banner}
+            eager
+            className="banner-modal-cover"
+            onZoom={(image) => setPreview({ ...image, caption: banner.title, variant: "banner" })}
+          />
+          <div className="banner-modal-tags">
+            <span className="tag-neutral">{banner.poolTypeName}</span>
+            <span className={`tag-neutral ${banner.phase === "current" ? "is-live" : ""}`}>{bannerPhaseLabel(banner.phase)}</span>
+            {banner.phase === "current" && <span className="muted small">{bannerAvailability(banner)}</span>}
           </div>
-          <div className="up-list">
-            {banner.featuredFiveStars.map((item) => {
-              const kind = item.kind || (isWeapon ? "weapon" : "resonator");
-              return (
-                <div key={item.id} className="up-person">
-                  <CharacterAvatar
-                    subjectType={kind}
-                    subjectId={item.id}
-                    role={kind === "weapon" ? "weapon_icon" : "avatar"}
-                    name={item.name}
-                    size={60}
-                    rounded={kind === "weapon" ? "card" : "circle"}
-                    rarity={5}
-                    decorative
-                  />
-                  <div className="up-person-copy">
-                    <strong>{item.name}</strong>
-                  </div>
-                </div>
-              );
-            })}
-            {banner.featuredFiveStars.length === 0 && <p className="muted small up-empty">暂无五星名单</p>}
-          </div>
-        </div>
+          <p className="banner-modal-dates">
+            {banner.version === "常驻" ? "常驻" : `${banner.version} 版本`} · {banner.runKindLabel} · {formatDateRange(banner.startsAt, banner.endsAt)}
+          </p>
 
-        {banner.featuredFourStars.length > 0 && (
-          <div className="modal-section up-group" data-rarity="4">
+          <div className="modal-section up-group" data-rarity="5">
             <div className="up-group-head">
-              <h3>四星 UP</h3>
-              <span>{banner.featuredFourStars.length} 名</span>
+              <h3>{fiveLabel}</h3>
+              {banner.featuredFiveStars.length > 0 && <span>{banner.featuredFiveStars.length} 名</span>}
             </div>
-            <div className="up-list up-list-four">
-              {banner.featuredFourStars.map((item) => {
+            <div className="up-list">
+              {banner.featuredFiveStars.map((item) => {
                 const kind = item.kind || (isWeapon ? "weapon" : "resonator");
                 return (
-                  <div key={item.id} className="up-person is-small">
+                  <div key={item.id} className="up-person">
                     <CharacterAvatar
                       subjectType={kind}
                       subjectId={item.id}
                       role={kind === "weapon" ? "weapon_icon" : "avatar"}
                       name={item.name}
-                      size={44}
+                      size={60}
                       rounded={kind === "weapon" ? "card" : "circle"}
-                      rarity={4}
+                      rarity={5}
                       decorative
                     />
                     <div className="up-person-copy">
@@ -296,36 +266,69 @@ export function BannerDetailModal({
                   </div>
                 );
               })}
+              {banner.featuredFiveStars.length === 0 && <p className="muted small up-empty">暂无五星名单</p>}
             </div>
           </div>
-        )}
 
-        <div className="modal-rule">
-          <div className="modal-rule-head">
-            <h3>规则说明</h3>
-            <span className={`rule-status ${banner.verification === "confirmed" ? "is-confirmed" : "is-pending"}`}>
-              {banner.verification === "confirmed" ? banner.ruleStatusLabel : "资料待确认"}
-            </span>
-          </div>
-          <p>{ruleSummaryText(banner)}</p>
-        </div>
+          {banner.featuredFourStars.length > 0 && (
+            <div className="modal-section up-group" data-rarity="4">
+              <div className="up-group-head">
+                <h3>四星 UP</h3>
+                <span>{banner.featuredFourStars.length} 名</span>
+              </div>
+              <div className="up-list up-list-four">
+                {banner.featuredFourStars.map((item) => {
+                  const kind = item.kind || (isWeapon ? "weapon" : "resonator");
+                  return (
+                    <div key={item.id} className="up-person is-small">
+                      <CharacterAvatar
+                        subjectType={kind}
+                        subjectId={item.id}
+                        role={kind === "weapon" ? "weapon_icon" : "avatar"}
+                        name={item.name}
+                        size={44}
+                        rounded={kind === "weapon" ? "card" : "circle"}
+                        rarity={4}
+                        decorative
+                      />
+                      <div className="up-person-copy">
+                        <strong>{item.name}</strong>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
-        {banner.sources.length > 0 && (
-          <details className="modal-sources">
-            <summary>
-              <span className="modal-sources-title">
-                资料来源
-                <span className="modal-sources-count">{banner.sources.length}</span>
+          <div className="modal-rule">
+            <div className="modal-rule-head">
+              <h3>规则说明</h3>
+              <span className={`rule-status ${banner.verification === "confirmed" ? "is-confirmed" : "is-pending"}`}>
+                {banner.verification === "confirmed" ? banner.ruleStatusLabel : "资料待确认"}
               </span>
-              <ChevronDown size={15} className="modal-sources-chevron" aria-hidden />
-            </summary>
-            <div className="modal-sources-body">
-              <SourceLinks sources={banner.sources} variant="rows" />
             </div>
-          </details>
-        )}
-      </div>
-    </Modal>
+            <p>{ruleSummaryText(banner)}</p>
+          </div>
+
+          {banner.sources.length > 0 && (
+            <details className="modal-sources">
+              <summary>
+                <span className="modal-sources-title">
+                  资料来源
+                  <span className="modal-sources-count">{banner.sources.length}</span>
+                </span>
+                <ChevronDown size={15} className="modal-sources-chevron" aria-hidden />
+              </summary>
+              <div className="modal-sources-body">
+                <SourceLinks sources={banner.sources} variant="rows" />
+              </div>
+            </details>
+          )}
+        </div>
+      </Modal>
+      <ImageLightbox image={preview} onClose={() => setPreview(null)} />
+    </>
   );
 }
 
@@ -339,56 +342,94 @@ export function ResourceDetailModal({
   onClose: () => void;
 }) {
   if (!resource) return null;
+  return <ResourceDetailModalContent resource={resource} banners={banners} onClose={onClose} />;
+}
+
+function ResourceDetailModalContent({
+  resource,
+  banners,
+  onClose,
+}: {
+  resource: CodexResource;
+  banners: Banner[];
+  onClose: () => void;
+}) {
+  const [preview, setPreview] = useState<ImagePreview | null>(null);
   const isWeapon = resource.kind === "weapon";
   const related = banners.filter((b) => resource.bannerIds.includes(b.id)).slice(0, 12);
   const role = isWeapon ? "weapon_icon" : "portrait";
   const asset = useResolvedAsset(resource.kind, resource.id, role);
   const [failed, setFailed] = useState(false);
+  const showImage = Boolean(asset && !failed);
+  const art = (
+    <div className="resource-modal-art" data-rarity={resource.rarity}>
+      {showImage && asset ? (
+        <img src={asset.url} alt={resource.name} onError={() => setFailed(true)} />
+      ) : (
+        <CharacterAvatar
+          subjectType={resource.kind}
+          subjectId={resource.id}
+          role={role}
+          name={resource.name}
+          size={220}
+          rarity={resource.rarity}
+          decorative
+        />
+      )}
+    </div>
+  );
   return (
-    <Modal open onClose={onClose} title={resource.name} width={720}>
-      <div className="resource-modal">
-        <div className="resource-modal-art" data-rarity={resource.rarity}>
-          {asset && !failed ? (
-            <img src={asset.url} alt={resource.name} onError={() => setFailed(true)} />
+    <>
+      <Modal open onClose={onClose} title={resource.name} width={720}>
+        <div className="resource-modal">
+          {showImage && asset ? (
+            <ImageZoomTrigger
+              label={`查看 ${resource.name} 大图`}
+              onClick={() =>
+                setPreview({
+                  src: asset.url,
+                  alt: resource.name,
+                  caption: resource.name,
+                  variant: "resource",
+                  kind: isWeapon ? "weapon" : "resonator",
+                  rarity: resource.rarity,
+                })
+              }
+            >
+              {art}
+            </ImageZoomTrigger>
           ) : (
-            <CharacterAvatar
-              subjectType={resource.kind}
-              subjectId={resource.id}
-              role={role}
-              name={resource.name}
-              size={220}
-              rarity={resource.rarity}
-              decorative
-            />
+            art
           )}
+          <div className="resource-modal-info">
+            <div className="resource-modal-title">
+              <span className="muted small">{resource.nameEn}</span>
+            </div>
+            <div className="resource-modal-tags">
+              <ResourceBadge quality={resource.rarity} standard={resource.standard} />
+              <RarityLabel quality={resource.rarity} />
+              <span className="tag-neutral">{isWeapon ? "武器" : "角色"}</span>
+            </div>
+            <div className="modal-section">
+              <h3>收录卡池</h3>
+              {related.length > 0 ? (
+                <ul className="resource-banner-list">
+                  {related.map((b) => (
+                    <li key={b.id}>
+                      <span>{b.title}</span>
+                      <span className="muted small">{formatDateRange(b.startsAt, b.endsAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted small">暂无关联卡池。</p>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="resource-modal-info">
-          <div className="resource-modal-title">
-            <span className="muted small">{resource.nameEn}</span>
-          </div>
-          <div className="resource-modal-tags">
-            <ResourceBadge quality={resource.rarity} standard={resource.standard} />
-            <RarityLabel quality={resource.rarity} />
-            <span className="tag-neutral">{isWeapon ? "武器" : "角色"}</span>
-          </div>
-          <div className="modal-section">
-            <h3>收录卡池</h3>
-            {related.length > 0 ? (
-              <ul className="resource-banner-list">
-                {related.map((b) => (
-                  <li key={b.id}>
-                    <span>{b.title}</span>
-                    <span className="muted small">{formatDateRange(b.startsAt, b.endsAt)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted small">暂无关联卡池。</p>
-            )}
-          </div>
-        </div>
-      </div>
-    </Modal>
+      </Modal>
+      <ImageLightbox image={preview} onClose={() => setPreview(null)} />
+    </>
   );
 }
 

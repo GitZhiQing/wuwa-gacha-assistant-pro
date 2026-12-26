@@ -65,12 +65,47 @@ export function costBarWidth(cost: number | null | undefined, hardPity = 80): st
   return `${pct}%`;
 }
 
-export function extraBadge(record: GachaFiveStar): { label: string; tone: string } | null {
-  const cost = record.cost ?? record.costMin;
-  if (cost !== null && cost !== undefined) {
-    if (cost <= 15) return { label: "超级欧", tone: "lucky" };
-    if (cost >= 75) return { label: "超非", tone: "unlucky" };
+export type FiveStarBadgeTone = "t1" | "t2" | "t3" | "t4" | "t5" | "t6";
+
+export interface FiveStarBadge {
+  label: string;
+  tone: FiveStarBadgeTone;
+}
+
+const FIVE_STAR_BADGE_LABELS: Record<FiveStarBadgeTone, string> = {
+  t1: "欧皇",
+  t2: "很欧",
+  t3: "不错",
+  t4: "小非",
+  t5: "很非",
+  t6: "非酋",
+};
+
+/** Only dramatic tier outcomes show a badge; losses, pending and non-dramatic costs stay clean. */
+export function fiveStarBadge(record: GachaFiveStar): FiveStarBadge | null {
+  if (record.inferenceState !== "confirmed" || record.cost === null) return null;
+  const cost = record.cost;
+
+  if (record.outcome === "not_applicable") {
+    if (cost <= 30) return { label: FIVE_STAR_BADGE_LABELS.t1, tone: "t1" };
+    if (cost <= 60) return { label: FIVE_STAR_BADGE_LABELS.t2, tone: "t2" };
+    return null;
   }
+
+  if (record.isLoss || record.outcome !== "featured") return null;
+
+  if (record.guaranteeBefore === "large") {
+    if (cost <= 60) return { label: FIVE_STAR_BADGE_LABELS.t4, tone: "t4" };
+    if (cost <= 70) return { label: FIVE_STAR_BADGE_LABELS.t5, tone: "t5" };
+    return { label: FIVE_STAR_BADGE_LABELS.t6, tone: "t6" };
+  }
+
+  if (record.guaranteeBefore === "small" || record.guaranteeBefore === "featured_guaranteed") {
+    if (cost <= 30) return { label: FIVE_STAR_BADGE_LABELS.t1, tone: "t1" };
+    if (cost <= 60) return { label: FIVE_STAR_BADGE_LABELS.t2, tone: "t2" };
+    return { label: FIVE_STAR_BADGE_LABELS.t3, tone: "t3" };
+  }
+
   return null;
 }
 

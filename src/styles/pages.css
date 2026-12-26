@@ -10,7 +10,7 @@
   width: 100%;
   overflow: hidden;
   background: var(--surface-quiet);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .cover-image img {
@@ -162,7 +162,7 @@
   min-width: 0;
   padding: 12px 13px 13px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--surface);
   box-shadow: 0 1px 2px rgba(34, 30, 22, 0.03);
   color: var(--text);
@@ -354,7 +354,7 @@
 
 .gacha-row {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--surface);
   transition: background var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
@@ -373,7 +373,7 @@
   border: 0;
   background: transparent;
   text-align: left;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
 .gacha-row-main:hover {
@@ -515,9 +515,9 @@
   transition: width var(--motion-base) var(--ease-out);
 }
 
-.pull-bar.band-green { background: var(--bar-green); }
-.pull-bar.band-mid { background: var(--bar-mid); }
-.pull-bar.band-red { background: var(--bar-red); }
+.pull-bar.band-green { background: var(--bar-green); color: var(--bar-green-ink); }
+.pull-bar.band-mid { background: var(--bar-mid); color: var(--bar-mid-ink); }
+.pull-bar.band-red { background: var(--bar-red); color: var(--bar-red-ink); }
 .pull-bar.band-unknown {
   background: var(--surface-quiet);
   color: var(--text-muted);
@@ -546,14 +546,12 @@
   white-space: nowrap;
 }
 
-.row-badge.badge-loss { background: var(--danger-soft); color: var(--danger); }
-.row-badge.badge-large { background: var(--surface-quiet); border-color: var(--line); color: var(--text-muted); }
-.row-badge.badge-guaranteed { background: var(--surface-quiet); border-color: var(--line); color: var(--text-muted); }
-.row-badge.badge-up { background: var(--gold-soft); border-color: var(--r5-border); color: var(--gold-strong); }
-.row-badge.badge-standard { background: var(--surface-quiet); border-color: var(--line); color: var(--text-muted); }
-.row-badge.badge-pending { background: var(--surface-quiet); border-color: var(--line); color: var(--text-muted); }
-.row-badge.badge-lucky { background: var(--green-soft); color: var(--green); }
-.row-badge.badge-unlucky { background: var(--amber-soft); color: var(--amber); }
+.row-badge.badge-t1 { background: #f8ebc8; border-color: #c9a24e; color: #6d4f16; }
+.row-badge.badge-t2 { background: #fcf5e6; border-color: #d9c39a; color: #775a24; }
+.row-badge.badge-t3 { background: #fdfbf6; border-color: #ddd2bd; color: #7c6b4f; }
+.row-badge.badge-t4 { background: #fff5f3; border-color: #f0b8b2; color: #a33c33; }
+.row-badge.badge-t5 { background: #fdebe9; border-color: #e6a19b; color: #982c25; }
+.row-badge.badge-t6 { background: #fbe1de; border-color: #dc8b84; color: #8b201b; }
 
 .gacha-chevron {
   flex: none;
@@ -618,7 +616,7 @@
 .side-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: var(--shadow-card);
   padding: 15px 16px;
 }
@@ -681,13 +679,13 @@
 .current-banner-cover {
   position: relative;
   margin-bottom: 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   overflow: hidden;
 }
 
 .side-cover {
   aspect-ratio: 16 / 9;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .current-banner-phase {
@@ -805,7 +803,7 @@
 .first-run-art {
   width: 68px;
   height: 68px;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--accent-soft);
   color: var(--accent);
   display: flex;
@@ -847,7 +845,7 @@
 
 .banner-modal-cover {
   aspect-ratio: 16 / 9;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 .banner-modal-tags {
@@ -888,7 +886,7 @@
 .up-group {
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--surface);
 }
@@ -970,7 +968,7 @@
 
 .modal-rule {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--surface);
   overflow: hidden;
 }
@@ -1050,7 +1048,7 @@
 
 .modal-sources {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--surface);
   overflow: hidden;
 }
@@ -1133,7 +1131,7 @@
 
 .resource-modal-art {
   position: relative;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--rarity-art, var(--surface-quiet));
@@ -1214,7 +1212,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--surface-quiet);
   font-size: 12px;
   color: var(--text);
@@ -1388,7 +1386,7 @@
 .banner-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: var(--shadow-card);
   overflow: hidden;
   display: flex;
@@ -1521,7 +1519,7 @@
   padding: 0;
   border: 1px solid rgba(32, 28, 22, 0.14);
   background: var(--surface);
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
   text-align: left;
   box-shadow: 0 8px 18px rgba(36, 30, 20, 0.07), 0 1px 2px rgba(36, 30, 20, 0.05);
@@ -1658,7 +1656,7 @@
 
 .account-item {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface-quiet);
 }
 
@@ -1673,14 +1671,14 @@
   width: 100%;
   padding: 11px 14px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 7px;
   background: transparent;
   color: var(--text);
   text-align: left;
 }
 
 .account-item.is-expanded .account-summary {
-  border-radius: 11px 11px 0 0;
+  border-radius: 7px 7px 0 0;
 }
 
 .account-summary:hover {
@@ -1766,7 +1764,7 @@
   gap: 10px;
   padding: 12px 14px;
   border-top: 1px solid var(--line);
-  border-radius: 0 0 11px 11px;
+  border-radius: 0 0 7px 7px;
   background: var(--surface);
 }
 
@@ -1853,7 +1851,7 @@
   gap: 16px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--surface-quiet);
 }
 
@@ -1897,7 +1895,7 @@
 .settings-details {
   margin-top: 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--surface-quiet);
   padding: 0 12px;
 }
@@ -1967,7 +1965,7 @@
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 6px;
   background: var(--surface-quiet);
 }
 
@@ -2006,7 +2004,7 @@
   gap: 4px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--surface);
   min-width: 0;
 }
@@ -2053,7 +2051,7 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--surface-quiet);
   border: 1px solid var(--line);
 }
@@ -2075,7 +2073,7 @@
   display: flex;
   gap: 4px;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--surface-quiet);
   border: 1px solid var(--line);
   flex-wrap: wrap;
@@ -2091,7 +2089,7 @@
   border: 0;
   background: transparent;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
@@ -2108,7 +2106,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--surface-quiet);
 }
@@ -2269,7 +2267,7 @@
   min-width: 0;
   padding: 10px 10px 11px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
 }
 
@@ -2329,7 +2327,7 @@
   min-height: 46px;
   padding: 6px 7px;
   border: 1px solid #e8edf2;
-  border-radius: 9px;
+  border-radius: 6px;
   background: var(--surface-quiet);
   color: var(--text-muted);
   font-size: 10.5px;
@@ -2371,9 +2369,9 @@
 }
 
 .sync-vis-mini-btn {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #ffffff;
+  border-color: var(--cta);
+  background: var(--cta);
+  color: var(--cta-ink);
 }
 
 .sync-vis-arrow {
@@ -2566,7 +2564,7 @@
   gap: 10px;
   padding: 12px 13px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
 }
 
@@ -2603,7 +2601,7 @@
   margin: 7px 0 0;
   padding: 9px 11px 9px 25px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--text-muted);
   line-height: 1.6;

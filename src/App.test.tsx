@@ -39,11 +39,13 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(screen.getByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "当前保底" })).toBeInTheDocument();
 
-    // 5★ history: real names, loss badges, large guarantee badge and year separator.
+    // 5★ history: real names, loss marks, tier badges and year separator.
     expect(screen.getAllByText("安娜").length).toBeGreaterThan(0);
     expect(screen.getAllByText("歪").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText("大保底").length).toBeGreaterThanOrEqual(1);
     const history = screen.getByRole("tabpanel", { name: /限定角色池/ });
+    expect(within(history).getAllByText("小非").length).toBeGreaterThanOrEqual(1);
+    expect(within(history).getAllByText("很欧").length).toBeGreaterThanOrEqual(1);
+    expect(within(history).queryByText("大保底")).not.toBeInTheDocument();
     expect(within(history).getAllByText("限定").length).toBeGreaterThan(0);
     expect(within(history).getAllByText("常驻").length).toBeGreaterThan(0);
     const lastYear = new Date(Date.now() - 380 * 86_400_000).getFullYear();
@@ -56,12 +58,15 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(document.body.textContent).not.toContain("aki-gm-resources");
   });
 
-  it("switches pool groups and shows weapon guaranteed badge", async () => {
+  it("switches pool groups and grades guaranteed-featured weapon pulls", async () => {
     renderAt("/");
     expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
     const poolTabs = await screen.findByRole("tablist", { name: "卡池分组" });
     fireEvent.click(within(poolTabs).getByRole("tab", { name: /专武池/ }));
-    expect((await screen.findAllByText("必出")).length).toBeGreaterThan(0);
+    const weaponPanel = await screen.findByRole("tabpanel", { name: /专武池/ });
+    expect(await within(weaponPanel).findByText("欧皇")).toBeInTheDocument();
+    expect(within(weaponPanel).getByText("很欧")).toBeInTheDocument();
+    expect(within(weaponPanel).queryByText("必出")).not.toBeInTheDocument();
     expect(screen.getAllByText("永远的启明星").length).toBeGreaterThan(0);
   });
 
