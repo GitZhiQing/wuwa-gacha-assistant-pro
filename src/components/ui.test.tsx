@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { ConfidenceBadge, Metric, PityGauge, RarityLabel, ResourceBadge } from "./ui";
+import userEvent from "@testing-library/user-event";
+import { ConfidenceBadge, ImageLightbox, ImageZoomTrigger, Metric, PityGauge, RarityLabel, ResourceBadge } from "./ui";
 import type { Pity } from "../lib/types";
 
 function pity(overrides: Partial<Pity> = {}): Pity {
@@ -145,5 +146,51 @@ describe("badges and metrics", () => {
     render(<Metric label="UP 命中率" value="—" hint="暂无可推断数据" />);
     expect(screen.getByText("UP 命中率")).toBeInTheDocument();
     expect(screen.getByText("—")).toBeInTheDocument();
+  });
+});
+
+describe("image preview", () => {
+  it("exposes a zoom trigger with an explicit accessible label", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <ImageZoomTrigger label="查看 安可 大图" onClick={onClick}>
+        <img src="/demo.webp" alt="安可" />
+      </ImageZoomTrigger>,
+    );
+    const trigger = screen.getByRole("button", { name: "查看 安可 大图" });
+    await user.click(trigger);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the lightbox on Escape without closing an underlying modal listener", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const underlying = vi.fn();
+    document.addEventListener("keydown", underlying);
+    const { rerender } = render(
+      <ImageLightbox
+        image={{
+          src: "/demo.webp",
+          alt: "安可",
+          caption: "安可",
+          variant: "resource",
+          kind: "resonator",
+          rarity: 5,
+        }}
+        onClose={onClose}
+      />,
+    );
+    expect(screen.getByRole("dialog", { name: "安可 大图预览" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "安可" })).toHaveAttribute("src", "/demo.webp");
+    expect(screen.getByRole("button", { name: "关闭大图" })).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(underlying).not.toHaveBeenCalled();
+
+    rerender(<ImageLightbox image={null} onClose={onClose} />);
+    expect(screen.queryByRole("dialog", { name: "安可 大图预览" })).not.toBeInTheDocument();
+    document.removeEventListener("keydown", underlying);
   });
 });

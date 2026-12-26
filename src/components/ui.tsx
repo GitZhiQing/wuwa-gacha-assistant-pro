@@ -601,10 +601,93 @@ export function Modal({
         <button type="button" className="icon-btn modal-close" aria-label="关闭对话框" onClick={onClose}>
           <X size={18} aria-hidden />
         </button>
-        <h2 id={titleId} className="modal-title">{title}</h2>
-        <div className="modal-body">{children}</div>
-        {footer && <div className="modal-actions">{footer}</div>}
+        <div className="modal-head">
+          <h2 id={titleId} className="modal-title">{title}</h2>
+        </div>
+        <div className="modal-scroll">
+          <div className="modal-body">{children}</div>
+          {footer && <div className="modal-actions">{footer}</div>}
+        </div>
       </div>
+    </div>
+  );
+}
+
+export interface ImagePreview {
+  src: string;
+  alt: string;
+  caption?: string;
+  variant?: "banner" | "resource";
+  kind?: "resonator" | "weapon";
+  rarity?: number | null;
+}
+
+export function ImageZoomTrigger({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button type="button" className="image-zoom-trigger" onClick={onClick} aria-label={label}>
+      {children}
+    </button>
+  );
+}
+
+export function ImageLightbox({ image, onClose }: { image: ImagePreview | null; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const open = image !== null;
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      previous?.focus?.();
+    };
+  }, [open]);
+
+  if (!image) return null;
+  return (
+    <div
+      className="image-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${image.caption ?? image.alt} 大图预览`}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <button ref={closeRef} type="button" className="image-lightbox-close" aria-label="关闭大图" onClick={onClose}>
+        <X size={22} aria-hidden />
+      </button>
+      <figure
+        className={`image-lightbox-figure image-lightbox-${image.variant ?? "banner"}${image.kind ? ` is-${image.kind}` : ""}`}
+        data-rarity={image.variant === "resource" ? image.rarity ?? undefined : undefined}
+      >
+        <img src={image.src} alt={image.alt} />
+        {image.caption && <figcaption>{image.caption}</figcaption>}
+      </figure>
     </div>
   );
 }
