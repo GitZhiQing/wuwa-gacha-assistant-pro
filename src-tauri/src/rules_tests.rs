@@ -264,6 +264,31 @@ fn unassigned_records_with_confirmed_type_rule_allow_type_level_pity_only() {
 }
 
 #[test]
+fn unassigned_guaranteed_featured_pool_classifies_featured_by_type_rule() {
+    let cat = crate::catalog::test_catalog_skeleton();
+    // Pool 6 (Beginner Choice) has a confirmed guaranteed-featured type rule and no
+    // scheduled banners; every five-star there is the player-selected featured target.
+    let mut records = Vec::new();
+    let mut id = 1;
+    let mut minute = 0;
+    push_non_fives(&mut records, &mut id, &mut minute, 7, 6);
+    let f1 = push_five(&mut records, &mut id, &mut minute, 6, 101, 0);
+
+    let analysis = run(&cat, &records);
+    let d = &analysis.records[&f1];
+    assert_eq!(d.outcome, Some(Outcome::Featured));
+    assert_eq!(d.guarantee_before, Some(Guarantee::FeaturedGuaranteed));
+    assert_eq!(d.five_star_cost, None);
+    assert_eq!(d.five_star_cost_min, Some(8));
+    assert_eq!(d.inference.state, InferenceState::Uncertain);
+    assert!(d.reasons.contains(&"unassigned_banner".to_string()));
+
+    let g = analysis.groups.get("none:6").unwrap();
+    assert_eq!(g.guarantee, Some(Guarantee::FeaturedGuaranteed));
+    assert_eq!(g.current_pity, Some(0));
+}
+
+#[test]
 fn provisional_rule_is_facts_only_and_never_infers() {
     let mut cat = crate::catalog::test_catalog_skeleton();
     // Simulate a pool type whose default rule is still provisional.

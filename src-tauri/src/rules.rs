@@ -387,13 +387,25 @@ fn build_ctx(
                     reasons.push("type_rule_varies".into());
                     reasons.push("gap_in_carry_chain".into());
                 }
+                // A confirmed guaranteed-featured pool (for example Beginner Choice,
+                // whose featured target is player-selected and has no catalog banner)
+                // guarantees every five-star is the featured target. The type rule is
+                // therefore sufficient to classify the outcome without a banner match.
+                let guaranteed_featured = tc.consistent
+                    && catalog.rule_pack(&tc.pack_id).is_some_and(|pack| {
+                        pack.featured_policy == FeaturedPolicy::GuaranteedFeatured
+                    });
                 Ctx {
                     group_key: Some(tc.group_key.clone()),
                     pack_id: Some(tc.pack_id.clone()),
                     policy: Some(tc.policy.clone()),
                     banner_id: None,
-                    outcome_allowed: false,
-                    fixed_outcome: None,
+                    outcome_allowed: guaranteed_featured,
+                    fixed_outcome: if guaranteed_featured {
+                        Some(Outcome::Featured)
+                    } else {
+                        None
+                    },
                     gap: !tc.consistent,
                     facts_only: false,
                     reasons,

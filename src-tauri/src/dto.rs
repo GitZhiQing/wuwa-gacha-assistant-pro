@@ -2791,6 +2791,50 @@ mod tests {
     }
 
     #[test]
+    fn unassigned_beginner_choice_five_star_is_counted_as_guaranteed_featured() {
+        use crate::normalize::NormalizedRecord;
+        let dir = tempfile::tempdir().unwrap();
+        let db =
+            std::sync::Arc::new(crate::db::Database::open(&dir.path().join("s.sqlite3")).unwrap());
+        let state = crate::state::AppState::new(dir.path().to_path_buf(), db).unwrap();
+        let account = state
+            .db
+            .create_account("10001", "srv-beginner", "cn", "Asia/Shanghai", "测试")
+            .unwrap();
+        let records = vec![NormalizedRecord {
+            resource_id: 1503,
+            quality: 5,
+            resource_kind: "resonator".into(),
+            units: 1,
+            pulled_at_raw: "2026-01-07 00:18:09".into(),
+            api_name: "维里奈".into(),
+            raw_json: "{}".into(),
+        }];
+        state
+            .db
+            .merge_pool_snapshot(
+                &account.id,
+                6,
+                &records,
+                "import:legacy-assistant",
+                "2026-01-06T16:20:00Z",
+            )
+            .unwrap();
+        state.recompute_account(&account.id).unwrap();
+        let summary = build_gacha_summary(&state, &account.id).unwrap();
+        assert_eq!(summary.totals.five_star_count, 1);
+        assert_eq!(summary.totals.guaranteed_featured_count, 1);
+        assert_eq!(summary.totals.unknown_count, 0);
+        assert_eq!(summary.totals.unclassified_count, 0);
+        let group = summary.groups.iter().find(|g| g.key == "other").unwrap();
+        let row = &group.five_stars[0];
+        assert_eq!(row.outcome.as_deref(), Some("featured"));
+        assert_eq!(row.outcome_label, "UP");
+        assert_eq!(row.guarantee_before.as_deref(), Some("featured_guaranteed"));
+        assert_eq!(row.banner_id, None);
+    }
+
+    #[test]
     fn builtin_credits_are_embedded() {
         let credits = builtin_credits();
         assert!(credits.copyright.contains("库洛游戏"));
