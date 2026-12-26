@@ -96,6 +96,9 @@ describe("App (demo bridge, light-only three-page IA)", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "角色与武器" }));
     expect(await screen.findByText("维里奈")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "五星" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "四星" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "三星" })).not.toBeInTheDocument();
     expect(screen.getByText("安娜")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /安娜/ }));
     const dialog = await screen.findByRole("dialog");

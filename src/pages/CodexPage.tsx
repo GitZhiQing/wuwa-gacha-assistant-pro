@@ -429,7 +429,6 @@ export function CodexPage() {
                   { id: "all", label: "全部" },
                   { id: "5", label: "五星" },
                   { id: "4", label: "四星" },
-                  { id: "3", label: "三星" },
                 ].map((item) => (
                   <button
                     key={item.id}

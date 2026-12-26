@@ -471,7 +471,7 @@ const featuredOther: GachaOtherRecord[] = [
   other(301, 1202, 4, BANNER_ANNA, now - 10 * HOUR),
   other(302, 1204, 4, BANNER_ANNA, now - 30 * HOUR),
   other(303, 1504, 4, BANNER_ANNA, now - 54 * HOUR),
-  other(304, 1202, 3, BANNER_ANNA, now - 8 * HOUR),
+  other(304, 1202, 4, BANNER_ANNA, now - 8 * HOUR),
 ];
 
 const weaponFive: GachaFiveStar[] = [
