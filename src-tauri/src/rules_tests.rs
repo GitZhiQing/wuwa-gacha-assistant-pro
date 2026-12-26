@@ -266,6 +266,10 @@ fn unassigned_records_with_confirmed_type_rule_allow_type_level_pity_only() {
 #[test]
 fn provisional_rule_is_facts_only_and_never_infers() {
     let mut cat = crate::catalog::test_catalog_skeleton();
+    // Simulate a pool type whose default rule is still provisional.
+    if let Some(pool) = cat.pool_types.iter_mut().find(|p| p.id == 12) {
+        pool.default_rule_pack = Some("provisional-special".into());
+    }
     cat.banners = vec![banner(
         "reverb",
         12,
