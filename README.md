@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="96" height="96" alt="鸣潮抽卡助手 Pro 图标">
+  <img src="docs/images/app-icon.png" width="96" height="96" alt="鸣潮抽卡助手 Pro 图标">
 </p>
 
 <h1 align="center">鸣潮抽卡助手 Pro</h1>
@@ -22,9 +22,9 @@
 ## 界面预览
 
 <p align="center">
-  <img src="docs/images/analysis.webp" width="32%" alt="抽卡数据页面">
-  <img src="docs/images/codex.webp" width="32%" alt="游戏图鉴页面">
-  <img src="docs/images/sync-guide.webp" width="32%" alt="获取抽卡记录窗口">
+  <img src="docs/images/preview-data.webp" width="32%" alt="抽卡数据页面">
+  <img src="docs/images/preview-codex.webp" width="32%" alt="游戏图鉴页面">
+  <img src="docs/images/preview-sync.webp" width="32%" alt="获取抽卡记录窗口">
 </p>
 
 <p align="center">从左到右：抽卡数据、游戏图鉴、获取抽卡记录</p>
