@@ -89,18 +89,27 @@ export function GachaRow({
   const band = costBand(cost);
   const badges = fiveStarBadges(record);
   const isWeapon = record.kind === "weapon";
+  const isUp = !record.isLoss && record.outcome === "featured";
+  const isStandard = record.outcome === "standard" || record.outcome === "not_applicable";
   return (
-    <li className={`gacha-row ${record.isLoss ? "is-loss" : ""} ${expanded ? "is-open" : ""}`}>
+    <li className={`gacha-row ${record.isLoss ? "is-loss" : ""} ${isStandard ? "is-standard" : ""} ${isUp ? "is-up" : ""} ${expanded ? "is-open" : ""}`}>
       <button type="button" className="gacha-row-main" onClick={onToggle} aria-expanded={expanded}>
-        <CharacterAvatar
-          subjectType={isWeapon ? "weapon" : "resonator"}
-          subjectId={record.resourceId}
-          role={isWeapon ? "weapon_icon" : "avatar"}
-          name={record.name}
-          size={54}
-          className="gacha-avatar"
-          decorative
-        />
+        <span className="gacha-avatar-wrap">
+          <CharacterAvatar
+            subjectType={isWeapon ? "weapon" : "resonator"}
+            subjectId={record.resourceId}
+            role={isWeapon ? "weapon_icon" : "avatar"}
+            name={record.name}
+            size={54}
+            className="gacha-avatar"
+            decorative
+          />
+          {isUp && (
+            <span className="gacha-up-mark" aria-hidden="true">
+              UP
+            </span>
+          )}
+        </span>
         <div className="gacha-body">
           <div className="gacha-meta-line">
             <strong className="gacha-name">{record.name}</strong>
