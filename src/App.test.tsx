@@ -56,7 +56,8 @@ describe("App (demo bridge, light-only three-page IA)", () => {
   it("switches pool groups and shows weapon guaranteed badge", async () => {
     renderAt("/");
     expect(await screen.findByRole("heading", { name: "抽卡分析", level: 1 })).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole("button", { name: "专武池" }));
+    const poolTabs = await screen.findByRole("tablist", { name: "卡池分组" });
+    fireEvent.click(within(poolTabs).getByRole("tab", { name: /专武池/ }));
     expect((await screen.findAllByText("必出")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("永远的启明星").length).toBeGreaterThan(0);
   });

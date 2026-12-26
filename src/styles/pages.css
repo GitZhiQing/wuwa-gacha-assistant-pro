@@ -177,84 +177,75 @@
   color: var(--text-soft);
 }
 
-.pool-table-card {
-  --pool-highlight: #FFEDAF;
-  padding: 0;
+.pool-group-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.pool-table {
-  width: 100%;
-  min-width: 430px;
-  border-collapse: collapse;
-  font-size: 12.5px;
-}
-
-.pool-table th,
-.pool-table td {
-  padding: 11px 14px;
-  text-align: left;
-}
-
-.pool-table thead th {
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-quiet);
-  color: var(--text-muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.pool-table tbody tr + tr th,
-.pool-table tbody tr + tr td {
-  border-top: 1px solid var(--line);
-}
-
-.pool-table tbody tr {
-  transition: background var(--motion-fast) var(--ease-out);
-}
-
-.pool-table tbody tr:hover {
-  background: var(--surface-quiet);
-}
-
-.pool-table tbody tr.is-active {
-  background: linear-gradient(90deg, var(--pool-highlight), transparent 75%);
-}
-
-.pool-table td {
+.pool-group-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 13px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(24, 34, 48, 0.03);
   color: var(--text);
-  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.pool-group-card:hover {
+  border-color: #a9dedb;
+}
+
+.pool-group-card[aria-selected="true"] {
+  border-color: var(--accent);
+  background:
+    radial-gradient(120% 220% at 16% 115%, rgba(9, 157, 161, 0.16) 0%, rgba(9, 157, 161, 0.06) 45%, transparent 80%),
+    linear-gradient(180deg, rgba(9, 157, 161, 0.1), transparent 75%),
+    var(--surface);
+  box-shadow: 0 6px 18px rgba(9, 157, 161, 0.14);
+}
+
+.pool-group-name {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pool-table td.is-loss {
-  color: var(--danger);
+.pool-group-pulls {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.pool-group-pulls strong {
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1.2;
   font-weight: 700;
 }
 
-.pool-row-label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.pool-group-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
 }
 
-.pool-row-button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-.pool-row-button:hover {
-  color: var(--accent-strong);
-}
-
-.pool-table tbody tr.is-active .pool-row-button {
-  color: var(--text);
+.pool-group-card[aria-selected="true"] .pool-group-name {
+  color: var(--accent-ink);
 }
 
 .analysis-note {
@@ -1139,12 +1130,11 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .banner-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(24, 34, 48, 0.1);
+  border-color: #bfe4e1;
 }
 
 .banner-card-cover-btn {
@@ -1162,14 +1152,6 @@
   width: 100%;
   height: 100%;
   border-radius: 0;
-}
-
-.banner-card-cover img {
-  transition: transform var(--motion-base) var(--ease-out);
-}
-
-.banner-card:hover .banner-card-cover img {
-  transform: scale(1.03);
 }
 
 .banner-phase-tag,
@@ -1266,12 +1248,7 @@
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
-}
-
-.resource-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(24, 34, 48, 0.1);
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .resource-card.rarity-border-5 { border-color: #e6cf98; }
@@ -2342,6 +2319,10 @@
 
   .gacha-detail {
     padding-left: 10px;
+  }
+
+  .pool-group-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .sync-step-strip {

@@ -59,7 +59,7 @@ function upAvgText(stats: GachaStats): string {
   return "—";
 }
 
-function PoolSummaryTable({
+function PoolGroupCards({
   groups,
   activeKey,
   onSelect,
@@ -69,56 +69,37 @@ function PoolSummaryTable({
   onSelect: (key: string) => void;
 }) {
   return (
-    <section className="pool-table-card card" aria-label="卡池统计">
-      <table className="pool-table">
-        <thead>
-          <tr>
-            <th scope="col">卡池</th>
-            <th scope="col">抽数</th>
-            <th scope="col">出卡</th>
-            <th scope="col">歪</th>
-            <th scope="col">UP 平均</th>
-          </tr>
-        </thead>
-        <tbody>
-          {groups.map((group) => {
-            const stats = group.stats;
-            const active = group.key === activeKey;
-            const provisional = group.ruleStatus !== "confirmed";
-            const standard = group.key === "standard";
-            const hideLoss = provisional || standard;
-            return (
-              <tr key={group.key} className={active ? "is-active" : ""}>
-                <th scope="row">
-                  <div className="pool-row-label">
-                    <button
-                      type="button"
-                      className="pool-row-button"
-                      aria-pressed={active}
-                      onClick={() => onSelect(group.key)}
-                    >
-                      {group.label}
-                    </button>
-                    {provisional && (
-                      <InfoHint label={`${group.label}统计口径`}>
-                        特殊池目前只统计抽数与出卡，不推断歪与 UP 平均；规则确认后自动更新。
-                      </InfoHint>
-                    )}
-                  </div>
-                </th>
-                <td className="num">{formatNumber(stats.totalPulls)}</td>
-                <td className="num">{formatNumber(stats.fiveStarCount)}</td>
-                <td className={`num ${!hideLoss && stats.lossCount > 0 ? "is-loss" : ""}`}>
-                  {hideLoss ? "—" : formatNumber(stats.lossCount)}
-                </td>
-                <td className="num">
-                  {provisional ? "待确认" : standard ? "—" : upAvgText(stats)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <section className="pool-group-cards" role="tablist" aria-label="卡池分组">
+      {groups.map((group) => {
+        const stats = group.stats;
+        const active = group.key === activeKey;
+        const provisional = group.ruleStatus !== "confirmed";
+        const standard = group.key === "standard";
+        const meta = provisional
+          ? `${formatNumber(stats.fiveStarCount)} 金 · 规则待确认`
+          : standard
+            ? `${formatNumber(stats.fiveStarCount)} 金 · 常驻不计歪`
+            : `${formatNumber(stats.fiveStarCount)} 金 / ${formatNumber(stats.lossCount)} 歪 · UP 均 ${upAvgText(stats)}`;
+        return (
+          <button
+            key={group.key}
+            type="button"
+            role="tab"
+            id={`pool-tab-${group.key}`}
+            aria-selected={active}
+            aria-controls="history-panel"
+            className="pool-group-card"
+            onClick={() => onSelect(group.key)}
+          >
+            <span className="pool-group-name">{group.label}</span>
+            <span className="pool-group-pulls">
+              <strong className="num">{formatNumber(stats.totalPulls)}</strong>
+              <span>抽</span>
+            </span>
+            <span className="pool-group-meta">{meta}</span>
+          </button>
+        );
+      })}
     </section>
   );
 }
@@ -489,7 +470,7 @@ export function AnalysisPage() {
             </div>
           </section>
 
-          <PoolSummaryTable
+          <PoolGroupCards
             groups={visibleGroups}
             activeKey={activeGroup?.key ?? activeKey}
             onSelect={(key) => {
@@ -505,12 +486,22 @@ export function AnalysisPage() {
           )}
 
           {activeGroup && (
-            <section className="history-panel card" aria-label={`${activeGroup.label}记录`}>
+            <section
+              className="history-panel card"
+              id="history-panel"
+              role="tabpanel"
+              aria-labelledby={`pool-tab-${activeGroup.key}`}
+            >
               <div className="history-head">
                 <h3>{activeGroup.label}</h3>
                 <div className="history-head-actions">
                   {activeGroup.ruleStatus !== "confirmed" && (
-                    <span className="badge badge-neutral">规则待确认</span>
+                    <>
+                      <span className="badge badge-neutral">规则待确认</span>
+                      <InfoHint label={`${activeGroup.label}统计口径`}>
+                        特殊池目前只统计抽数与出卡，不推断歪与 UP 平均；规则确认后自动更新。
+                      </InfoHint>
+                    </>
                   )}
                   <label className="switch-row">
                     <input type="checkbox" checked={showFour} onChange={(e) => setShowFour(e.target.checked)} />
