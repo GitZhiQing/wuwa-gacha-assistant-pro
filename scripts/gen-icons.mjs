@@ -28,38 +28,56 @@ function chunk(type, data) {
   return Buffer.concat([len, t, data, crc]);
 }
 
-function shade(nx, ny) {
-  const r = Math.sqrt(nx * nx + ny * ny);
-  // rounded-square mask
-  const maskRadius = 0.22;
-  const qx = Math.max(Math.abs(nx) - (1 - maskRadius), 0);
-  const qy = Math.max(Math.abs(ny) - (1 - maskRadius), 0);
-  const inCorner = Math.sqrt(qx * qx + qy * qy) <= maskRadius;
-  if (r > 1 || !inCorner) return [0, 0, 0, 0];
+const STAR = [
+  [18, 7.5],
+  [20.8, 14.6],
+  [28, 18],
+  [20.8, 21.4],
+  [18, 28.5],
+  [15.2, 21.4],
+  [8, 18],
+  [15.2, 14.6],
+];
 
-  // deep graphite base with a soft teal halo
-  let R = 11, G = 13, B = 16;
-  const halo = Math.max(0, 1 - r / 0.95);
-  R += Math.round(35 * halo * halo);
-  G += Math.round(86 * halo * halo);
-  B += Math.round(79 * halo * halo);
-  // four-point star (self-drawn motif)
-  const ax = Math.abs(nx), ay = Math.abs(ny);
-  const star = Math.pow(ax, 0.62) + Math.pow(ay, 0.62);
-  if (star < 0.52) {
-    R = 121; G = 215; B = 200;
-  } else if (star < 0.58) {
-    R = 64; G = 116; B = 110;
+function inPolygon(x, y, points) {
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [xi, yi] = points[i];
+    const [xj, yj] = points[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
+      inside = !inside;
+    }
   }
-  // small warm gold dot at upper-right
-  const dx = nx - 0.42, dy = ny + 0.42;
-  if (dx * dx + dy * dy < 0.018) {
-    R = 217; G = 181; B = 109;
+  return inside;
+}
+
+function shade(nx, ny) {
+  // Matches the in-app BrandMark SVG: 36x36 viewBox, rounded square 34x34 at (1,1) with rx 10.
+  const sx = 18 + nx * 18;
+  const sy = 18 + ny * 18;
+  const ax = Math.abs(sx - 18);
+  const ay = Math.abs(sy - 18);
+  if (ax > 17 || ay > 17) return [0, 0, 0, 0];
+  const qx = Math.max(ax - 7, 0);
+  const qy = Math.max(ay - 7, 0);
+  if (Math.sqrt(qx * qx + qy * qy) > 10) return [0, 0, 0, 0];
+
+  // Charcoal badge (#333333).
+  let R = 51, G = 51, B = 51;
+  // White four-point star.
+  if (inPolygon(sx, sy, STAR)) {
+    R = 255; G = 255; B = 255;
+  }
+  // Bright cyan dot at the upper-right (#00d2d6).
+  const dx = sx - 26.2;
+  const dy = sy - 10.2;
+  if (dx * dx + dy * dy <= 1.9 * 1.9) {
+    R = 0; G = 210; B = 214;
   }
   return [R, G, B, 255];
 }
 
-// Supersample every frame so circle/star/dot edges are anti-aliased instead of
+// Supersample every frame so badge/star/dot edges are anti-aliased instead of
 // relying on the Windows shell to scale a hard-edged 32px bitmap.
 function raster(size) {
   const ss = size <= 48 ? 8 : size <= 128 ? 4 : 2;
