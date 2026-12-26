@@ -16,7 +16,7 @@ use crate::state::{AppSettings, AppState, PendingImport};
 use crate::sync::SyncSummary;
 use std::path::PathBuf;
 use std::sync::Arc;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 type Shared = Arc<AppState>;
 
@@ -129,11 +129,10 @@ pub fn confirm_pending_region(
     state: State<'_, Shared>,
     pending_id: String,
     region: String,
-    remember: bool,
 ) -> Result<AccountDto, String> {
     let account = state
         .inner()
-        .confirm_pending_link_region(&pending_id, &region, remember)?;
+        .confirm_pending_link_region(&pending_id, &region)?;
     let _ = app.emit("accounts://updated", ());
     Ok(dto::account_dto(state.inner(), &account))
 }
@@ -180,27 +179,6 @@ pub fn set_account_timezone(
 ) -> Result<AccountDto, String> {
     let account = state.inner().set_account_timezone(&account_id, &timezone)?;
     let _ = app.emit("accounts://updated", ());
-    Ok(dto::account_dto(state.inner(), &account))
-}
-
-#[tauri::command]
-pub fn set_remember_link(
-    state: State<'_, Shared>,
-    account_id: String,
-    enabled: bool,
-) -> Result<AccountDto, String> {
-    state.inner().set_remember_link(&account_id, enabled)?;
-    let account = account_by_id(state.inner(), &account_id)?;
-    Ok(dto::account_dto(state.inner(), &account))
-}
-
-#[tauri::command]
-pub fn clear_remembered_link(
-    state: State<'_, Shared>,
-    account_id: String,
-) -> Result<AccountDto, String> {
-    state.inner().clear_remembered_link(&account_id)?;
-    let account = account_by_id(state.inner(), &account_id)?;
     Ok(dto::account_dto(state.inner(), &account))
 }
 
@@ -442,6 +420,43 @@ pub fn export_share(
     }
     let share = import_export::build_share(&state.inner().db, &account_id)?;
     import_export::write_export_json(&PathBuf::from(path), &share)
+}
+
+#[tauri::command]
+pub async fn change_data_dir(
+    app: AppHandle,
+    state: State<'_, Shared>,
+    new_dir: String,
+    mode: String,
+) -> Result<String, String> {
+    let state = state.inner().clone();
+    let default_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|_| "无法读取默认数据目录。".to_string())?;
+    let config_dir = app
+        .path()
+        .app_local_data_dir()
+        .unwrap_or_else(|_| default_dir.clone());
+    let target = PathBuf::from(new_dir.trim());
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::storage::change_data_dir(
+            &state.db,
+            &state.data_dir,
+            &target,
+            &default_dir,
+            &config_dir,
+            &mode,
+        )
+    })
+    .await
+    .map_err(|_| "更改数据目录失败，请重试。".to_string())?
+}
+
+#[tauri::command]
+pub fn restart_app(app: AppHandle) -> Result<(), String> {
+    app.request_restart();
+    Ok(())
 }
 
 fn prune_pending_imports(state: &AppState) {

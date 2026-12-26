@@ -55,6 +55,38 @@ impl Database {
         Self::from_conn(Connection::open_in_memory()?)
     }
 
+    /// Writes a consistent snapshot of the live database (including WAL content)
+    /// into a brand-new file, for data-directory migration.
+    pub fn backup_to(&self, dest: &Path) -> Result<(), String> {
+        if dest.exists() {
+            return Err("目标数据库文件已存在。".into());
+        }
+        if let Some(parent) = dest.parent() {
+            std::fs::create_dir_all(parent).map_err(|_| "无法创建目标目录。".to_string())?;
+        }
+        let dest_str = dest.to_str().ok_or_else(|| "目标路径无效。".to_string())?;
+        {
+            let conn = self.conn.lock();
+            conn.execute("VACUUM INTO ?1", [dest_str])
+                .map_err(|_| "无法备份数据库。".to_string())?;
+        }
+        let conn = Connection::open(dest).map_err(|_| "无法校验迁移后的数据库。".to_string())?;
+        let integrity: String = conn
+            .query_row("PRAGMA integrity_check", [], |row| row.get(0))
+            .map_err(|_| "无法校验迁移后的数据库。".to_string())?;
+        if integrity != "ok" {
+            return Err("迁移后的数据库校验失败。".into());
+        }
+        let version: i64 = conn
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .map_err(|_| "无法校验迁移后的数据库。".to_string())?;
+        if version != SCHEMA_VERSION {
+            conn.pragma_update(None, "user_version", SCHEMA_VERSION)
+                .map_err(|_| "无法更新迁移后的数据库版本。".to_string())?;
+        }
+        Ok(())
+    }
+
     fn from_conn(mut conn: Connection) -> Result<Self, rusqlite::Error> {
         conn.pragma_update(None, "foreign_keys", "ON")?;
         migrate(&mut conn)?;

@@ -20,6 +20,7 @@ pub mod net;
 pub mod normalize;
 pub mod rules;
 pub mod state;
+pub mod storage;
 pub mod sync;
 pub mod trust;
 pub mod util;
@@ -89,15 +90,20 @@ pub fn run() {
                 .unwrap_or_else(|_| http::Response::new(Vec::new()))
         })
         .setup(|app| {
-            let data_dir = app
+            let default_data_dir = app
                 .path()
                 .app_data_dir()
                 .map_err(|e| format!("app data dir unavailable: {e}"))?;
+            let config_dir = app
+                .path()
+                .app_local_data_dir()
+                .unwrap_or_else(|_| default_data_dir.clone());
+            let data_dir = storage::resolve_data_dir(&default_data_dir, &config_dir);
             std::fs::create_dir_all(&data_dir)
                 .map_err(|e| format!("app data dir create failed: {e}"))?;
             legacy::backup_legacy_data_once(&data_dir);
             cloud::cleanup_stale_profiles(&data_dir);
-            let db = Database::open(&data_dir.join("wuwa-gacha-assistant.sqlite3"))
+            let db = Database::open(&data_dir.join(storage::DB_FILE_NAME))
                 .map_err(|e| format!("database open failed: {e}"))?;
             let state = AppState::new(data_dir.clone(), Arc::new(db))
                 .map_err(|e| format!("state init failed: {e}"))?;
@@ -155,8 +161,6 @@ pub fn run() {
             commands::discard_pending_link,
             commands::update_account_label,
             commands::set_account_timezone,
-            commands::set_remember_link,
-            commands::clear_remembered_link,
             commands::delete_account,
             commands::add_log_candidate,
             commands::remove_log_candidate,
@@ -178,6 +182,8 @@ pub fn run() {
             commands::update_settings,
             commands::export_backup,
             commands::export_share,
+            commands::change_data_dir,
+            commands::restart_app,
             commands::preview_import,
             commands::discard_import,
             commands::apply_import,

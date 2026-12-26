@@ -42,7 +42,7 @@ impl Default for AppSettings {
         Self {
             theme: "system".into(),
             language: "zh-Hans".into(),
-            auto_sync_on_capture: false,
+            auto_sync_on_capture: true,
             cloud_auto_assist: true,
             asset_auto_download: true,
             log_candidates: vec![],
@@ -170,11 +170,10 @@ impl AppState {
 
     pub fn update_settings(&self, mut patch: AppSettings) -> Result<AppSettings, String> {
         patch.validate()?;
-        // Preserve remembered accounts only through explicit account commands.
+        // Remembered links are managed alongside account link ingestion.
         {
             let mut s = self.settings.write();
-            let remembered = s.remember_link_accounts.clone();
-            patch.remember_link_accounts = remembered;
+            patch.remember_link_accounts = s.remember_link_accounts.clone();
             *s = patch;
         }
         self.persist_settings()?;
@@ -356,7 +355,17 @@ impl AppState {
         }
     }
 
-    /// Stores a validated link, creates/updates a known account, and optionally remembers it.
+    fn remember_link(&self, account_id: &str, account_key: &str, raw_url: &str) {
+        let _ = credentials::store_link(account_key, raw_url);
+        let mut s = self.settings.write();
+        if !s.remember_link_accounts.iter().any(|id| id == account_id) {
+            s.remember_link_accounts.push(account_id.to_string());
+            drop(s);
+            let _ = self.persist_settings();
+        }
+    }
+
+    /// Stores a validated link, creates/updates a known account, and remembers it.
     pub fn ingest_link(
         &self,
         link: GachaLink,
@@ -374,14 +383,7 @@ impl AppState {
             .ok()
             .flatten();
         if let Some(account) = existing {
-            let remember = self
-                .settings
-                .read()
-                .remember_link_accounts
-                .contains(&account.id);
-            if remember {
-                let _ = credentials::store_link(&key, link.expose_raw_url());
-            }
+            self.remember_link(&account.id, &key, link.expose_raw_url());
             return IngestOutcome {
                 account_id: Some(account.id.clone()),
                 account_created: false,
@@ -421,14 +423,7 @@ impl AppState {
                 }
             }
         };
-        let remember = self
-            .settings
-            .read()
-            .remember_link_accounts
-            .contains(&account.id);
-        if remember {
-            let _ = credentials::store_link(&key, link.expose_raw_url());
-        }
+        self.remember_link(&account.id, &key, link.expose_raw_url());
         IngestOutcome {
             account_id: Some(account.id),
             account_created: true,
@@ -441,7 +436,6 @@ impl AppState {
         &self,
         pending_id: &str,
         region: &str,
-        remember: bool,
     ) -> Result<Account, String> {
         let (region_norm, tz) = match region {
             "cn" => ("cn", "Asia/Shanghai"),
@@ -473,15 +467,7 @@ impl AppState {
                 (account, true)
             }
         };
-        if remember {
-            let mut s = self.settings.write();
-            if !s.remember_link_accounts.contains(&account.id) {
-                s.remember_link_accounts.push(account.id.clone());
-            }
-            drop(s);
-            let _ = self.persist_settings();
-            let _ = credentials::store_link(&key, link_info.expose_raw_url());
-        }
+        self.remember_link(&account.id, &key, link_info.expose_raw_url());
         if created {
             let _ = self.recompute_account(&account.id);
         }
@@ -517,47 +503,6 @@ impl AppState {
             .ok_or_else(|| "account_not_found".to_string())?;
         self.recompute_account(account_id)?;
         Ok(updated)
-    }
-
-    pub fn set_remember_link(&self, account_id: &str, enabled: bool) -> Result<(), String> {
-        let account = self
-            .db
-            .get_account(account_id)
-            .map_err(|_| "db_error".to_string())?
-            .ok_or_else(|| "account_not_found".to_string())?;
-        let key = format!("{}:{}", account.player_id, account.server_id);
-        {
-            let mut s = self.settings.write();
-            s.remember_link_accounts.retain(|id| id != account_id);
-            if enabled {
-                s.remember_link_accounts.push(account_id.to_string());
-            }
-        }
-        self.persist_settings()?;
-        if enabled {
-            if let Some(link) = self.links.read().get_by_key(&key).map(|p| p.link.clone()) {
-                credentials::store_link(&key, link.expose_raw_url())?;
-            }
-        } else {
-            credentials::clear_link(&key)?;
-        }
-        Ok(())
-    }
-
-    pub fn clear_remembered_link(&self, account_id: &str) -> Result<(), String> {
-        let account = self
-            .db
-            .get_account(account_id)
-            .map_err(|_| "db_error".to_string())?
-            .ok_or_else(|| "account_not_found".to_string())?;
-        let key = format!("{}:{}", account.player_id, account.server_id);
-        credentials::clear_link(&key)?;
-        {
-            let mut s = self.settings.write();
-            s.remember_link_accounts.retain(|id| id != account_id);
-        }
-        self.persist_settings()?;
-        Ok(())
     }
 
     pub fn has_remembered_link(&self, account_id: &str) -> bool {
@@ -827,6 +772,21 @@ mod tests {
         assert!(s.validate().is_err());
     }
 
+    #[test]
+    fn default_settings_enable_sync() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Arc::new(Database::open(&dir.path().join("defaults.sqlite3")).unwrap());
+        let state = AppState::new(dir.path().to_path_buf(), db).unwrap();
+        assert!(state.settings.read().auto_sync_on_capture);
+        assert!(state.settings.read().cloud_auto_assist);
+        let account = state
+            .db
+            .create_account("10001", "srv-defaults", "cn", "Asia/Shanghai", "测试")
+            .unwrap();
+        let dto = crate::dto::account_dto(&state, &account);
+        assert!(!dto.has_remembered_link);
+    }
+
     fn test_link(player_id: &str, server_id: &str) -> GachaLink {
         let raw = format!(
             "https://aki-gm-resources.aki-game.com/aki/gacha/index.html#/record?svr_id={server_id}&player_id={player_id}&record_id=test-token&resources_id=1"
@@ -850,6 +810,7 @@ mod tests {
         let link = test_link("10001", "srv-existing");
         let outcome = state.ingest_link(link.clone(), "manual", None);
         assert_eq!(outcome.account_id.as_deref(), Some(account.id.as_str()));
+        assert!(state.has_remembered_link(&account.id));
 
         let summary = state.pending_summary_for_link(&link);
         assert!(summary.server_known);
@@ -863,7 +824,7 @@ mod tests {
         // Even if the user confirms a conflicting region, an existing account keeps
         // its region and timezone.
         let confirmed = state
-            .confirm_pending_link_region(&summary.pending_id, "cn", false)
+            .confirm_pending_link_region(&summary.pending_id, "cn")
             .unwrap();
         assert_eq!(confirmed.region, "global");
         assert_eq!(confirmed.timezone, "Asia/Tokyo");
@@ -887,12 +848,13 @@ mod tests {
         assert!(summary.existing_account_id.is_none());
 
         let created = state
-            .confirm_pending_link_region(&summary.pending_id, "global", false)
+            .confirm_pending_link_region(&summary.pending_id, "global")
             .unwrap();
         assert_eq!(created.player_id, "20002");
         assert_eq!(created.server_id, "srv-new");
         assert_eq!(created.region, "global");
         assert_eq!(created.timezone, "UTC");
+        assert!(state.has_remembered_link(&created.id));
 
         let again = state.ingest_link(link.clone(), "manual", None);
         assert_eq!(again.account_id.as_deref(), Some(created.id.as_str()));

@@ -61,7 +61,6 @@ pub struct AccountDto {
     pub created_at: String,
     pub last_full_sync_at: Option<String>,
     pub has_active_link: bool,
-    pub remember_link_enabled: bool,
     pub has_remembered_link: bool,
     pub record_count: i64,
 }
@@ -201,6 +200,7 @@ pub struct LogCandidateDto {
 #[serde(rename_all = "camelCase")]
 pub struct BootstrapDto {
     pub app_version: String,
+    pub data_dir: String,
     pub accounts: Vec<AccountDto>,
     pub settings: crate::state::AppSettings,
     pub catalog: CatalogStatusDto,
@@ -898,7 +898,6 @@ pub struct SyncStateDto {
     pub last_sync: Option<SyncSummary>,
     pub pending_link: Option<PendingLinkSummaryDto>,
     pub has_active_link: bool,
-    pub remember_link_enabled: bool,
     pub has_remembered_link: bool,
     pub link_ready: bool,
     pub log_candidates: Vec<LogCandidateDto>,
@@ -1065,7 +1064,6 @@ pub fn account_dto(state: &AppState, account: &Account) -> AccountDto {
         created_at: account.created_at.clone(),
         last_full_sync_at: account.last_full_sync_at.clone(),
         has_active_link: links.contains_for_account(account),
-        remember_link_enabled: settings.remember_link_accounts.contains(&account.id),
         has_remembered_link: settings.remember_link_accounts.contains(&account.id),
         record_count,
     }
@@ -1178,6 +1176,7 @@ pub fn build_bootstrap(state: &Arc<AppState>) -> BootstrapDto {
         .collect();
     BootstrapDto {
         app_version: APP_VERSION.to_string(),
+        data_dir: crate::storage::display_path(&state.data_dir),
         is_first_run: accounts.is_empty(),
         accounts: account_dtos,
         settings: state.settings.read().clone(),
@@ -1722,7 +1721,7 @@ fn build_alerts(
         ));
     }
     let account_dto = account_dto(state, &bundle.account);
-    if !account_dto.has_active_link && !account_dto.remember_link_enabled && !has_pending {
+    if !account_dto.has_active_link && !account_dto.has_remembered_link && !has_pending {
         alerts.push((
             3,
             AlertDto {
@@ -1884,7 +1883,6 @@ pub fn build_sync_state(
             .and_then(|a| state.sync_summaries.read().get(&a.id).cloned()),
         pending_link: pending,
         has_active_link: dto.as_ref().is_some_and(|d| d.has_active_link),
-        remember_link_enabled: dto.as_ref().is_some_and(|d| d.remember_link_enabled),
         has_remembered_link: dto.as_ref().is_some_and(|d| d.has_remembered_link),
         link_ready: dto
             .as_ref()
@@ -2004,6 +2002,9 @@ pub struct GachaStatsDto {
     pub known_cost_count: u64,
     pub average_up_pulls: Option<f64>,
     pub average_up_pulls_min: Option<f64>,
+    pub featured_character_count: u64,
+    pub average_featured_character_pulls: Option<f64>,
+    pub average_featured_character_pulls_min: Option<f64>,
     pub loss_rate: Option<f64>,
     pub up_rate: Option<f64>,
     pub inference: Option<InferenceDto>,
@@ -2146,6 +2147,12 @@ struct StatsAccum {
     exact_count: u64,
     min_sum: f64,
     min_count: u64,
+    featured_character_count: u64,
+    character_five_star_count: u64,
+    character_exact_sum: f64,
+    character_exact_count: u64,
+    character_min_sum: f64,
+    character_min_count: u64,
     reasons: Vec<String>,
 }
 
@@ -2164,6 +2171,12 @@ impl StatsAccum {
             exact_count: 0,
             min_sum: 0.0,
             min_count: 0,
+            featured_character_count: 0,
+            character_five_star_count: 0,
+            character_exact_sum: 0.0,
+            character_exact_count: 0,
+            character_min_sum: 0.0,
+            character_min_count: 0,
             reasons: Vec::new(),
         }
     }
@@ -2190,13 +2203,30 @@ impl StatsAccum {
         let policy = pack.map(|p| p.featured_policy.clone());
         let inference_ready = pack.is_some_and(|p| p.inference_ready());
         let outcome = derived.and_then(|d| d.outcome.clone());
+        let featured_character_pool = inference_ready
+            && record.resource_kind == "resonator"
+            && matches!(
+                policy.as_ref(),
+                Some(FeaturedPolicy::CoinFlipWithGuarantee | FeaturedPolicy::GuaranteedFeatured)
+            );
+        if featured_character_pool {
+            self.character_five_star_count += 1;
+        }
         if let Some(d) = derived {
             if let Some(cost) = d.five_star_cost {
                 self.exact_sum += cost as f64;
                 self.exact_count += 1;
+                if featured_character_pool {
+                    self.character_exact_sum += cost as f64;
+                    self.character_exact_count += 1;
+                }
             } else if let Some(min) = d.five_star_cost_min {
                 self.min_sum += min as f64;
                 self.min_count += 1;
+                if featured_character_pool {
+                    self.character_min_sum += min as f64;
+                    self.character_min_count += 1;
+                }
             }
             for r in &d.reasons {
                 if matches!(
@@ -2225,12 +2255,18 @@ impl StatsAccum {
             }
             (true, Some(FeaturedPolicy::CoinFlipWithGuarantee), Some(Outcome::Featured)) => {
                 self.up_count += 1;
+                if featured_character_pool {
+                    self.featured_character_count += 1;
+                }
             }
             (true, Some(FeaturedPolicy::CoinFlipWithGuarantee), Some(Outcome::Standard)) => {
                 self.loss_count += 1;
             }
             (true, Some(FeaturedPolicy::GuaranteedFeatured), Some(Outcome::Featured)) => {
                 self.guaranteed_featured_count += 1;
+                if featured_character_pool {
+                    self.featured_character_count += 1;
+                }
             }
             (true, Some(FeaturedPolicy::NoFeatured), Some(Outcome::NotApplicable)) => {
                 self.standard_five_star_count += 1;
@@ -2276,6 +2312,24 @@ impl StatsAccum {
         } else {
             None
         };
+        let character_costed = self.character_exact_count + self.character_min_count;
+        let average_featured_character_pulls = if self.featured_character_count > 0
+            && self.character_min_count == 0
+            && self.character_exact_count == self.character_five_star_count
+        {
+            Some(self.character_exact_sum / self.featured_character_count as f64)
+        } else {
+            None
+        };
+        let average_featured_character_pulls_min =
+            if self.featured_character_count > 0 && character_costed > 0 {
+                Some(
+                    (self.character_exact_sum + self.character_min_sum)
+                        / self.featured_character_count as f64,
+                )
+            } else {
+                None
+            };
         let coin_classified = self.up_count + self.loss_count;
         let loss_rate = if coin_classified > 0 && self.guaranteed_featured_count == 0 {
             Some(self.loss_count as f64 / coin_classified as f64)
@@ -2317,6 +2371,9 @@ impl StatsAccum {
             known_cost_count: total_costed,
             average_up_pulls,
             average_up_pulls_min,
+            featured_character_count: self.featured_character_count,
+            average_featured_character_pulls,
+            average_featured_character_pulls_min,
             loss_rate,
             up_rate,
             inference,
@@ -2769,6 +2826,12 @@ mod tests {
         assert_eq!(group.stats.loss_count, 1);
         assert_eq!(group.stats.up_count, 1);
         assert_eq!(group.stats.total_pulls, 17);
+        assert_eq!(summary.totals.featured_character_count, 1);
+        assert_eq!(summary.totals.average_featured_character_pulls, None);
+        assert_eq!(
+            summary.totals.average_featured_character_pulls_min,
+            Some(17.0)
+        );
         assert_eq!(summary.record_count, 17);
         assert!(summary.first_record_at.is_some());
         assert!(summary.last_record_at.is_some());
