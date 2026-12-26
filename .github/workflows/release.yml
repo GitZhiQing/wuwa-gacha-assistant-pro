@@ -141,4 +141,9 @@ jobs:
           fi
 
           gh release edit "$RELEASE_TAG" --draft=false --latest
-          gh release view "$RELEASE_TAG" --json url,isDraft,isLatest
+          draft_state="$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')"
+          if [ "$draft_state" != "false" ]; then
+            echo "::error::Release $RELEASE_TAG is still a draft after publishing."
+            exit 1
+          fi
+          gh release view "$RELEASE_TAG" --json url --jq '.url'
