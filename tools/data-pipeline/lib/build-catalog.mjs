@@ -1,6 +1,8 @@
 import { POOL_TYPES, RULE_PACKS } from "./pool-types.mjs";
 import { validateCatalog } from "./validate.mjs";
 
+const DEFAULT_RULE_PACK_BY_POOL = new Map(POOL_TYPES.map((pool) => [pool.id, pool.default_rule_pack]));
+
 function slugify(value) {
   return String(value)
     .toLowerCase()
@@ -59,6 +61,42 @@ function buildSources(official, nanoka, datamine, overrides, rawBanners) {
     id: "official-featured-convene-rules",
     kind: "official",
     url: "https://wutheringwaves.kurogames.com/en/main/news/detail/6027",
+    retrieved_at: now,
+  });
+  add({
+    id: "official-cn-convene-probabilities",
+    kind: "official",
+    url: "https://media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh/article/4954.json",
+    retrieved_at: now,
+  });
+  add({
+    id: "official-bilibili-giveback-2024",
+    kind: "official",
+    url: "https://t.bilibili.com/935070352407527440",
+    retrieved_at: now,
+  });
+  add({
+    id: "official-bilibili-reverb-3-5-resonator",
+    kind: "official",
+    url: "https://t.bilibili.com/1222899597942194182",
+    retrieved_at: now,
+  });
+  add({
+    id: "official-bilibili-reverb-3-5-weapon",
+    kind: "official",
+    url: "https://t.bilibili.com/1222900886440771592",
+    retrieved_at: now,
+  });
+  add({
+    id: "official-bilibili-reverb-3-8-resonator",
+    kind: "official",
+    url: "https://t.bilibili.com/1269285244720119815",
+    retrieved_at: now,
+  });
+  add({
+    id: "official-bilibili-reverb-3-8-weapon",
+    kind: "official",
+    url: "https://t.bilibili.com/1269286533211357200",
     retrieved_at: now,
   });
   add({
@@ -172,7 +210,7 @@ export function buildCatalog({ nanoka, official, datamine, overrides, cnTitles }
     rawAll.push({
       ...raw,
       verification: raw.poolType === 1 || raw.poolType === 2 ? "confirmed" : "confirmed",
-      rulePack: raw.poolType === 1 ? "featured-resonator-2026" : raw.poolType === 2 ? "featured-weapon-2026" : "provisional-special",
+      rulePack: DEFAULT_RULE_PACK_BY_POOL.get(raw.poolType) || "provisional-special",
       sources: raw.articleId ? [`official-article-${raw.articleId}`] : [],
       fromOverride: false,
     });

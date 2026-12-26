@@ -327,8 +327,8 @@ const BANNER_LUCY = makeBanner({
   phase: "current",
   five: [1511],
   four: [1504, 1106, 1601],
-  rulePackId: "provisional-special",
-  ruleStatus: "provisional",
+  rulePackId: "collab-resonator-2026",
+  ruleStatus: "confirmed",
   runKind: "special",
   verification: "provisional",
 });
@@ -487,11 +487,10 @@ const collabFive: GachaFiveStar[] = [
     poolTypeId: 10,
     poolTypeName: "角色联动唤取",
     atMs: now - 2 * DAY,
-    cost: null,
-    outcome: null,
-    outcomeLabel: "待确认",
-    inferenceState: "facts_only",
-    reasonsText: ["规则待确认，仅统计抽数与出卡"],
+    cost: 40,
+    outcome: "featured",
+    outcomeLabel: "UP",
+    guaranteeBefore: "small",
   }),
 ];
 
@@ -595,13 +594,13 @@ const GROUP_COLLAB: GachaGroup = {
   key: "collab-resonator",
   label: "联动角色池",
   poolTypeIds: [10],
-  stats: computeStats(40, collabFive, { provisional: true }),
-  currentPity: null,
+  stats: computeStats(40, collabFive),
+  currentPity: 0,
   currentPityMin: null,
-  hardPity: null,
-  guarantee: null,
-  ruleStatus: "provisional",
-  ruleStatusLabel: "规则待确认",
+  hardPity: 80,
+  guarantee: "small",
+  ruleStatus: "confirmed",
+  ruleStatusLabel: "规则已确认",
   fiveStars: collabFive,
   otherRecords: [],
 };
@@ -649,29 +648,17 @@ const GROUPS: GachaGroup[] = [
 const TOTALS: GachaStats = (() => {
   const allFives = [...featuredFive, ...weaponFive, ...collabFive, ...standardFive];
   const base = computeStats(494, allFives);
-  const exactSum = [...featuredFive, ...weaponFive, ...standardFive].reduce((s, f) => s + (f.cost ?? 0), 0);
   return {
     ...base,
     totalPulls: 494,
     fiveStarCount: allFives.length,
-    upCount: 4,
+    upCount: 5,
     lossCount: 2,
     guaranteedFeaturedCount: 2,
     unknownCount: 0,
-    unclassifiedCount: 1,
+    unclassifiedCount: 0,
     standardFiveStarCount: 1,
-    averageFiveStarPulls: exactSum / 9,
-    averageFiveStarPullsMin: exactSum / 9,
-    knownCostCount: 9,
-    averageUpPulls: null,
-    averageUpPullsMin: exactSum / 6,
-    lossRate: 2 / 6,
-    upRate: 4 / 6,
-    inference: {
-      state: "uncertain",
-      reasons: ["rule_unconfirmed"],
-      reasonsText: ["特殊卡池规则待确认，未计入歪卡与 UP 平均"],
-    },
+    inference: { state: "confirmed", reasons: [], reasonsText: [] },
   };
 })();
 

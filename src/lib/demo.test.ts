@@ -20,11 +20,11 @@ describe("demo bridge", () => {
     expect(boot.credits.sources.some((s) => s.id === "nanoka")).toBe(true);
   });
 
-  it("serves a gacha summary with wins, losses, large guarantee and provisional groups", async () => {
+  it("serves a gacha summary with wins, losses, large guarantee and confirmed collab rules", async () => {
     const summary = await demoInvoke<GachaSummary>("get_gacha_summary", { accountId: "acc-demo" });
     expect(summary.totals.lossCount).toBe(2);
-    expect(summary.totals.upCount).toBe(4);
-    expect(summary.totals.unclassifiedCount).toBe(1);
+    expect(summary.totals.upCount).toBe(5);
+    expect(summary.totals.unclassifiedCount).toBe(0);
     const featured = summary.groups.find((g) => g.key === "featured-resonator")!;
     expect(featured.stats.fiveStarCount).toBe(6);
     expect(featured.stats.lossCount).toBe(2);
@@ -36,8 +36,10 @@ describe("demo bridge", () => {
     expect(weapon.stats.lossCount).toBe(0);
     expect(weapon.guarantee).toBe("featured_guaranteed");
     const collab = summary.groups.find((g) => g.key === "collab-resonator")!;
-    expect(collab.ruleStatus).toBe("provisional");
-    expect(collab.stats.unclassifiedCount).toBe(1);
+    expect(collab.ruleStatus).toBe("confirmed");
+    expect(collab.stats.unclassifiedCount).toBe(0);
+    expect(collab.stats.upCount).toBe(1);
+    expect(collab.guarantee).toBe("small");
     const standard = summary.groups.find((g) => g.key === "standard")!;
     expect(standard.stats.lossCount).toBe(0);
     expect(standard.stats.standardFiveStarCount).toBe(1);

@@ -99,6 +99,7 @@ test("manual overrides define all four 4.0 collab rerun banners with sources", (
     assert.ok(!Number.isNaN(Date.parse(banner.start)));
     assert.ok(!Number.isNaN(Date.parse(banner.end)));
     assert.ok(banner.confirmNote && banner.confirmNote.length > 10);
+    assert.equal(banner.rulePack, banner.poolType === 10 ? "collab-resonator-2026" : "collab-weapon-2026");
     const emitted = baseline.banners.filter((b) => b.region === "cn" && b.title.en === banner.titleEn);
     assert.ok(emitted.length >= 1, `missing emitted banner ${banner.titleEn}`);
   }
@@ -110,6 +111,61 @@ test("manual overrides define all four 4.0 collab rerun banners with sources", (
     "Jianxin",
   ]);
   assert.equal(overrides.standardRosterOverrides.weapons.length, 5);
+});
+
+test("collab rule packs are confirmed and cover all collab banners", () => {
+  const expected = [
+    [10, "collab-resonator-2026", "coin_flip_with_guarantee", "collab-resonator-at-dreams-edge"],
+    [11, "collab-weapon-2026", "guaranteed_featured", "collab-weapon-at-dreams-edge"],
+  ];
+  for (const [poolType, packId, policy, group] of expected) {
+    const pool = baseline.pool_types.find((p) => p.id === poolType);
+    assert.equal(pool.default_rule_pack, packId);
+    const pack = baseline.rule_packs.find((r) => r.id === packId);
+    assert.ok(pack, `missing rule pack ${packId}`);
+    assert.equal(pack.status, "confirmed");
+    assert.equal(pack.hard_pity, 80);
+    assert.equal(pack.featured_policy, policy);
+    assert.deepEqual(pack.carry, { mode: "group", group });
+    assert.ok(pack.sources.includes("datamine-textmap"));
+    const banners = baseline.banners.filter((b) => b.pool_type === poolType);
+    assert.ok(banners.length > 0);
+    assert.ok(banners.every((b) => b.rule_pack === packId));
+  }
+});
+
+test("all active pool types and banners use confirmed rule packs", () => {
+  const packs = new Map(baseline.rule_packs.map((r) => [r.id, r]));
+  for (const pool of baseline.pool_types) {
+    const pack = packs.get(pool.default_rule_pack);
+    assert.ok(pack, `missing rule pack ${pool.default_rule_pack} for pool ${pool.id}`);
+    assert.equal(pack.status, "confirmed", `pool ${pool.id} (${pool.key}) is still unconfirmed`);
+  }
+  const unconfirmed = baseline.banners.filter((b) => packs.get(b.rule_pack)?.status !== "confirmed");
+  assert.deepEqual(unconfirmed.map((b) => b.id), []);
+});
+
+test("special pool rule packs encode the official pity, featured and carry rules", () => {
+  const expected = [
+    ["beginner-resonator", 50, "no_featured", "none", null],
+    ["beginner-choice", 80, "guaranteed_featured", "none", null],
+    ["giveback-choice", 1, "guaranteed_featured", "none", null],
+    ["new-voyage-resonator", 80, "guaranteed_featured", "group", "new-voyage-resonator"],
+    ["new-voyage-weapon", 80, "guaranteed_featured", "group", "new-voyage-weapon"],
+    ["reverb-resonator", 80, "coin_flip_with_guarantee", "group", "reverb-resonator"],
+    ["reverb-weapon", 80, "guaranteed_featured", "group", "reverb-weapon"],
+    ["anniversary-resonator", 80, "coin_flip_with_guarantee", "group", "featured-resonator"],
+    ["anniversary-weapon", 80, "guaranteed_featured", "group", "featured-weapon"],
+  ];
+  for (const [id, hardPity, policy, mode, group] of expected) {
+    const pack = baseline.rule_packs.find((r) => r.id === `${id}-2026`);
+    assert.ok(pack, `missing rule pack ${id}-2026`);
+    assert.equal(pack.status, "confirmed");
+    assert.equal(pack.hard_pity, hardPity, id);
+    assert.equal(pack.featured_policy, policy, id);
+    assert.deepEqual(pack.carry, { mode, group }, id);
+    assert.ok(pack.sources.length > 0, id);
+  }
 });
 
 test("dedupe merges duplicate official/override banners with override precedence", () => {

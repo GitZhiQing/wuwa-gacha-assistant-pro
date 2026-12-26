@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "sequence": 2026122501,
-  "catalog_version": "2026.12.25.1",
-  "published_at": "2026-12-25T20:45:04.583Z",
+  "sequence": 2026122601,
+  "catalog_version": "2026.12.26.1",
+  "published_at": "2026-12-26T00:03:42.038Z",
   "min_app_version": "0.1.0",
   "game_version": "4.0",
   "servers": [],
@@ -75,7 +75,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "beginner-resonator-2026"
     },
     {
       "id": 6,
@@ -89,7 +89,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "beginner-choice-2026"
     },
     {
       "id": 7,
@@ -103,7 +103,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "giveback-choice-2026"
     },
     {
       "id": 8,
@@ -117,7 +117,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "new-voyage-resonator-2026"
     },
     {
       "id": 9,
@@ -131,7 +131,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "new-voyage-weapon-2026"
     },
     {
       "id": 10,
@@ -145,7 +145,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "collab-resonator-2026"
     },
     {
       "id": 11,
@@ -159,7 +159,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "collab-weapon-2026"
     },
     {
       "id": 12,
@@ -173,7 +173,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "reverb-resonator-2026"
     },
     {
       "id": 13,
@@ -187,7 +187,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "reverb-weapon-2026"
     },
     {
       "id": 14,
@@ -201,7 +201,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "anniversary-resonator-2026"
     },
     {
       "id": 15,
@@ -215,7 +215,7 @@
         "cn": true,
         "global": true
       },
-      "default_rule_pack": "provisional-special"
+      "default_rule_pack": "anniversary-weapon-2026"
     }
   ],
   "resources": [
@@ -2809,6 +2809,40 @@
       ]
     },
     {
+      "id": "collab-resonator-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "coin_flip_with_guarantee",
+      "carry": {
+        "mode": "group",
+        "group": "collab-resonator-at-dreams-edge"
+      },
+      "standard_roster": "standard-resonators",
+      "sources": [
+        "official-article-4836",
+        "official-article-4852",
+        "official-collab-rerun-4-0",
+        "datamine-textmap"
+      ]
+    },
+    {
+      "id": "collab-weapon-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "guaranteed_featured",
+      "carry": {
+        "mode": "group",
+        "group": "collab-weapon-at-dreams-edge"
+      },
+      "standard_roster": "standard-weapons",
+      "sources": [
+        "official-article-4844",
+        "official-article-4860",
+        "official-collab-rerun-4-0",
+        "datamine-textmap"
+      ]
+    },
+    {
       "id": "standard-resonator-2026",
       "status": "confirmed",
       "hard_pity": 80,
@@ -2834,6 +2868,146 @@
       "standard_roster": "standard-weapons",
       "sources": [
         "official-convene-details"
+      ]
+    },
+    {
+      "id": "beginner-resonator-2026",
+      "status": "confirmed",
+      "hard_pity": 50,
+      "featured_policy": "no_featured",
+      "carry": {
+        "mode": "none",
+        "group": null
+      },
+      "standard_roster": "standard-resonators",
+      "sources": [
+        "official-convene-details",
+        "official-cn-convene-probabilities"
+      ]
+    },
+    {
+      "id": "beginner-choice-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "guaranteed_featured",
+      "carry": {
+        "mode": "none",
+        "group": null
+      },
+      "standard_roster": "standard-resonators",
+      "sources": [
+        "official-convene-details",
+        "official-cn-convene-probabilities",
+        "datamine-textmap"
+      ]
+    },
+    {
+      "id": "giveback-choice-2026",
+      "status": "confirmed",
+      "hard_pity": 1,
+      "featured_policy": "guaranteed_featured",
+      "carry": {
+        "mode": "none",
+        "group": null
+      },
+      "standard_roster": null,
+      "sources": [
+        "official-bilibili-giveback-2024",
+        "datamine-textmap"
+      ]
+    },
+    {
+      "id": "new-voyage-resonator-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "guaranteed_featured",
+      "carry": {
+        "mode": "group",
+        "group": "new-voyage-resonator"
+      },
+      "standard_roster": "standard-resonators",
+      "sources": [
+        "datamine-textmap",
+        "official-bilibili-dynamic"
+      ]
+    },
+    {
+      "id": "new-voyage-weapon-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "guaranteed_featured",
+      "carry": {
+        "mode": "group",
+        "group": "new-voyage-weapon"
+      },
+      "standard_roster": "standard-weapons",
+      "sources": [
+        "datamine-textmap",
+        "official-bilibili-dynamic"
+      ]
+    },
+    {
+      "id": "reverb-resonator-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "coin_flip_with_guarantee",
+      "carry": {
+        "mode": "group",
+        "group": "reverb-resonator"
+      },
+      "standard_roster": "standard-resonators",
+      "sources": [
+        "official-bilibili-reverb-3-5-resonator",
+        "official-bilibili-reverb-3-8-resonator",
+        "datamine-textmap"
+      ]
+    },
+    {
+      "id": "reverb-weapon-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "guaranteed_featured",
+      "carry": {
+        "mode": "group",
+        "group": "reverb-weapon"
+      },
+      "standard_roster": "standard-weapons",
+      "sources": [
+        "official-bilibili-reverb-3-5-weapon",
+        "official-bilibili-reverb-3-8-weapon",
+        "datamine-textmap"
+      ]
+    },
+    {
+      "id": "anniversary-resonator-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "coin_flip_with_guarantee",
+      "carry": {
+        "mode": "group",
+        "group": "featured-resonator"
+      },
+      "standard_roster": "standard-resonators",
+      "sources": [
+        "official-article-2533",
+        "official-article-2654",
+        "datamine-textmap"
+      ]
+    },
+    {
+      "id": "anniversary-weapon-2026",
+      "status": "confirmed",
+      "hard_pity": 80,
+      "featured_policy": "guaranteed_featured",
+      "carry": {
+        "mode": "group",
+        "group": "featured-weapon"
+      },
+      "standard_roster": "standard-weapons",
+      "sources": [
+        "official-article-2535",
+        "official-article-2662",
+        "datamine-textmap"
       ]
     },
     {
@@ -5495,7 +5669,7 @@
         1303
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "anniversary-resonator-2026",
       "sources": [
         "official-article-2533"
       ]
@@ -5527,7 +5701,7 @@
         21040064
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "anniversary-weapon-2026",
       "sources": [
         "official-article-2535"
       ]
@@ -5615,7 +5789,7 @@
         1303
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "anniversary-resonator-2026",
       "sources": [
         "official-article-2533"
       ]
@@ -5647,7 +5821,7 @@
         21040064
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "anniversary-weapon-2026",
       "sources": [
         "official-article-2535"
       ]
@@ -5735,7 +5909,7 @@
         1204
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "anniversary-resonator-2026",
       "sources": [
         "official-article-2654"
       ]
@@ -5767,7 +5941,7 @@
         21030084
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "anniversary-weapon-2026",
       "sources": [
         "official-article-2662"
       ]
@@ -5855,7 +6029,7 @@
         1204
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "anniversary-resonator-2026",
       "sources": [
         "official-article-2654"
       ]
@@ -5887,7 +6061,7 @@
         21030084
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "anniversary-weapon-2026",
       "sources": [
         "official-article-2662"
       ]
@@ -11064,7 +11238,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-resonator-2026",
       "sources": [
         "official-article-4836"
       ]
@@ -11095,7 +11269,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-resonator-2026",
       "sources": [
         "official-article-4852"
       ]
@@ -11126,7 +11300,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-weapon-2026",
       "sources": [
         "official-article-4860"
       ]
@@ -11157,7 +11331,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-weapon-2026",
       "sources": [
         "official-article-4844"
       ]
@@ -11188,7 +11362,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-resonator-2026",
       "sources": [
         "official-article-4836"
       ]
@@ -11219,7 +11393,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-resonator-2026",
       "sources": [
         "official-article-4852"
       ]
@@ -11250,7 +11424,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-weapon-2026",
       "sources": [
         "official-article-4860"
       ]
@@ -11281,7 +11455,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-weapon-2026",
       "sources": [
         "official-article-4844"
       ]
@@ -11655,7 +11829,7 @@
         1402
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "reverb-resonator-2026",
       "sources": [
         "official-article-5065"
       ]
@@ -11688,7 +11862,7 @@
         21020084
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "reverb-weapon-2026",
       "sources": [
         "official-article-5076"
       ]
@@ -11907,7 +12081,7 @@
         1402
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "reverb-resonator-2026",
       "sources": [
         "official-article-5065"
       ]
@@ -11940,7 +12114,7 @@
         21020084
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "reverb-weapon-2026",
       "sources": [
         "official-article-5076"
       ]
@@ -13707,7 +13881,7 @@
         21050044
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "reverb-weapon-2026",
       "sources": [
         "official-bilibili-dynamic"
       ]
@@ -13800,7 +13974,7 @@
         1202
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "reverb-resonator-2026",
       "sources": [
         "official-bilibili-dynamic"
       ]
@@ -13955,7 +14129,7 @@
         21050044
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "reverb-weapon-2026",
       "sources": [
         "official-bilibili-dynamic"
       ]
@@ -14048,7 +14222,7 @@
         1202
       ],
       "attribution": null,
-      "rule_pack": "provisional-special",
+      "rule_pack": "reverb-resonator-2026",
       "sources": [
         "official-bilibili-dynamic"
       ]
@@ -14575,7 +14749,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-resonator-2026",
       "sources": [
         "official-collab-rerun-4-0",
         "manual-override-collab-rerun"
@@ -14700,7 +14874,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-resonator-2026",
       "sources": [
         "official-collab-rerun-4-0",
         "manual-override-collab-rerun"
@@ -14732,7 +14906,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-weapon-2026",
       "sources": [
         "official-collab-rerun-4-0",
         "manual-override-collab-rerun"
@@ -14764,7 +14938,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-weapon-2026",
       "sources": [
         "official-collab-rerun-4-0",
         "manual-override-collab-rerun"
@@ -14889,7 +15063,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-resonator-2026",
       "sources": [
         "official-collab-rerun-4-0",
         "manual-override-collab-rerun"
@@ -15014,7 +15188,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-resonator-2026",
       "sources": [
         "official-collab-rerun-4-0",
         "manual-override-collab-rerun"
@@ -15046,7 +15220,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-weapon-2026",
       "sources": [
         "official-collab-rerun-4-0",
         "manual-override-collab-rerun"
@@ -15078,7 +15252,7 @@
         "strategy": "featured_resource",
         "scope": "five_star"
       },
-      "rule_pack": "provisional-special",
+      "rule_pack": "collab-weapon-2026",
       "sources": [
         "official-collab-rerun-4-0",
         "manual-override-collab-rerun"
@@ -15152,841 +15326,877 @@
       "id": "official-convene-details",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/758",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-featured-convene-rules",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/6027",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
+    },
+    {
+      "id": "official-cn-convene-probabilities",
+      "kind": "official",
+      "url": "https://media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh/article/4954.json",
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
+    },
+    {
+      "id": "official-bilibili-giveback-2024",
+      "kind": "official",
+      "url": "https://t.bilibili.com/935070352407527440",
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
+    },
+    {
+      "id": "official-bilibili-reverb-3-5-resonator",
+      "kind": "official",
+      "url": "https://t.bilibili.com/1222899597942194182",
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
+    },
+    {
+      "id": "official-bilibili-reverb-3-5-weapon",
+      "kind": "official",
+      "url": "https://t.bilibili.com/1222900886440771592",
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
+    },
+    {
+      "id": "official-bilibili-reverb-3-8-resonator",
+      "kind": "official",
+      "url": "https://t.bilibili.com/1269285244720119815",
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
+    },
+    {
+      "id": "official-bilibili-reverb-3-8-weapon",
+      "kind": "official",
+      "url": "https://t.bilibili.com/1269286533211357200",
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-articles-menu",
       "kind": "official",
       "url": "https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/ArticleMenu.json",
-      "retrieved_at": "2026-12-25T20:45:02.495Z"
+      "retrieved_at": "2026-12-26T00:03:40.487Z"
     },
     {
       "id": "official-bilibili-dynamic",
       "kind": "official",
       "url": "https://space.bilibili.com/1955897084",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-collab-rerun-4-0",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5878",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "manual-override-collab-rerun",
       "kind": "manual",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5878",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "nanoka",
       "kind": "community",
       "url": "https://static.nanoka.cc/manifest.json",
-      "retrieved_at": "2026-12-25T20:45:02.397Z"
+      "retrieved_at": "2026-12-26T00:03:40.415Z"
     },
     {
       "id": "datamine-textmap",
       "kind": "community-cross-check",
       "url": "https://github.com/Arikatsu/WutheringWaves_Data/tree/4.0",
-      "retrieved_at": "2026-12-25T20:45:04.538Z"
+      "retrieved_at": "2026-12-26T00:03:42.003Z"
     },
     {
       "id": "official-article-973",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/973",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-974",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/974",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1065",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1065",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1066",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1066",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1170",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1170",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1171",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1171",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1279",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1279",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1280",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1280",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1420",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1420",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1421",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1421",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1541",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1541",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1542",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1542",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1644",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1644",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1645",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1645",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1770",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1770",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1768",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1768",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1771",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1771",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1769",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1769",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1897",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1897",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1898",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1898",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1899",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1899",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-1901",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1901",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2044",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2044",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2045",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2045",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2046",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2046",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2047",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2047",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2141",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2141",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2142",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2142",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2226",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2226",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2227",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2227",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2228",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2228",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2229",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2229",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2340",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2340",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2342",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2342",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2341",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2341",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2343",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2343",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2452",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2452",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2459",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2459",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2532",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2532",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2533",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2533",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2534",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2534",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2535",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2535",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2640",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2640",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2647",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2647",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2654",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2654",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2662",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2662",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2766",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2766",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2773",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2773",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2867",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2867",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2874",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2874",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2936",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2936",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2943",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2943",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2950",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2950",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-2957",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/2957",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3017",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3017",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3025",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3025",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3035",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3035",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3042",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3042",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3154",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3154",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3155",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3155",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3157",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3157",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3164",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3164",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3171",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3171",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3178",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3178",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3260",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3260",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3267",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3267",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3274",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3274",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3281",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3281",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3380",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3380",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3387",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3387",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3394",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3394",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3401",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3401",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3494",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3494",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3501",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3501",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3509",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3509",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3516",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3516",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3616",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3616",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3623",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3623",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3631",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3631",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3639",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3639",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3723",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3723",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3730",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3730",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3737",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3737",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3744",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3744",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3858",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3858",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3859",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3859",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3860",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3860",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3861",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3861",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3862",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3862",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-3863",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3863",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4009",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4009",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4017",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4017",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4025",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4025",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4033",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4033",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4041",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4041",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4049",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4049",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4196",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4196",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4204",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4204",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4167",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4167",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4321",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4321",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4329",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4329",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4337",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4337",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4345",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4345",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4493",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4493",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4591",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4591",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4712",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4712",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4720",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4720",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4691",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4691",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4836",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4836",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4844",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4844",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4852",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4852",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4860",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4860",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4885",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4885",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4894",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4894",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-4916",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/4916",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5047",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5047",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5056",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5056",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5039",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5039",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5065",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5065",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5076",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5076",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5227",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5227",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5220",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5220",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5236",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5236",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5318",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5318",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5331",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5331",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5332",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5332",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5431",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5431",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5546",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5546",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5668",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5668",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5754",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5754",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-5830",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5830",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     },
     {
       "id": "official-article-6027",
       "kind": "official",
       "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/6027",
-      "retrieved_at": "2026-12-25T20:45:04.582Z"
+      "retrieved_at": "2026-12-26T00:03:42.037Z"
     }
   ]
 }
