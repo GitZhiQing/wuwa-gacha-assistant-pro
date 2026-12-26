@@ -43,6 +43,9 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(screen.getAllByText("安娜").length).toBeGreaterThan(0);
     expect(screen.getAllByText("歪").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("大保底").length).toBeGreaterThanOrEqual(1);
+    const history = screen.getByRole("tabpanel", { name: /限定角色池/ });
+    expect(within(history).getAllByText("限定").length).toBeGreaterThan(0);
+    expect(within(history).getAllByText("常驻").length).toBeGreaterThan(0);
     const lastYear = new Date(Date.now() - 380 * 86_400_000).getFullYear();
     expect(screen.getByText(`${lastYear}年`)).toBeInTheDocument();
     expect(screen.getByLabelText("显示四星")).toBeInTheDocument();
@@ -100,9 +103,20 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(screen.getByRole("button", { name: "四星" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "三星" })).not.toBeInTheDocument();
     expect(screen.getByText("安娜")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /安娜/ }));
+    const verinaCard = screen.getByRole("button", { name: /维里奈/ });
+    expect(within(verinaCard).getByText("常驻")).toBeInTheDocument();
+    const card = screen.getByRole("button", { name: /安娜/ });
+    expect(within(card).getByText("限定")).toBeInTheDocument();
+    expect(within(card).getByText("Anna")).toBeInTheDocument();
+    const fourStarCard = screen.getByRole("button", { name: /炽霞/ });
+    expect(within(fourStarCard).getByText("常驻")).toBeInTheDocument();
+    expect(within(fourStarCard).queryByText("四星")).not.toBeInTheDocument();
+    fireEvent.click(card);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("收录卡池")).toBeInTheDocument();
+    expect(within(dialog).getByText("限定")).toBeInTheDocument();
+    expect(within(dialog).getByText("五星")).toBeInTheDocument();
+    expect(within(dialog).getByText("角色")).toBeInTheDocument();
     expect(within(dialog).getAllByText("沉溺猩红夜色").length).toBeGreaterThan(0);
   });
 
@@ -118,7 +132,7 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     expect(await screen.findByRole("heading", { name: "沉溺猩红夜色" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "雪色所映千般未来" })).not.toBeInTheDocument();
     fireEvent.change(versionSelect, { target: { value: "all" } });
-    expect(await screen.findByRole("heading", { name: "雪色所映千般未来" })).toBeInTheDocument();
+    expect((await screen.findAllByRole("heading", { name: "雪色所映千般未来" })).length).toBeGreaterThan(0);
   });
 
   it("opens the data dialog from the settings page and migrates legacy data", async () => {

@@ -298,7 +298,7 @@ const BANNER_AEMEATH = makeBanner({
   rulePackId: "featured-resonator-2026",
   ruleStatus: "confirmed",
   runKind: "rerun",
-  rerunOrdinal: 1,
+  rerunOrdinal: 2,
 });
 
 const BANNER_POLARIS = makeBanner({
@@ -314,7 +314,7 @@ const BANNER_POLARIS = makeBanner({
   rulePackId: "featured-weapon-2026",
   ruleStatus: "confirmed",
   runKind: "rerun",
-  rerunOrdinal: 1,
+  rerunOrdinal: 2,
 });
 
 const BANNER_LUCY = makeBanner({
@@ -329,7 +329,8 @@ const BANNER_LUCY = makeBanner({
   four: [1504, 1106, 1601],
   rulePackId: "collab-resonator-2026",
   ruleStatus: "confirmed",
-  runKind: "special",
+  runKind: "rerun",
+  rerunOrdinal: 1,
   verification: "provisional",
 });
 
@@ -397,7 +398,145 @@ const BANNER_SUISUI = makeBanner({
   rerunOrdinal: 1,
 });
 
-const ALL_BANNERS = [BANNER_ANNA, BANNER_AEMEATH, BANNER_POLARIS, BANNER_LUCY, BANNER_SNOW, BANNER_SUISUI, BANNER_STD_RES, BANNER_STD_WEP];
+const HISTORY_BANNERS = [
+  makeBanner({
+    id: "cn-distant-may-the-starlights-be-2026-01-15",
+    poolTypeId: 1,
+    poolTypeName: "角色活动唤取",
+    title: "纵使星光于无穷远",
+    startsAt: "2026-01-15T10:00:00+08:00",
+    endsAt: "2026-02-05T03:59:59+08:00",
+    phase: "ended",
+    version: "3.0",
+    five: [1209],
+    four: [1202, 1602, 1103],
+    rulePackId: "featured-resonator-2026",
+    ruleStatus: "confirmed",
+  }),
+  makeBanner({
+    id: "cn-take-flight-in-spring-2026-02-05",
+    poolTypeId: 1,
+    poolTypeName: "角色活动唤取",
+    title: "飞星自春天启航",
+    startsAt: "2026-02-05T04:00:00+08:00",
+    endsAt: "2026-02-26T10:00:00+08:00",
+    phase: "ended",
+    version: "3.1",
+    five: [1210],
+    four: [1202, 1204, 1504],
+    rulePackId: "featured-resonator-2026",
+    ruleStatus: "confirmed",
+  }),
+  makeBanner({
+    id: "cn-everbright-polestar-2026-02-05",
+    poolTypeId: 2,
+    poolTypeName: "武器活动唤取",
+    title: "永远的启明星",
+    startsAt: "2026-02-05T04:00:00+08:00",
+    endsAt: "2026-02-26T10:00:00+08:00",
+    phase: "ended",
+    version: "3.1",
+    five: [21020076],
+    four: [21010024, 21020044, 21050044],
+    rulePackId: "featured-weapon-2026",
+    ruleStatus: "confirmed",
+  }),
+  makeBanner({
+    id: "cn-starfield-calibrator-2026-01-15",
+    poolTypeId: 2,
+    poolTypeName: "武器活动唤取",
+    title: "宙算仪轨",
+    startsAt: "2026-01-15T10:00:00+08:00",
+    endsAt: "2026-02-05T03:59:59+08:00",
+    phase: "ended",
+    version: "3.0",
+    five: [21010066],
+    four: [21010024, 21020044, 21050044],
+    rulePackId: "featured-weapon-2026",
+    ruleStatus: "confirmed",
+  }),
+  makeBanner({
+    id: "cn-thousand-futures-mirrored-in-snow-2026-04-30",
+    poolTypeId: 1,
+    poolTypeName: "角色活动唤取",
+    title: "雪色所映千般未来",
+    startsAt: "2026-04-30T10:00:00+08:00",
+    endsAt: "2026-05-21T10:00:00+08:00",
+    phase: "ended",
+    version: "3.3",
+    five: [1108],
+    four: [1103, 1602, 1303],
+    rulePackId: "featured-resonator-2026",
+    ruleStatus: "confirmed",
+  }),
+  makeBanner({
+    id: "cn-dreaming-upon-the-moon-2026-06-08",
+    poolTypeId: 10,
+    poolTypeName: "角色联动唤取",
+    title: "梦 行于月畔",
+    startsAt: "2026-06-08T04:00:00+08:00",
+    endsAt: "2026-06-29T10:00:00+08:00",
+    phase: "ended",
+    version: "3.4",
+    five: [1511],
+    four: [1504, 1106, 1601],
+    rulePackId: "collab-resonator-2026",
+    ruleStatus: "confirmed",
+  }),
+  makeBanner({
+    id: "cn-rekindled-embers-of-rage-2026-06-08",
+    poolTypeId: 1,
+    poolTypeName: "角色活动唤取",
+    title: "怒 烬中重燃",
+    startsAt: "2026-06-08T04:00:00+08:00",
+    endsAt: "2026-06-29T10:00:00+08:00",
+    phase: "ended",
+    version: "3.4",
+    five: [1308],
+    four: [1504, 1106, 1601],
+    rulePackId: "featured-resonator-2026",
+    ruleStatus: "confirmed",
+  }),
+  makeBanner({
+    id: "cn-blessings-from-dewy-winds-2026-07-30",
+    poolTypeId: 1,
+    poolTypeName: "角色活动唤取",
+    title: "斟雨祝荷风",
+    startsAt: "2026-07-30T10:00:00+08:00",
+    endsAt: "2026-08-20T10:00:00+08:00",
+    phase: "ended",
+    version: "3.5",
+    five: [1110],
+    four: [1103, 1204, 1504],
+    rulePackId: "featured-resonator-2026",
+    ruleStatus: "confirmed",
+  }),
+  makeBanner({
+    id: "cn-nightmares-desire-2026-12-22",
+    poolTypeId: 2,
+    poolTypeName: "武器活动唤取",
+    title: "魇欲",
+    startsAt: iso(now - 4 * DAY),
+    endsAt: iso(now + 10 * DAY),
+    phase: "current",
+    five: [21050126],
+    four: [21010024, 21020044, 21050044],
+    rulePackId: "featured-weapon-2026",
+    ruleStatus: "confirmed",
+  }),
+];
+
+const ALL_BANNERS = [
+  BANNER_ANNA,
+  BANNER_AEMEATH,
+  BANNER_POLARIS,
+  BANNER_LUCY,
+  BANNER_SNOW,
+  BANNER_SUISUI,
+  ...HISTORY_BANNERS,
+  BANNER_STD_RES,
+  BANNER_STD_WEP,
+];
 
 function five(input: {
   id: number;
@@ -684,6 +823,10 @@ function buildCodex(): Codex {
       bannerIds.set(id, list);
     }
   }
+  const standardIds = new Set([
+    ...BANNER_STD_RES.featuredFiveStarIds,
+    ...BANNER_STD_WEP.featuredFiveStarIds,
+  ]);
   const resources: CodexResource[] = Object.entries(RESOURCE_META).map(([idText, meta]) => {
     const id = Number(idText);
     return {
@@ -694,6 +837,7 @@ function buildCodex(): Codex {
       nameEn: meta.en,
       aliases: [meta.en, meta.zh],
       bannerIds: bannerIds.get(id) ?? [],
+      standard: standardIds.has(id),
     };
   });
   return {

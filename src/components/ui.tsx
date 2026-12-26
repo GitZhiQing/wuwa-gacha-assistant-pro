@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useRef, useSt
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { Check, ChevronDown, Info, X, AlertTriangle, LoaderCircle } from "lucide-react";
 import type { Inference, Pity } from "../lib/types";
-import { guaranteeLabel, inferenceLabel, inferenceTone, ruleStatusTone } from "../lib/format";
+import { guaranteeLabel, inferenceLabel, inferenceTone, rarityLabel, rarityTier, ruleStatusTone } from "../lib/format";
 
 /* ---------------- toasts ---------------- */
 
@@ -286,6 +286,55 @@ export function InferenceBadge({ inference, label, size = "md" }: { inference: I
 
 export function RuleStatusBadge({ status, label, size = "md" }: { status: string; label: string; size?: "sm" | "md" }) {
   return <ConfidenceBadge tone={ruleStatusTone(status)} label={label} size={size} />;
+}
+
+export function RarityLabel({
+  quality,
+  variant = "inline",
+  className = "",
+}: {
+  quality: number | null | undefined;
+  variant?: "inline" | "cover";
+  className?: string;
+}) {
+  const tier = rarityTier(quality);
+  const label = typeof quality === "number" ? rarityLabel(quality) : "未知星级";
+  return (
+    <span
+      className={`rarity-label ${variant === "cover" ? "rarity-label-cover" : ""} ${className}`.trim()}
+      data-rarity={tier}
+    >
+      {label}
+    </span>
+  );
+}
+
+export function ResourceBadge({
+  quality,
+  standard = false,
+  variant = "inline",
+  className = "",
+}: {
+  quality: number | null | undefined;
+  standard?: boolean;
+  variant?: "inline" | "cover";
+  className?: string;
+}) {
+  const value = typeof quality === "number" ? quality : 0;
+  const badge = value >= 5
+    ? standard
+      ? { label: "常驻", tone: "standard" }
+      : { label: "限定", tone: "limited" }
+    : value === 3
+      ? { label: "常驻", tone: "3" }
+      : { label: "常驻", tone: "4" };
+  return (
+    <span
+      className={`resource-badge tone-${badge.tone} ${variant === "cover" ? "resource-badge-cover" : ""} ${className}`.trim()}
+    >
+      {badge.label}
+    </span>
+  );
 }
 
 /* ---------------- pity gauge ---------------- */

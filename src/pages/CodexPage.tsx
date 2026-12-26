@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, RefreshCw, Search, Sparkles } from "lucide-react";
 import { api, errorText } from "../lib/api";
+import { sortCodexResources } from "../lib/codex";
 import { useActiveAccount, useSyncDialog } from "../lib/app-context";
-import { formatDateRange, rarityLabel } from "../lib/format";
+import { formatDateRange } from "../lib/format";
 import { bannerAvailability, bannerPhaseLabel, isWeaponPool } from "../lib/pools";
 import type { Banner, CodexResource } from "../lib/types";
 import { CharacterAvatar, useResolvedAsset } from "../components/media";
@@ -12,7 +13,7 @@ import {
   BannerDetailModal,
   ResourceDetailModal,
 } from "../components/gacha";
-import { Button, EmptyState, InlineNotice, PageHeader, Spinner } from "../components/ui";
+import { Button, EmptyState, InlineNotice, PageHeader, ResourceBadge, Spinner } from "../components/ui";
 
 function categoryId(poolTypeId: number): string {
   if (poolTypeId === 1) return "featured-resonator";
@@ -66,19 +67,24 @@ function BannerGalleryCard({ banner, onOpen }: { banner: Banner; onOpen: () => v
           {formatDateRange(banner.startsAt, banner.endsAt)}
         </p>
         <div className="banner-card-up">
-          {banner.featuredFiveStars.slice(0, 4).map((item) => (
-            <div key={item.id} className="banner-up-person">
-              <CharacterAvatar
-                subjectType={item.kind || (isWeaponPool(banner.poolTypeId) ? "weapon" : "resonator")}
-                subjectId={item.id}
-                role={(item.kind || (isWeaponPool(banner.poolTypeId) ? "weapon" : "resonator")) === "weapon" ? "weapon_icon" : "avatar"}
-                name={item.name}
-                size={32}
-                decorative
-              />
-              <span>{item.name}</span>
-            </div>
-          ))}
+          {banner.featuredFiveStars.slice(0, 4).map((item) => {
+            const kind = item.kind || (isWeaponPool(banner.poolTypeId) ? "weapon" : "resonator");
+            return (
+              <div key={item.id} className="banner-up-person">
+                <CharacterAvatar
+                  subjectType={kind}
+                  subjectId={item.id}
+                  role={kind === "weapon" ? "weapon_icon" : "avatar"}
+                  name={item.name}
+                  size={32}
+                  rounded={kind === "weapon" ? "card" : "circle"}
+                  rarity={5}
+                  decorative
+                />
+                <span>{item.name}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </article>
@@ -109,6 +115,7 @@ function ResourceArt({ resource }: { resource: CodexResource }) {
         role={isWeapon ? "weapon_icon" : "portrait"}
         name={resource.name}
         size={isWeapon ? 96 : 128}
+        rarity={resource.rarity}
         decorative
       />
     </div>
@@ -117,15 +124,19 @@ function ResourceArt({ resource }: { resource: CodexResource }) {
 
 function ResourceCard({ resource, onOpen }: { resource: CodexResource; onOpen: () => void }) {
   return (
-    <button type="button" className={`resource-card rarity-border-${resource.rarity}`} onClick={onOpen}>
-      <div className={`resource-card-art rarity-bg-${resource.rarity}`}>
+    <button
+      type="button"
+      className="resource-card"
+      data-rarity={resource.rarity}
+      onClick={onOpen}
+    >
+      <div className="resource-card-art">
         <ResourceArt resource={resource} />
+        <ResourceBadge quality={resource.rarity} standard={resource.standard} variant="cover" />
       </div>
       <div className="resource-card-copy">
         <strong>{resource.name}</strong>
-        <span>
-          {resource.nameEn} · {rarityLabel(resource.rarity)}
-        </span>
+        <span title={resource.nameEn}>{resource.nameEn}</span>
       </div>
     </button>
   );
@@ -199,18 +210,16 @@ export function CodexPage() {
   const filteredResources = useMemo(() => {
     const list = codexQuery.data?.resources ?? [];
     const q = resourceQuery.trim().toLowerCase();
-    const order = { 5: 0, 4: 1, 3: 2 } as Record<number, number>;
-    return list
-      .filter((resource) => {
-        if (kind !== "all" && resource.kind !== kind) return false;
-        if (rarity !== "all" && String(resource.rarity) !== rarity) return false;
-        if (q) {
-          const haystack = [resource.name, resource.nameEn, ...resource.aliases].join(" ").toLowerCase();
-          if (!haystack.includes(q)) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => (order[a.rarity] ?? 9) - (order[b.rarity] ?? 9) || a.name.localeCompare(b.name, "zh-Hans"));
+    const filtered = list.filter((resource) => {
+      if (kind !== "all" && resource.kind !== kind) return false;
+      if (rarity !== "all" && String(resource.rarity) !== rarity) return false;
+      if (q) {
+        const haystack = [resource.name, resource.nameEn, ...resource.aliases].join(" ").toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+    return sortCodexResources(filtered, codexQuery.data?.banners ?? []);
   }, [codexQuery.data, kind, rarity, resourceQuery]);
 
   const header = (
@@ -436,6 +445,7 @@ export function CodexPage() {
                     className={`filter-pill ${rarity === item.id ? "is-active" : ""}`}
                     onClick={() => setRarity(item.id)}
                   >
+                    {item.id !== "all" && <i className="filter-dot" data-rarity={item.id} aria-hidden />}
                     {item.label}
                   </button>
                 ))}

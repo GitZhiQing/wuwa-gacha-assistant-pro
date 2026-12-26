@@ -9,6 +9,8 @@ import {
   inferenceTone,
   initials,
   placeholderPalette,
+  rarityLabel,
+  rarityTier,
   ruleStatusTone,
   shortPath,
   sourceLabel,
@@ -44,6 +46,15 @@ describe("format helpers", () => {
     expect(ruleStatusTone("provisional")).toBe("pending");
     expect(syncResultLabel("partial")).toBe("部分完成");
     expect(syncResultLabel("expired")).toBe("链接已过期");
+  });
+
+  it("maps rarity tiers and labels consistently", () => {
+    expect([5, 4, 3, 6, 2].map(rarityLabel)).toEqual(["五星", "四星", "三星", "五星", "2 星"]);
+    expect(rarityTier(5)).toBe(5);
+    expect(rarityTier(6)).toBe(5);
+    expect(rarityTier(4)).toBe(4);
+    expect(rarityTier(3)).toBe(3);
+    expect(rarityTier(null)).toBe(3);
   });
 
   it("labels sources without exposing internal details", () => {

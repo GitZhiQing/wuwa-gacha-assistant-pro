@@ -50,12 +50,12 @@ export function poolCategoryLabel(poolTypeId: number): string {
   }
 }
 
-export type CostBand = "green" | "gold" | "red" | "unknown";
+export type CostBand = "green" | "mid" | "red" | "unknown";
 
 export function costBand(cost: number | null | undefined): CostBand {
   if (cost === null || cost === undefined) return "unknown";
   if (cost <= 40) return "green";
-  if (cost <= 65) return "gold";
+  if (cost <= 65) return "mid";
   return "red";
 }
 

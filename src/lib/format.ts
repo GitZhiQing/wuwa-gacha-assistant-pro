@@ -99,6 +99,12 @@ export function guaranteeLabel(g: Pity["guarantee"] | string | null | undefined)
   }
 }
 
+export function rarityTier(quality: number | null | undefined): 3 | 4 | 5 {
+  if (quality !== null && quality !== undefined && quality >= 5) return 5;
+  if (quality === 4) return 4;
+  return 3;
+}
+
 export function rarityLabel(quality: number): string {
   if (quality >= 5) return "五星";
   if (quality === 4) return "四星";

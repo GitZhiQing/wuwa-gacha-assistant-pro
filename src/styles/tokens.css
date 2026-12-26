@@ -1,36 +1,70 @@
 :root {
-  /* Light-only palette inspired by KuroBBS / WuWa Wiki: clean white cards,
-     soft gray canvas, dark top bar and a teal accent. */
-  --canvas: #f1f4f7;
-  --canvas-deep: #e8edf2;
+  /* Light-only palette: warm paper, charcoal nameplates and antique gold.
+     Teal is functional-only (primary action, focus and live status). */
+  --canvas: #f7f7f6;
+  --canvas-deep: #ededeb;
   --surface: #ffffff;
-  --surface-quiet: #f7f9fb;
-  --surface-tint: #edf9f8;
-  --text: #1a1f26;
-  --text-muted: #66717f;
-  --text-soft: #8a94a1;
-  --line: #e3e8ee;
-  --line-strong: #cdd5df;
+  --surface-quiet: #fafaf9;
+  --surface-tint: #eff5f4;
+  --text: #211f1c;
+  --text-muted: #6f6b63;
+  --text-soft: #948d82;
+  --line: #e7e6e3;
+  --line-strong: #d5d4d0;
   --accent: #099da1;
   --accent-strong: #087f83;
   --accent-soft: #e2f6f6;
   --accent-ink: #06676a;
-  --gold: #bb8624;
-  --gold-soft: #fbf2df;
-  --purple: #8358cc;
-  --purple-soft: #f1ebfb;
-  --blue: #3c7fbe;
-  --blue-soft: #e9f2fb;
-  --danger: #d34f45;
-  --danger-soft: #fdecea;
-  --amber: #c67d1b;
-  --amber-soft: #fdf3e2;
-  --green: #2d9b68;
-  --green-soft: #e5f6ed;
-  --bar-green: #3cb87c;
-  --bar-gold: #e1ac3f;
-  --bar-red: #e76a5c;
+  --gold: #b79a63;
+  --gold-strong: #765a2b;
+  --gold-soft: #f4eddf;
+  --purple: #9a80c7;
+  --purple-soft: #f1ebf8;
+  --purple-ink: #5d427f;
+  --blue: #7f9fbd;
+  --blue-soft: #eef4fa;
+  --blue-ink: #455f78;
+  --danger: #b8483f;
+  --danger-soft: #faecea;
+  --amber: #b4741f;
+  --amber-soft: #fbf0e0;
+  --green: #3e7f63;
+  --green-soft: #e8f3ed;
+  --bar-green: #3e7f63;
+  --bar-mid: #5c6e79;
+  --bar-red: #b8483f;
   --on-accent: #ffffff;
+
+  /* Rarity system */
+  --r5-line: #b79a63;
+  --r5-bright: #e4c993;
+  --r5-ink: #725a2e;
+  --r5-on-dark: #e3c78f;
+  --r5-tint: #f4eddf;
+  --r5-border: #d9c39a;
+  --r5-glow: rgba(201, 167, 101, 0.42);
+  --r5-solid-ink: #1a1711;
+  --r5-art: radial-gradient(120% 90% at 50% 6%, #ffffff 0%, transparent 62%), linear-gradient(180deg, #fdfbf6 0%, #f2eada 100%);
+
+  --r4-line: #9a80c7;
+  --r4-bright: #c3aceb;
+  --r4-ink: #5d427f;
+  --r4-on-dark: #ccb6ef;
+  --r4-tint: #f1ebf8;
+  --r4-border: #cdb7e7;
+  --r4-glow: rgba(154, 128, 199, 0.38);
+  --r4-solid-ink: #16121d;
+  --r4-art: radial-gradient(120% 90% at 50% 6%, #ffffff 0%, transparent 62%), linear-gradient(180deg, #fcfaff 0%, #eee8f7 100%);
+
+  --r3-line: #7f9fbd;
+  --r3-bright: #a2bdd8;
+  --r3-ink: #455f78;
+  --r3-on-dark: #b3c9de;
+  --r3-tint: #eef4fa;
+  --r3-border: #bcd0e3;
+  --r3-glow: rgba(120, 153, 185, 0.20);
+  --r3-solid-ink: #101820;
+  --r3-art: radial-gradient(120% 90% at 50% 6%, #ffffff 0%, transparent 62%), linear-gradient(180deg, #fbfdff 0%, #eaf0f6 100%);
 
   /* Scheme B — KuroBBS-like near-black header with bright cyan accent. */
   --header: #191918;
@@ -45,9 +79,9 @@
   --header-status: #a9a9a9;
   --header-online: #5fd3b0;
 
-  --shadow-card: 0 1px 2px rgba(24, 34, 48, 0.04), 0 8px 24px rgba(24, 34, 48, 0.045);
-  --shadow-pop: 0 20px 60px rgba(20, 28, 40, 0.18);
-  --overlay: rgba(15, 21, 28, 0.5);
+  --shadow-card: 0 1px 2px rgba(34, 30, 22, 0.03), 0 8px 22px rgba(34, 30, 22, 0.045);
+  --shadow-pop: 0 20px 60px rgba(24, 21, 16, 0.18);
+  --overlay: rgba(18, 16, 12, 0.5);
 
   --font-sans: "Noto Sans SC", "MiSans", "HarmonyOS Sans", "Microsoft YaHei UI", "Segoe UI", sans-serif;
   --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
@@ -64,6 +98,42 @@
 
   --topbar-h: 58px;
   --page-max: 1280px;
+}
+
+[data-rarity="5"] {
+  --rarity-line: var(--r5-line);
+  --rarity-bright: var(--r5-bright);
+  --rarity-ink: var(--r5-ink);
+  --rarity-on-dark: var(--r5-on-dark);
+  --rarity-tint: var(--r5-tint);
+  --rarity-border: var(--r5-border);
+  --rarity-glow: var(--r5-glow);
+  --rarity-solid-ink: var(--r5-solid-ink);
+  --rarity-art: var(--r5-art);
+}
+
+[data-rarity="4"] {
+  --rarity-line: var(--r4-line);
+  --rarity-bright: var(--r4-bright);
+  --rarity-ink: var(--r4-ink);
+  --rarity-on-dark: var(--r4-on-dark);
+  --rarity-tint: var(--r4-tint);
+  --rarity-border: var(--r4-border);
+  --rarity-glow: var(--r4-glow);
+  --rarity-solid-ink: var(--r4-solid-ink);
+  --rarity-art: var(--r4-art);
+}
+
+[data-rarity="3"] {
+  --rarity-line: var(--r3-line);
+  --rarity-bright: var(--r3-bright);
+  --rarity-ink: var(--r3-ink);
+  --rarity-on-dark: var(--r3-on-dark);
+  --rarity-tint: var(--r3-tint);
+  --rarity-border: var(--r3-border);
+  --rarity-glow: var(--r3-glow);
+  --rarity-solid-ink: var(--r3-solid-ink);
+  --rarity-art: var(--r3-art);
 }
 
 html {

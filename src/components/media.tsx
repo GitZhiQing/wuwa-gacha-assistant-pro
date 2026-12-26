@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import type { Banner, BannerHero as BannerHeroData } from "../lib/types";
-import { formatDateRange, initials, placeholderPalette } from "../lib/format";
+import { formatDateRange, initials, placeholderPalette, rarityTier } from "../lib/format";
 import { ConfidenceBadge, PityGauge } from "./ui";
 
 export function useResolvedAsset(subjectType: string, subjectId: string | number, role: string) {
@@ -25,6 +25,7 @@ export function CharacterAvatar({
   className = "",
   rounded = "card",
   decorative = false,
+  rarity,
 }: {
   subjectType: string;
   subjectId: string | number;
@@ -34,6 +35,7 @@ export function CharacterAvatar({
   className?: string;
   rounded?: "circle" | "card";
   decorative?: boolean;
+  rarity?: number | null;
 }) {
   const asset = useResolvedAsset(subjectType, subjectId, role);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -43,6 +45,7 @@ export function CharacterAvatar({
   const showImage = asset && failedUrl !== asset.url;
   const palette = placeholderPalette(`${subjectType}:${subjectId}`);
   const label = name?.trim() || `资源 ${subjectId}`;
+  const tier = rarity === null || rarity === undefined ? undefined : rarityTier(rarity);
   const style: CSSProperties = {
     width: size,
     height: size,
@@ -51,8 +54,9 @@ export function CharacterAvatar({
   };
   return (
     <span
-      className={`avatar avatar-${rounded} ${className}`}
+      className={`avatar avatar-${rounded} ${className}`.trim()}
       style={style}
+      data-rarity={tier}
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : `${label} 头像`}
       aria-hidden={decorative ? true : undefined}
@@ -156,38 +160,5 @@ export function BannerHero({
         </div>
       </div>
     </section>
-  );
-}
-
-export function UpResourceCard({
-  resourceId,
-  name,
-  kind,
-  featured = true,
-}: {
-  resourceId: number;
-  name?: string;
-  kind: "resonator" | "weapon";
-  featured?: boolean;
-}) {
-  const palette = placeholderPalette(`resonator:${resourceId}`);
-  return (
-    <div className={`up-card ${featured ? "" : "is-minor"}`}>
-      <CharacterAvatar
-        subjectType={kind}
-        subjectId={resourceId}
-        role={kind === "weapon" ? "weapon_icon" : "portrait"}
-        name={name}
-        size={featured ? 118 : 58}
-        rounded="card"
-        className="up-card-art"
-      />
-      <div className="up-card-info">
-        <strong>{name || "未命名"}</strong>
-        <span style={{ color: palette.accent }} className="up-card-id">
-          {kind === "weapon" ? "武器" : "角色"} · {featured ? "五星" : "四星"}
-        </span>
-      </div>
-    </div>
   );
 }

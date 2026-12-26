@@ -36,9 +36,9 @@
 }
 
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-  background: var(--surface-tint);
+  border-color: var(--line-strong);
+  color: var(--text);
+  background: var(--surface-quiet);
 }
 
 .btn-ghost {
@@ -582,7 +582,12 @@
   justify-content: center;
   flex: none;
   overflow: hidden;
+  border: 1px solid transparent;
   border-radius: 12px;
+}
+
+.avatar[data-rarity] {
+  border-color: var(--rarity-line);
 }
 
 .avatar-circle {
@@ -605,7 +610,7 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 11px;
   font-weight: 700;
   line-height: 1.6;
@@ -615,7 +620,97 @@
 .outcome-featured { background: var(--accent-soft); color: var(--accent-ink); }
 .outcome-standard { background: var(--danger-soft); color: var(--danger); }
 .outcome-unknown { background: var(--surface-quiet); color: var(--text-muted); }
-.outcome-na { background: var(--gold-soft); color: var(--gold); }
+.outcome-na { background: var(--gold-soft); color: var(--gold-strong); }
+
+/* ---------------- rarity labels / neutral tags ---------------- */
+
+.rarity-label,
+.resource-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(30, 24, 16, 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.rarity-label {
+  border-color: var(--rarity-border);
+  color: var(--rarity-ink);
+}
+
+.resource-badge.tone-limited {
+  border-color: var(--r5-border);
+  background: var(--r5-tint);
+  color: var(--r5-ink);
+}
+
+.resource-badge.tone-standard {
+  border-color: var(--r5-border);
+  background: var(--surface);
+  color: var(--r5-ink);
+}
+
+.resource-badge.tone-4 {
+  border-color: var(--r4-border);
+  background: var(--surface);
+  color: var(--r4-ink);
+}
+
+.resource-badge.tone-3 {
+  border-color: var(--r3-border);
+  background: var(--surface);
+  color: var(--r3-ink);
+}
+
+.rarity-label-cover,
+.resource-badge-cover {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  box-shadow: 0 2px 6px rgba(30, 24, 16, 0.14);
+}
+
+.tag-neutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface-quiet);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tag-neutral.is-live {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.tag-neutral.is-live::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
 
 /* ---------------- channel components (light restyle) ---------------- */
 
@@ -1102,6 +1197,73 @@
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 500;
+}
+
+.source-list-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.source-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  text-align: left;
+  transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
+}
+
+.source-row:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-quiet);
+}
+
+.source-row-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-quiet);
+  color: var(--text-muted);
+}
+
+.source-row-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.source-row-copy strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-row-copy span {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-row-go {
+  flex-shrink: 0;
+  color: var(--text-soft);
 }
 
 .check-row.compact {

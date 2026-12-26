@@ -70,7 +70,7 @@ img {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c9d1db;
+  background: #cbc6bb;
   border-radius: 999px;
   border: 2px solid var(--canvas);
 }
@@ -115,9 +115,7 @@ img {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(1200px 420px at 50% -140px, rgba(15, 168, 162, 0.08), transparent 70%),
-    var(--canvas);
+  background: var(--canvas);
 }
 
 .topbar {
@@ -325,10 +323,10 @@ img {
 }
 
 .page-title {
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1.25;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   color: var(--text);
 }
 

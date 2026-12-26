@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, Sparkles } from "lucide-react";
-import { formatDateRange, formatDateTime, guaranteeLabel, rarityLabel } from "../lib/format";
+import { formatDateRange, formatDateTime, guaranteeLabel } from "../lib/format";
 import {
   bannerAvailability,
   bannerPhaseLabel,
@@ -13,7 +13,7 @@ import {
 } from "../lib/pools";
 import type { Banner, CodexResource, GachaFiveStar, GachaOtherRecord } from "../lib/types";
 import { CharacterAvatar, useResolvedAsset } from "./media";
-import { Modal } from "./ui";
+import { Modal, RarityLabel, ResourceBadge } from "./ui";
 import { SourceLinks } from "./channels";
 
 export function BannerCover({
@@ -90,8 +90,13 @@ export function GachaRow({
   const isWeapon = record.kind === "weapon";
   const isUp = !record.isLoss && record.outcome === "featured";
   const isStandard = record.outcome === "standard" || record.outcome === "not_applicable";
+  const rarity = record.rarity ?? 5;
+  const ownership = isUp ? "限定" : record.isLoss || isStandard ? "常驻" : null;
   return (
-    <li className={`gacha-row ${record.isLoss ? "is-loss" : ""} ${isStandard ? "is-standard" : ""} ${isUp ? "is-up" : ""} ${expanded ? "is-open" : ""}`}>
+    <li
+      className={`gacha-row ${record.isLoss ? "is-loss" : ""} ${isStandard ? "is-standard" : ""} ${isUp ? "is-up" : ""} ${expanded ? "is-open" : ""}`}
+      data-rarity={rarity}
+    >
       <button type="button" className="gacha-row-main" onClick={onToggle} aria-expanded={expanded}>
         <span className="gacha-avatar-wrap">
           <CharacterAvatar
@@ -101,6 +106,8 @@ export function GachaRow({
             name={record.name}
             size={54}
             className="gacha-avatar"
+            rounded={isWeapon ? "card" : "circle"}
+            rarity={rarity}
             decorative
           />
           {isUp && <span className="gacha-mark is-up">UP</span>}
@@ -109,6 +116,11 @@ export function GachaRow({
         <div className="gacha-body">
           <div className="gacha-meta-line">
             <strong className="gacha-name">{record.name}</strong>
+            {ownership ? (
+              <ResourceBadge quality={rarity} standard={ownership === "常驻"} />
+            ) : (
+              <RarityLabel quality={rarity} />
+            )}
             <span className="gacha-banner">{record.bannerTitle ?? record.poolTypeName}</span>
             <time className="gacha-date">{formatDateTime(record.pulledAtRaw).slice(0, 10)}</time>
           </div>
@@ -177,7 +189,7 @@ export function GachaRow({
 export function OtherRecordRow({ record }: { record: GachaOtherRecord }) {
   const isWeapon = record.kind === "weapon";
   return (
-    <li className="gacha-row gacha-row-other">
+    <li className="gacha-row gacha-row-other" data-rarity={record.quality}>
       <div className="gacha-row-main is-static">
         <CharacterAvatar
           subjectType={isWeapon ? "weapon" : "resonator"}
@@ -185,17 +197,19 @@ export function OtherRecordRow({ record }: { record: GachaOtherRecord }) {
           role={isWeapon ? "weapon_icon" : "avatar"}
           name={record.name}
           size={40}
-          className="gacha-avatar is-small"
+          className="gacha-avatar"
+          rounded={isWeapon ? "card" : "circle"}
+          rarity={record.quality}
           decorative
         />
         <div className="gacha-body">
           <div className="gacha-meta-line">
             <strong className="gacha-name">{record.name}</strong>
+            <ResourceBadge quality={record.quality} />
             <span className="gacha-banner">{record.bannerTitle ?? record.poolTypeName}</span>
             <time className="gacha-date">{formatDateTime(record.pulledAtRaw).slice(0, 10)}</time>
           </div>
         </div>
-        <span className="pill">{rarityLabel(record.quality)}</span>
       </div>
     </li>
   );
@@ -217,64 +231,79 @@ export function BannerDetailModal({
       <div className="banner-modal">
         <BannerCover banner={banner} eager className="banner-modal-cover" />
         <div className="banner-modal-tags">
-          <span className="pill pill-teal">{banner.poolTypeName}</span>
-          <span className={`pill ${banner.phase === "current" ? "pill-live" : ""}`}>{bannerPhaseLabel(banner.phase)}</span>
+          <span className="tag-neutral">{banner.poolTypeName}</span>
+          <span className={`tag-neutral ${banner.phase === "current" ? "is-live" : ""}`}>{bannerPhaseLabel(banner.phase)}</span>
           {banner.phase === "current" && <span className="muted small">{bannerAvailability(banner)}</span>}
         </div>
         <p className="banner-modal-dates">
           {banner.version === "常驻" ? "常驻" : `${banner.version} 版本`} · {banner.runKindLabel} · {formatDateRange(banner.startsAt, banner.endsAt)}
         </p>
 
-        <div className="modal-section">
-          <h3>{fiveLabel}</h3>
-          <div className="up-list">
-            {banner.featuredFiveStars.map((item) => (
-              <div key={item.id} className="up-person">
-                <CharacterAvatar
-                  subjectType={item.kind || (isWeapon ? "weapon" : "resonator")}
-                  subjectId={item.id}
-                  role={(item.kind || (isWeapon ? "weapon" : "resonator")) === "weapon" ? "weapon_icon" : "avatar"}
-                  name={item.name}
-                  size={60}
-                  className="up-person-art"
-                  decorative
-                />
-                <div className="up-person-copy">
-                  <strong>{item.name}</strong>
-                </div>
-              </div>
-            ))}
-            {banner.featuredFiveStars.length === 0 && <p className="muted small">暂无五星名单</p>}
+        <div className="modal-section up-group" data-rarity="5">
+          <div className="up-group-head">
+            <h3>{fiveLabel}</h3>
+            {banner.featuredFiveStars.length > 0 && <span>{banner.featuredFiveStars.length} 名</span>}
           </div>
-        </div>
-
-        {banner.featuredFourStars.length > 0 && (
-          <div className="modal-section">
-            <h3>四星 UP</h3>
-            <div className="up-list up-list-four">
-              {banner.featuredFourStars.map((item) => (
-                <div key={item.id} className="up-person is-small">
+          <div className="up-list">
+            {banner.featuredFiveStars.map((item) => {
+              const kind = item.kind || (isWeapon ? "weapon" : "resonator");
+              return (
+                <div key={item.id} className="up-person">
                   <CharacterAvatar
-                    subjectType={item.kind || (isWeapon ? "weapon" : "resonator")}
+                    subjectType={kind}
                     subjectId={item.id}
-                    role={(item.kind || (isWeapon ? "weapon" : "resonator")) === "weapon" ? "weapon_icon" : "avatar"}
+                    role={kind === "weapon" ? "weapon_icon" : "avatar"}
                     name={item.name}
-                    size={44}
+                    size={60}
+                    rounded={kind === "weapon" ? "card" : "circle"}
+                    rarity={5}
                     decorative
                   />
                   <div className="up-person-copy">
                     <strong>{item.name}</strong>
                   </div>
                 </div>
-              ))}
+              );
+            })}
+            {banner.featuredFiveStars.length === 0 && <p className="muted small up-empty">暂无五星名单</p>}
+          </div>
+        </div>
+
+        {banner.featuredFourStars.length > 0 && (
+          <div className="modal-section up-group" data-rarity="4">
+            <div className="up-group-head">
+              <h3>四星 UP</h3>
+              <span>{banner.featuredFourStars.length} 名</span>
+            </div>
+            <div className="up-list up-list-four">
+              {banner.featuredFourStars.map((item) => {
+                const kind = item.kind || (isWeapon ? "weapon" : "resonator");
+                return (
+                  <div key={item.id} className="up-person is-small">
+                    <CharacterAvatar
+                      subjectType={kind}
+                      subjectId={item.id}
+                      role={kind === "weapon" ? "weapon_icon" : "avatar"}
+                      name={item.name}
+                      size={44}
+                      rounded={kind === "weapon" ? "card" : "circle"}
+                      rarity={4}
+                      decorative
+                    />
+                    <div className="up-person-copy">
+                      <strong>{item.name}</strong>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
 
-        <div className="modal-section modal-rule">
+        <div className="modal-rule">
           <div className="modal-rule-head">
             <h3>规则说明</h3>
-            <span className="badge badge-neutral">
+            <span className={`rule-status ${banner.verification === "confirmed" ? "is-confirmed" : "is-pending"}`}>
               {banner.verification === "confirmed" ? banner.ruleStatusLabel : "资料待确认"}
             </span>
           </div>
@@ -283,8 +312,16 @@ export function BannerDetailModal({
 
         {banner.sources.length > 0 && (
           <details className="modal-sources">
-            <summary>查看资料来源</summary>
-            <SourceLinks sources={banner.sources} />
+            <summary>
+              <span className="modal-sources-title">
+                资料来源
+                <span className="modal-sources-count">{banner.sources.length}</span>
+              </span>
+              <ChevronDown size={15} className="modal-sources-chevron" aria-hidden />
+            </summary>
+            <div className="modal-sources-body">
+              <SourceLinks sources={banner.sources} variant="rows" />
+            </div>
           </details>
         )}
       </div>
@@ -310,7 +347,7 @@ export function ResourceDetailModal({
   return (
     <Modal open onClose={onClose} title={resource.name} width={720}>
       <div className="resource-modal">
-        <div className={`resource-modal-art rarity-border-${resource.rarity}`}>
+        <div className="resource-modal-art" data-rarity={resource.rarity}>
           {asset && !failed ? (
             <img src={asset.url} alt={resource.name} onError={() => setFailed(true)} />
           ) : (
@@ -320,6 +357,7 @@ export function ResourceDetailModal({
               role={role}
               name={resource.name}
               size={220}
+              rarity={resource.rarity}
               decorative
             />
           )}
@@ -329,10 +367,9 @@ export function ResourceDetailModal({
             <span className="muted small">{resource.nameEn}</span>
           </div>
           <div className="resource-modal-tags">
-            <span className="pill pill-teal">
-              {rarityLabel(resource.rarity)}
-              {isWeapon ? "武器" : "角色"}
-            </span>
+            <ResourceBadge quality={resource.rarity} standard={resource.standard} />
+            <RarityLabel quality={resource.rarity} />
+            <span className="tag-neutral">{isWeapon ? "武器" : "角色"}</span>
           </div>
           <div className="modal-section">
             <h3>收录卡池</h3>

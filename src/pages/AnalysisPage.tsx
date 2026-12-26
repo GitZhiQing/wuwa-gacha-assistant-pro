@@ -166,19 +166,24 @@ function CurrentBannerCard({
       )}
       <h3 className="current-banner-title">{banner.title}</h3>
       <div className="current-banner-up">
-        {banner.featuredFiveStars.slice(0, 3).map((item) => (
-          <div key={item.id} className="current-up-person">
-            <CharacterAvatar
-              subjectType={item.kind || (banner.poolTypeId === 2 ? "weapon" : "resonator")}
-              subjectId={item.id}
-              role={(item.kind || "resonator") === "weapon" ? "weapon_icon" : "avatar"}
-              name={item.name}
-              size={38}
-              decorative
-            />
-            <span>{item.name}</span>
-          </div>
-        ))}
+        {banner.featuredFiveStars.slice(0, 3).map((item) => {
+          const kind = item.kind || (banner.poolTypeId === 2 ? "weapon" : "resonator");
+          return (
+            <div key={item.id} className="current-up-person">
+              <CharacterAvatar
+                subjectType={kind}
+                subjectId={item.id}
+                role={kind === "weapon" ? "weapon_icon" : "avatar"}
+                name={item.name}
+                size={38}
+                rounded={kind === "weapon" ? "card" : "circle"}
+                rarity={5}
+                decorative
+              />
+              <span>{item.name}</span>
+            </div>
+          );
+        })}
       </div>
       <Button variant="secondary" size="sm" className="current-banner-detail" onClick={() => onOpen(banner)}>
         {isStandard ? "查看名单与规则" : "查看 UP 与规则"}
@@ -441,7 +446,7 @@ export function AnalysisPage() {
             </div>
             <div>
               <span>五星出卡</span>
-              <strong className="num">{formatNumber(totalFive)}</strong>
+              <strong className="num is-gold">{formatNumber(totalFive)}</strong>
               <small>个</small>
             </div>
             <div>
@@ -451,7 +456,7 @@ export function AnalysisPage() {
             </div>
             <div>
               <span>出金平均</span>
-              <strong className="num">{averageFive}</strong>
+              <strong className="num is-gold">{averageFive}</strong>
               <small>抽</small>
             </div>
           </section>

@@ -571,6 +571,7 @@ export interface CodexResource {
   nameEn: string;
   aliases: string[];
   bannerIds: string[];
+  standard: boolean;
 }
 
 export interface Codex {

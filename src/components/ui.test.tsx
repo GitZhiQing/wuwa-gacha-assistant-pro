@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { ConfidenceBadge, Metric, PityGauge } from "./ui";
+import { ConfidenceBadge, Metric, PityGauge, RarityLabel, ResourceBadge } from "./ui";
 import type { Pity } from "../lib/types";
 
 function pity(overrides: Partial<Pity> = {}): Pity {
@@ -96,6 +96,49 @@ describe("badges and metrics", () => {
     expect(screen.getByText("待确认")).toBeInTheDocument();
     expect(screen.getByText("无法确定")).toBeInTheDocument();
     expect(container.querySelectorAll(".conf-mark")).toHaveLength(3);
+  });
+
+  it("renders rarity as text at all three tiers, with a cover variant", () => {
+    const { container } = render(
+      <>
+        <RarityLabel quality={5} />
+        <RarityLabel quality={4} />
+        <RarityLabel quality={3} />
+        <RarityLabel quality={5} variant="cover" />
+      </>,
+    );
+    expect(screen.getAllByText("五星")).toHaveLength(2);
+    expect(screen.getByText("四星")).toBeInTheDocument();
+    expect(screen.getByText("三星")).toBeInTheDocument();
+    const labels = container.querySelectorAll(".rarity-label");
+    expect(labels).toHaveLength(4);
+    expect(labels[0].getAttribute("data-rarity")).toBe("5");
+    expect(labels[1].getAttribute("data-rarity")).toBe("4");
+    expect(labels[2].getAttribute("data-rarity")).toBe("3");
+    expect(labels[3]).toHaveClass("rarity-label-cover");
+  });
+
+  it("maps the primary resource badge by rarity and ownership", () => {
+    const { container } = render(
+      <>
+        <ResourceBadge quality={5} standard={false} />
+        <ResourceBadge quality={5} standard />
+        <ResourceBadge quality={4} />
+        <ResourceBadge quality={3} />
+        <ResourceBadge quality={4} variant="cover" />
+      </>,
+    );
+    expect(screen.getByText("限定")).toBeInTheDocument();
+    expect(screen.getAllByText("常驻")).toHaveLength(4);
+    expect(screen.queryByText("四星")).not.toBeInTheDocument();
+    expect(screen.queryByText("三星")).not.toBeInTheDocument();
+    const labels = container.querySelectorAll(".resource-badge");
+    expect(labels).toHaveLength(5);
+    expect(labels[0]).toHaveClass("tone-limited");
+    expect(labels[1]).toHaveClass("tone-standard");
+    expect(labels[2]).toHaveClass("tone-4");
+    expect(labels[3]).toHaveClass("tone-3");
+    expect(labels[4]).toHaveClass("resource-badge-cover");
   });
 
   it("renders an em dash metric when there is no value", () => {

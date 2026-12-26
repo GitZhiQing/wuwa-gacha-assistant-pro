@@ -21,23 +21,68 @@ import { Button, ConfirmDialog, InlineNotice, useToast } from "./ui";
 
 /* ---------------- external links ---------------- */
 
-export function SourceLinks({ sources }: { sources: Source[] }) {
+function sourceTitle(source: Source): string {
+  const article = /^official-article-(\d+)$/.exec(source.id);
+  if (article) return `官方公告 #${article[1]}`;
+  if (source.id === "official-bilibili-dynamic") return "官方 Bilibili 动态";
+  if (source.id === "official-convene-details") return "官方唤取规则说明";
+  if (source.id === "demo-official") return "官方卡池公告";
+  return source.kind === "official" || source.kind === "官方" ? "官方资料" : "外部资料来源";
+}
+
+function sourceMeta(source: Source): string {
+  let host = "";
+  try {
+    host = new URL(source.url).hostname.replace(/^www\./, "");
+  } catch {
+    host = "";
+  }
+  const kind = source.kind === "community" || source.kind === "社区"
+    ? "社区来源"
+    : source.kind === "official" || source.kind === "官方"
+      ? "官方来源"
+      : source.kind;
+  const date = source.retrievedAt ? `收录于 ${formatDateTime(source.retrievedAt).slice(0, 10)}` : "";
+  return [kind, host, date].filter(Boolean).join(" · ");
+}
+
+export function SourceLinks({ sources, variant = "inline" }: { sources: Source[]; variant?: "inline" | "rows" }) {
   const [pending, setPending] = useState<Source | null>(null);
   const toast = useToast();
   if (!sources.length) return <span className="muted">暂无来源记录</span>;
+  const list = variant === "rows" ? (
+    <ul className="source-list source-list-rows">
+      {sources.map((source) => (
+        <li key={source.id}>
+          <button type="button" className="source-row" onClick={() => setPending(source)}>
+            <span className="source-row-icon" aria-hidden>
+              <ExternalLink size={14} />
+            </span>
+            <span className="source-row-copy">
+              <strong>{sourceTitle(source)}</strong>
+              <span>{sourceMeta(source)}</span>
+            </span>
+            <ExternalLink size={14} className="source-row-go" aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul className="source-list">
+      {sources.map((source) => (
+        <li key={source.id}>
+          <button type="button" className="link-btn" onClick={() => setPending(source)}>
+            <span className="source-kind">{source.kind === "official" ? "官方" : "社区"}</span>
+            <span className="source-label">{source.id}</span>
+            <ExternalLink size={13} aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <>
-      <ul className="source-list">
-        {sources.map((source) => (
-          <li key={source.id}>
-            <button type="button" className="link-btn" onClick={() => setPending(source)}>
-              <span className="source-kind">{source.kind === "official" ? "官方" : "社区"}</span>
-              <span className="source-label">{source.id}</span>
-              <ExternalLink size={13} aria-hidden />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {list}
       <ConfirmDialog
         open={pending !== null}
         title="打开外部来源"
