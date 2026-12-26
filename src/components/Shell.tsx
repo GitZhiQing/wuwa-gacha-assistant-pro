@@ -26,11 +26,8 @@ export function BrandMark() {
 }
 
 export function Shell() {
-  const { bootstrap, accounts, accountId, setAccountId } = useActiveAccount();
+  const { accounts, accountId, setAccountId } = useActiveAccount();
   const { openSync } = useSyncDialog();
-  const active = accounts.find((a) => a.id === accountId) ?? null;
-  const pendingCount = bootstrap.pendingLinks.length;
-  const linkReady = Boolean(active && (active.hasActiveLink || active.hasRememberedLink));
   const [desktop] = useState(isDesktopRuntime);
   const [maximized, setMaximized] = useState(false);
 
@@ -79,19 +76,19 @@ export function Shell() {
             <BrandMark />
             <span>鸣潮抽卡助手</span>
           </NavLink>
-          <nav className="topbar-nav" aria-label="主导航">
-            {NAV.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) => `topbar-nav-item ${isActive ? "is-active" : ""}`}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
           <div className="topbar-right">
+            <nav className="topbar-nav" aria-label="主导航">
+              {NAV.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => `topbar-nav-item ${isActive ? "is-active" : ""}`}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
             {accounts.length > 0 ? (
               <Select
                 className="account-switch"
@@ -110,39 +107,30 @@ export function Shell() {
             ) : (
               <span className="topbar-muted">尚未连接账号</span>
             )}
-            {active && (pendingCount > 0 || !linkReady) && (
-              <span
-                className={`topbar-sync-status ${pendingCount > 0 ? "is-pending" : ""}`.trim()}
-                title={pendingCount > 0 ? "有新的唤取记录链接等待确认" : "需要打开唤取记录或导入已有记录"}
-              >
-                <span className={`dot ${pendingCount > 0 ? "is-on" : ""}`} aria-hidden />
-                {pendingCount > 0 ? `待确认记录链接 ${pendingCount}` : "未连接"}
-              </span>
-            )}
             <button type="button" className="topbar-button" onClick={() => openSync("local")}>
               <RefreshCw size={15} aria-hidden />
               <span>获取抽卡记录</span>
             </button>
+            {desktop && (
+              <div className="window-controls" role="group" aria-label="窗口控制">
+                <button type="button" className="window-control" aria-label="最小化" onClick={minimizeWindow}>
+                  <Minus size={16} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="window-control"
+                  aria-label={maximized ? "还原窗口" : "最大化"}
+                  onClick={toggleMaximizeWindow}
+                >
+                  {maximized ? <Copy size={14} aria-hidden /> : <Square size={14} aria-hidden />}
+                </button>
+                <button type="button" className="window-control is-close" aria-label="关闭窗口" onClick={closeWindow}>
+                  <X size={16} aria-hidden />
+                </button>
+              </div>
+            )}
           </div>
         </div>
-        {desktop && (
-          <div className="window-controls" role="group" aria-label="窗口控制">
-            <button type="button" className="window-control" aria-label="最小化" onClick={minimizeWindow}>
-              <Minus size={16} aria-hidden />
-            </button>
-            <button
-              type="button"
-              className="window-control"
-              aria-label={maximized ? "还原窗口" : "最大化"}
-              onClick={toggleMaximizeWindow}
-            >
-              {maximized ? <Copy size={14} aria-hidden /> : <Square size={14} aria-hidden />}
-            </button>
-            <button type="button" className="window-control is-close" aria-label="关闭窗口" onClick={closeWindow}>
-              <X size={16} aria-hidden />
-            </button>
-          </div>
-        )}
       </header>
       <main id="main-content" className="main" tabIndex={-1}>
         <Outlet />

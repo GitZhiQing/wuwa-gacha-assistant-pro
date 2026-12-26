@@ -141,38 +141,32 @@ img {
 }
 
 .topbar-inner {
-  max-width: 1440px;
   height: 100%;
-  margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 12px 0 22px;
   display: flex;
   align-items: center;
-  gap: 26px;
-}
-
-.app-shell.is-frameless .topbar-inner {
-  padding-right: 156px;
+  gap: 24px;
 }
 
 .window-controls {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .window-control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 100%;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 7px;
   background: transparent;
   color: var(--header-muted);
   cursor: default;
@@ -200,7 +194,7 @@ img {
 
 .window-control:focus-visible {
   outline: 2px solid var(--header-accent);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 
 .topbar-brand {
@@ -264,7 +258,14 @@ img {
   display: flex;
   align-items: center;
   gap: 8px;
+  height: 100%;
   min-width: 0;
+}
+
+.topbar-right .topbar-nav {
+  padding-right: 10px;
+  margin-right: 2px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .topbar-muted {
@@ -298,45 +299,6 @@ img {
 .topbar-button:focus-visible {
   outline: 2px solid var(--header-accent);
   outline-offset: 2px;
-}
-
-.topbar-sync-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.055);
-  color: #b6b6b0;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-
-.topbar-sync-status.is-pending {
-  color: #e8c894;
-  background: rgba(224, 164, 90, 0.12);
-  border-color: rgba(224, 164, 90, 0.2);
-}
-
-.topbar-sync-status .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #6f6f6f;
-}
-
-.topbar-sync-status .dot.is-on {
-  background: var(--header-online);
-  box-shadow: 0 0 0 3px rgba(95, 211, 176, 0.16);
-}
-
-.topbar-sync-status.is-pending .dot {
-  background: #e0a45a;
-  box-shadow: 0 0 0 3px rgba(224, 164, 90, 0.16);
 }
 
 .main {
@@ -676,17 +638,13 @@ img {
 
 @media (max-width: 900px) {
   .topbar-inner {
-    padding: 0 16px;
+    padding: 0 10px 0 16px;
     gap: 12px;
   }
 
   .topbar-nav-item {
     padding: 0 10px;
     font-size: 13px;
-  }
-
-  .topbar-sync-status {
-    display: none;
   }
 
   .page {
