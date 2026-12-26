@@ -5,8 +5,8 @@ import { api, onAppEvent } from "./lib/api";
 import { ActiveAccountContext, SyncDialogContext } from "./lib/app-context";
 import type { SyncChannel } from "./lib/app-context";
 import { demoEventNames } from "./lib/demo";
-import { Shell } from "./components/Shell";
-import { ToastProvider, Button, SelfDrawnArt } from "./components/ui";
+import { BrandMark, Shell } from "./components/Shell";
+import { ToastProvider, Button } from "./components/ui";
 import { SyncDialog } from "./components/SyncDialog";
 import { AnalysisPage } from "./pages/AnalysisPage";
 import { CodexPage } from "./pages/CodexPage";
@@ -17,15 +17,22 @@ const ACTIVE_KEY = "wuwa.activeAccountId";
 function BootScreen({ error, onRetry }: { error?: string; onRetry?: () => void }) {
   return (
     <div className="boot-screen">
-      <SelfDrawnArt />
+      <div className={`boot-emblem ${error ? "is-error" : ""}`} aria-hidden="true">
+        {!error && <span className="boot-orbit" />}
+        <BrandMark />
+      </div>
       {error ? (
-        <>
+        <div className="boot-error">
           <h1>无法加载本地数据</h1>
           <p>{error}</p>
           <Button variant="primary" onClick={onRetry}>重试</Button>
-        </>
+        </div>
       ) : (
-        <p role="status">正在读取本地档案…</p>
+        <div className="boot-loading">
+          <p className="boot-app-name">鸣潮抽卡助手</p>
+          <p className="boot-status" role="status">正在读取本地档案…</p>
+          <span className="boot-progress" aria-hidden="true"><i /></span>
+        </div>
       )}
     </div>
   );

@@ -249,8 +249,8 @@ img {
   padding: 0 14px;
   border-radius: 8px;
   border: 0;
-  background: var(--header-accent);
-  color: var(--header-cta-ink);
+  background: var(--cta);
+  color: var(--cta-ink);
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
@@ -258,7 +258,7 @@ img {
 }
 
 .topbar-button:hover {
-  background: var(--header-accent-hover);
+  background: var(--cta-hover);
 }
 
 .topbar-sync-status {
@@ -302,13 +302,138 @@ img {
 
 .boot-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 20px;
+  padding: 32px 20px;
   color: var(--text-muted);
-  background: var(--canvas);
+  background:
+    radial-gradient(420px 260px at 50% 42%, rgba(9, 157, 161, 0.08), transparent 72%),
+    var(--canvas);
+}
+
+.boot-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+}
+
+.boot-emblem .brand-mark {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 6px 14px rgba(28, 24, 17, 0.18));
+}
+
+.boot-emblem.is-error .brand-mark {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 4px 10px rgba(28, 24, 17, 0.12));
+}
+
+.boot-orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(9, 157, 161, 0.5);
+  animation: boot-orbit-spin 11s linear infinite;
+}
+
+.boot-orbit::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px var(--canvas);
+}
+
+.boot-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.boot-app-name {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+.boot-status {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.boot-progress {
+  position: relative;
+  width: 120px;
+  height: 3px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e4e1da;
+}
+
+.boot-progress i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: boot-progress-slide 1.3s ease-in-out infinite;
+}
+
+.boot-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 440px;
+  text-align: center;
+}
+
+.boot-error h1 {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.boot-error p {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.boot-error .btn {
+  margin-top: 4px;
+}
+
+@keyframes boot-orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes boot-progress-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(240%); }
 }
 
 /* ---------- typography helpers ---------- */
@@ -470,6 +595,17 @@ img {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .boot-orbit {
+    animation: none;
+  }
+
+  .boot-progress i {
+    left: 29%;
+    width: 42%;
+    transform: none;
+    animation: none;
   }
 }
 

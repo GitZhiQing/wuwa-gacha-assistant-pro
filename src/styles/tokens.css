@@ -30,10 +30,15 @@
   --amber-soft: #fbf0e0;
   --green: #3e7f63;
   --green-soft: #e8f3ed;
-  --bar-green: #3e7f63;
-  --bar-mid: #5c6e79;
-  --bar-red: #b8483f;
-  --on-accent: #ffffff;
+  --bar-green: #0a7e57;
+  --bar-green-ink: #ffffff;
+  --bar-mid: #e08a00;
+  --bar-mid-ink: #1b1206;
+  --bar-red: #d92d20;
+  --bar-red-ink: #ffffff;
+  --cta: #00d2d6;
+  --cta-hover: #29e2e4;
+  --cta-ink: #04282a;
 
   /* Rarity system */
   --r5-line: #b79a63;
@@ -74,8 +79,6 @@
   --header-muted: #9b9b9b;
   --header-line: transparent;
   --header-accent: #00d2d6;
-  --header-accent-hover: #29e2e4;
-  --header-cta-ink: #04282a;
   --header-status: #a9a9a9;
   --header-online: #5fd3b0;
 
@@ -93,8 +96,8 @@
 
   --radius-xs: 6px;
   --radius-control: 8px;
-  --radius-card: 14px;
-  --radius-large: 20px;
+  --radius-card: 8px;
+  --radius-large: 12px;
 
   --topbar-h: 58px;
   --page-max: 1280px;

@@ -8,7 +8,7 @@ const NAV = [
   { to: "/settings", label: "设置", end: false },
 ];
 
-function BrandMark() {
+export function BrandMark() {
   return (
     <svg viewBox="0 0 36 36" className="brand-mark" aria-hidden focusable="false">
       <rect x="1" y="1" width="34" height="34" rx="10" fill="var(--header-elevated)" />
