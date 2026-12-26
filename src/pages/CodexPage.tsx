@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, RefreshCw, Search, Sparkles } from "lucide-react";
 import { api, errorText } from "../lib/api";
 import { useActiveAccount, useSyncDialog } from "../lib/app-context";
-import { formatDateRange } from "../lib/format";
+import { formatDateRange, rarityLabel } from "../lib/format";
 import { bannerAvailability, bannerPhaseLabel, isWeaponPool } from "../lib/pools";
 import type { Banner, CodexResource } from "../lib/types";
 import { CharacterAvatar, useResolvedAsset } from "../components/media";
@@ -11,7 +11,6 @@ import {
   BannerCover,
   BannerDetailModal,
   ResourceDetailModal,
-  RarityStars,
 } from "../components/gacha";
 import { Button, EmptyState, InlineNotice, PageHeader, Spinner } from "../components/ui";
 
@@ -124,8 +123,9 @@ function ResourceCard({ resource, onOpen }: { resource: CodexResource; onOpen: (
       </div>
       <div className="resource-card-copy">
         <strong>{resource.name}</strong>
-        <span>{resource.nameEn}</span>
-        <RarityStars quality={resource.rarity} />
+        <span>
+          {resource.nameEn} · {rarityLabel(resource.rarity)}
+        </span>
       </div>
     </button>
   );
@@ -256,7 +256,7 @@ export function CodexPage() {
           description="卡池排期与角色武器图已内置，连接账号后按所在区服展示。"
           action={
             <Button variant="primary" icon={<RefreshCw size={16} />} onClick={() => openSync("local")}>
-              同步记录
+              获取抽卡记录
             </Button>
           }
         />
@@ -427,9 +427,9 @@ export function CodexPage() {
               <div className="filter-pills">
                 {[
                   { id: "all", label: "全部" },
-                  { id: "5", label: "5★" },
-                  { id: "4", label: "4★" },
-                  { id: "3", label: "3★" },
+                  { id: "5", label: "五星" },
+                  { id: "4", label: "四星" },
+                  { id: "3", label: "三星" },
                 ].map((item) => (
                   <button
                     key={item.id}

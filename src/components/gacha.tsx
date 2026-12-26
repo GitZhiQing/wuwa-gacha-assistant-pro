@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ChevronDown, Sparkles, Star } from "lucide-react";
-import { formatDateRange, formatDateTime, guaranteeLabel } from "../lib/format";
+import { ChevronDown, Sparkles } from "lucide-react";
+import { formatDateRange, formatDateTime, guaranteeLabel, rarityLabel } from "../lib/format";
 import {
   bannerAvailability,
   bannerPhaseLabel,
@@ -13,7 +13,7 @@ import {
 } from "../lib/pools";
 import type { Banner, CodexResource, GachaFiveStar, GachaOtherRecord } from "../lib/types";
 import { CharacterAvatar, useResolvedAsset } from "./media";
-import { Modal, RarityMark } from "./ui";
+import { Modal } from "./ui";
 import { SourceLinks } from "./channels";
 
 export function BannerCover({
@@ -195,7 +195,7 @@ export function OtherRecordRow({ record }: { record: GachaOtherRecord }) {
             <time className="gacha-date">{formatDateTime(record.pulledAtRaw).slice(0, 10)}</time>
           </div>
         </div>
-        <RarityMark quality={record.quality} />
+        <span className="pill">{rarityLabel(record.quality)}</span>
       </div>
     </li>
   );
@@ -241,7 +241,6 @@ export function BannerDetailModal({
                 />
                 <div className="up-person-copy">
                   <strong>{item.name}</strong>
-                  <RarityMark quality={item.rarity || 5} />
                 </div>
               </div>
             ))}
@@ -265,7 +264,6 @@ export function BannerDetailModal({
                   />
                   <div className="up-person-copy">
                     <strong>{item.name}</strong>
-                    <RarityMark quality={item.rarity || 4} />
                   </div>
                 </div>
               ))}
@@ -331,8 +329,10 @@ export function ResourceDetailModal({
             <span className="muted small">{resource.nameEn}</span>
           </div>
           <div className="resource-modal-tags">
-            <span className="pill pill-teal">{isWeapon ? "武器" : "角色"}</span>
-            <RarityMark quality={resource.rarity} />
+            <span className="pill pill-teal">
+              {rarityLabel(resource.rarity)}
+              {isWeapon ? "武器" : "角色"}
+            </span>
           </div>
           <div className="modal-section">
             <h3>收录卡池</h3>
@@ -355,12 +355,3 @@ export function ResourceDetailModal({
   );
 }
 
-export function RarityStars({ quality }: { quality: number }) {
-  return (
-    <span className={`rarity-stars rarity-${quality}`} aria-label={`${quality} 星`}>
-      {Array.from({ length: quality }).map((_, i) => (
-        <Star key={i} size={11} fill="currentColor" aria-hidden />
-      ))}
-    </span>
-  );
-}

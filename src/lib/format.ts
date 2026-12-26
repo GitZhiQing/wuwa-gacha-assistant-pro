@@ -99,6 +99,13 @@ export function guaranteeLabel(g: Pity["guarantee"] | string | null | undefined)
   }
 }
 
+export function rarityLabel(quality: number): string {
+  if (quality >= 5) return "五星";
+  if (quality === 4) return "四星";
+  if (quality === 3) return "三星";
+  return `${quality} 星`;
+}
+
 export function inferenceLabel(inference: Inference | string | null | undefined): string {
   const state = typeof inference === "string" ? inference : inference?.state;
   switch (state) {
@@ -144,6 +151,8 @@ export function originLabel(origin: string): string {
 export function sourceLabel(source: string): string {
   if (source === "official") return "官方同步";
   if (source === "import:wuwa_tracker") return "导入 · WuWa Tracker";
+  if (source === "import:legacy-assistant") return "导入 · 旧版助手";
+  if (source === "import:app-data-dir") return "导入 · 本应用旧数据";
   if (source.startsWith("import:")) return `导入 · ${source.slice(7)}`;
   return source;
 }

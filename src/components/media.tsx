@@ -183,23 +183,11 @@ export function UpResourceCard({
         className="up-card-art"
       />
       <div className="up-card-info">
-        <RarityLine featured={featured} />
         <strong>{name || "未命名"}</strong>
         <span style={{ color: palette.accent }} className="up-card-id">
           {kind === "weapon" ? "武器" : "角色"} · {featured ? "五星" : "四星"}
         </span>
       </div>
     </div>
-  );
-}
-
-function RarityLine({ featured }: { featured: boolean }) {
-  return (
-    <span className="up-rarity" aria-label={featured ? "五星 UP" : "四星 UP"}>
-      <svg viewBox="0 0 24 24" aria-hidden className="rarity-star">
-        <path fill="currentColor" d="M12 2.6l2.8 6 6.5.9-4.7 4.5 1.2 6.4L12 17.3 6.2 20.4l1.2-6.4L2.7 9.5l6.5-.9z" />
-      </svg>
-      {featured ? "5★ UP" : "4★ UP"}
-    </span>
   );
 }

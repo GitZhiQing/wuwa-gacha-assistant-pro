@@ -288,18 +288,6 @@ export function RuleStatusBadge({ status, label, size = "md" }: { status: string
   return <ConfidenceBadge tone={ruleStatusTone(status)} label={label} size={size} />;
 }
 
-export function RarityMark({ quality, withText = true }: { quality: number; withText?: boolean }) {
-  const cls = quality >= 5 ? "rarity-5" : quality === 4 ? "rarity-4" : "rarity-3";
-  return (
-    <span className={`rarity-mark ${cls}`} aria-label={`${quality} 星`}>
-      <svg viewBox="0 0 24 24" aria-hidden className="rarity-star">
-        <path fill="currentColor" d="M12 2.6l2.8 6 6.5.9-4.7 4.5 1.2 6.4L12 17.3 6.2 20.4l1.2-6.4L2.7 9.5l6.5-.9z" />
-      </svg>
-      {withText && <span>{quality}★</span>}
-    </span>
-  );
-}
-
 /* ---------------- pity gauge ---------------- */
 
 export function PityGauge({ pity, size = "md", className = "" }: { pity: Pity; size?: "sm" | "md"; className?: string }) {

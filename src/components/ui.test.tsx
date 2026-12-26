@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { ConfidenceBadge, Metric, PityGauge, RarityMark } from "./ui";
+import { ConfidenceBadge, Metric, PityGauge } from "./ui";
 import type { Pity } from "../lib/types";
 
 function pity(overrides: Partial<Pity> = {}): Pity {
@@ -96,11 +96,6 @@ describe("badges and metrics", () => {
     expect(screen.getByText("待确认")).toBeInTheDocument();
     expect(screen.getByText("无法确定")).toBeInTheDocument();
     expect(container.querySelectorAll(".conf-mark")).toHaveLength(3);
-  });
-
-  it("renders rarity with star icon and text", () => {
-    render(<RarityMark quality={5} />);
-    expect(screen.getByLabelText("5 星")).toHaveTextContent("5★");
   });
 
   it("renders an em dash metric when there is no value", () => {
