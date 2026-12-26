@@ -60,7 +60,8 @@
 | `tools/data-pipeline/lib/bilibili-audit.mjs` | 官方 Bilibili 公告解析与目录比对（供 `data:audit --online` 使用） |
 | `tools/data-pipeline/overrides/` | 人工校对表 `overrides.json` 与 `assets/`（常驻用官方图、Wiki 备用主视觉） |
 | `tools/data-pipeline/tests/` | 数据解析、校验门槛、快照一致性、审计回归测试（Node 内置运行器） |
-| `src-tauri/src/legacy.rs` | 旧版抽卡助手 `gacha.db` / `data/*.json` 只读导入解析 |
+| `src-tauri/src/legacy.rs` | 旧版抽卡助手 `gacha.db` / `data/*.json` 只读导入解析；首次启动备份旧版文件到 `%LOCALAPPDATA%\WuwaGachaAssistantBackup\legacy` |
+| `src-tauri/src/app_restore.rs` | 读取旧版本应用自己的 `wuwa-gacha-assistant.sqlite3`（复制主库 + WAL 到临时目录恢复后校验，转为统一导入预览） |
 | `src-tauri/src/db.rs` / `merge.rs` | SQLite schema、记录合并与指纹去重 |
 | `src-tauri/src/attribution.rs` / `rules.rs` | 时间/UP 集合归属、多池共识、保底链、矛盾检测、周期分组 |
 | `src-tauri/src/dto.rs` / `commands.rs` | 脱敏 DTO 与 Tauri 命令层 |
@@ -125,7 +126,7 @@
 
 ### 5.1 记录处理链路
 
-1. **取数/导入**：`fetcher.rs`（官方链接一次返回整池 `data` 数组，应用不做分页截断）、`import_export.rs`（备份/WuWa Tracker，按 `(player_id, server_id)` 分组；多身份逐组选择，缺 region 保留身份后补选，无身份组需显式选择目标）、`legacy.rs`（旧版助手 `gacha.db` 只读且仅按当前账号 `player_id` 过滤；`data/*.json` 快照不含可验证身份，导入前必须显式确认）。
+1. **取数/导入**：`fetcher.rs`（官方链接一次返回整池 `data` 数组，应用不做分页截断）、`import_export.rs`（备份/WuWa Tracker，按 `(player_id, server_id)` 分组；多身份逐组选择，缺 region 保留身份后补选，无身份组需显式选择目标）、`app_restore.rs`（旧版本应用数据目录：主库与 `-wal` 复制到临时目录恢复后校验，转为相同的导入预览/应用流程，来源标记 `import:app-data-dir`）、`legacy.rs`（旧版助手 `gacha.db` 只读且仅按当前账号 `player_id` 过滤；`data/*.json` 快照不含可验证身份，导入前必须显式确认）。
 2. **标准化**：`normalize.rs` 输出 `NormalizedRecord`（resource_id, quality, resource_kind, units, pulled_at_raw, api_name, raw_json）。
 3. **合并**：`db.merge_pool_snapshot()` 以 `(account_id, pool_type_id, pulled_at_raw, resource_id, units, occurrence)` 指纹去重插入；多次同步幂等。
 4. **重算**：应用启动/数据变更/设置时区/目录更新后调用 `state.recompute_account()`：
@@ -149,7 +150,7 @@
 
 ## 6. 前端
 
-- 路由仅 3 个：`/` 抽卡分析、`/codex` 卡池图鉴、`/settings` 设置；同步/导入统一为 `SyncDialog` 弹层；卡池/资源详情使用弹窗。
+- 路由仅 3 个：`/` 抽卡分析、`/codex` 卡池图鉴、`/settings` 设置；获取抽卡记录使用顶栏 `SyncDialog`（本地日志/云鸣潮/粘贴链接），导入、导出与高级数据工具统一由设置页“管理数据”打开 `DataDialog`（导入/导出/高级三个页签）；卡池/资源详情使用弹窗。
 - 状态：TanStack Query（`gachaSummary` / `codex` / `bootstrap` 等），变更后按 queryKey 失效；`onAppEvent` 监听同步/记录/账号事件。
 - 设计系统：`src/styles/tokens.css` 浅色令牌 + Scheme B 深色顶栏（`#191918` / `#00d2d6`）；无深色模式、无外部字体或远程图片请求。
 - 时间跨度信息来自 `GachaSummary.recordCount/firstRecordAt/lastRecordAt/spanDays`，在抽卡分析页顶部展示。
@@ -171,4 +172,4 @@
 - **新游戏版本 / 新卡池**：按 [VERSION_UPDATE.md](./VERSION_UPDATE.md) 运行 `npm run data:update -- --online`，处理审计报出的缺失/差异，复测并构建。
 - **新池类型或新规则**：同时修改 `pool-types.mjs`、`catalog.rs` 校验、`rules.rs`/`attribution.rs` 与 Rust 测试、`src/lib/pools.ts` 分组与展示；不要只在前端特判。
 - **新数据来源**：在 `sources/` 增加适配器 → 在 `build-catalog.mjs` 合并并登记 `sources` → 在 `validate.mjs`/`audit.mjs` 加一致性门槛 → 更新 `credits`。
-- **新导入格式**：在 `import_export.rs` 解析并登记格式/安全校验；旧版助手单独走 `legacy.rs`。
+- **新导入格式**：在 `import_export.rs` 解析并登记格式/安全校验；旧版助手单独走 `legacy.rs`，旧版本应用数据目录走 `app_restore.rs` 并复用预检/应用流程。

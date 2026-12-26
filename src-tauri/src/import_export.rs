@@ -13,9 +13,11 @@ use std::collections::{HashMap, HashSet};
 
 pub const BACKUP_FORMAT: &str = "wuwa-gacha-assistant-backup";
 pub const SHARE_FORMAT: &str = "wuwa-gacha-assistant-share";
+pub const APP_DATA_FORMAT: &str = "wuwa-gacha-assistant-app-data";
 pub const BACKUP_FORMAT_VERSION: u32 = 1;
 pub const SOURCE_OFFICIAL: &str = "official";
 pub const SOURCE_WUWA_TRACKER: &str = "import:wuwa_tracker";
+pub const SOURCE_APP_DATA: &str = "import:app-data-dir";
 
 #[derive(Debug, Clone)]
 pub struct ImportError {

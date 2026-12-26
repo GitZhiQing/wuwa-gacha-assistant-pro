@@ -1,3 +1,4 @@
+pub mod app_restore;
 pub mod assets;
 pub mod attribution;
 pub mod catalog;
@@ -94,6 +95,7 @@ pub fn run() {
                 .map_err(|e| format!("app data dir unavailable: {e}"))?;
             std::fs::create_dir_all(&data_dir)
                 .map_err(|e| format!("app data dir create failed: {e}"))?;
+            legacy::backup_legacy_data_once(&data_dir);
             cloud::cleanup_stale_profiles(&data_dir);
             let db = Database::open(&data_dir.join("wuwa-gacha-assistant.sqlite3"))
                 .map_err(|e| format!("database open failed: {e}"))?;
@@ -148,6 +150,7 @@ pub fn run() {
             commands::get_sync_state,
             commands::start_sync,
             commands::submit_manual_link,
+            commands::preview_app_data_import,
             commands::confirm_pending_region,
             commands::discard_pending_link,
             commands::update_account_label,

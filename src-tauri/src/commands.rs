@@ -457,18 +457,10 @@ fn prune_pending_imports(state: &AppState) {
     }
 }
 
-#[tauri::command]
-pub fn preview_import(state: State<'_, Shared>, path: String) -> Result<ImportPreviewDto, String> {
-    let p = PathBuf::from(path);
-    let meta = std::fs::metadata(&p).map_err(|_| "file_not_found".to_string())?;
-    if meta.len() as usize > MAX_IMPORT_BYTES {
-        return Err("文件超过导入大小上限".into());
-    }
-    let bytes = std::fs::read(&p).map_err(|_| "file_read_failed".to_string())?;
-    let parsed: ParsedImport = import_export::parse_import_bytes(&bytes).map_err(|e| e.message)?;
+fn store_pending_import(state: &AppState, parsed: ParsedImport) -> ImportPreviewDto {
     let import_id = uuid::Uuid::new_v4().to_string();
-    let preview = dto::build_import_preview(state.inner(), import_id.clone(), &parsed);
-    prune_pending_imports(state.inner());
+    let preview = dto::build_import_preview(state, import_id.clone(), &parsed);
+    prune_pending_imports(state);
     state.pending_imports.lock().insert(
         import_id,
         PendingImport {
@@ -477,7 +469,43 @@ pub fn preview_import(state: State<'_, Shared>, path: String) -> Result<ImportPr
             created_at: crate::diag::now_utc_rfc3339(),
         },
     );
-    Ok(preview)
+    preview
+}
+
+#[tauri::command]
+pub async fn preview_import(
+    state: State<'_, Shared>,
+    path: String,
+) -> Result<ImportPreviewDto, String> {
+    let state = state.inner().clone();
+    let p = PathBuf::from(path);
+    let parsed = tauri::async_runtime::spawn_blocking(move || -> Result<ParsedImport, String> {
+        let meta = std::fs::metadata(&p).map_err(|_| "file_not_found".to_string())?;
+        if meta.len() as usize > MAX_IMPORT_BYTES {
+            return Err("文件超过导入大小上限".into());
+        }
+        let bytes = std::fs::read(&p).map_err(|_| "file_read_failed".to_string())?;
+        import_export::parse_import_bytes(&bytes).map_err(|e| e.message)
+    })
+    .await
+    .map_err(|_| "file_read_failed".to_string())??;
+    Ok(store_pending_import(&state, parsed))
+}
+
+#[tauri::command]
+pub async fn preview_app_data_import(
+    state: State<'_, Shared>,
+    path: String,
+) -> Result<ImportPreviewDto, String> {
+    let state = state.inner().clone();
+    let p = PathBuf::from(path);
+    let current_data_dir = state.data_dir.clone();
+    let parsed = tauri::async_runtime::spawn_blocking(move || {
+        crate::app_restore::read_app_data_dir(&p, &current_data_dir)
+    })
+    .await
+    .map_err(|_| "file_read_failed".to_string())??;
+    Ok(store_pending_import(&state, parsed))
 }
 
 #[tauri::command]

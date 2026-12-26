@@ -55,6 +55,75 @@ fn is_pool_type(id: u32) -> bool {
     (1..=15).contains(&id)
 }
 
+fn legacy_json_pool_type(name: &str) -> Option<u32> {
+    if !name.to_ascii_lowercase().ends_with(".json") {
+        return None;
+    }
+    let (prefix, _) = name.split_once('_')?;
+    let pool_type = prefix.trim().parse::<u32>().ok()?;
+    is_pool_type(pool_type).then_some(pool_type)
+}
+
+/// Copies legacy assistant files once to a directory outside the shared app-data folder,
+/// so an uninstaller that removes `com.wuwa.gacha-assistant` cannot erase them before import.
+pub fn backup_legacy_data_once(data_dir: &Path) -> Option<PathBuf> {
+    let local = std::env::var_os("LOCALAPPDATA")?;
+    backup_legacy_data_in(data_dir, Path::new(&local))
+}
+
+fn backup_legacy_data_in(data_dir: &Path, local_app_data: &Path) -> Option<PathBuf> {
+    let legacy_db = data_dir.join("gacha.db");
+    let has_db = legacy_db.is_file();
+    let source_data = data_dir.join("data");
+    let json_files: Vec<PathBuf> = if source_data.is_dir() {
+        fs::read_dir(&source_data)
+            .ok()?
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.is_file()
+                    && path
+                        .file_name()
+                        .and_then(|name| name.to_str())
+                        .is_some_and(|name| legacy_json_pool_type(name).is_some())
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    if !has_db && json_files.is_empty() {
+        return None;
+    }
+
+    let backup_dir = local_app_data
+        .join("WuwaGachaAssistantBackup")
+        .join("legacy");
+    if backup_dir.exists() {
+        return None;
+    }
+    fs::create_dir_all(&backup_dir).ok()?;
+    let mut ok = true;
+    if has_db {
+        ok &= fs::copy(&legacy_db, backup_dir.join("gacha.db")).is_ok();
+    }
+    if !json_files.is_empty() && ok {
+        let dest = backup_dir.join("data");
+        ok &= fs::create_dir_all(&dest).is_ok();
+        if ok {
+            for file in &json_files {
+                if let Some(name) = file.file_name() {
+                    ok &= fs::copy(file, dest.join(name)).is_ok();
+                }
+            }
+        }
+    }
+    if !ok {
+        let _ = fs::remove_dir_all(&backup_dir);
+        return None;
+    }
+    Some(backup_dir)
+}
+
 fn push_pool(pools: &mut BTreeMap<u32, LegacyPool>, pool_type_id: u32, record: NormalizedRecord) {
     pools
         .entry(pool_type_id)
@@ -384,6 +453,23 @@ mod tests {
         assert_eq!(pools.len(), 2);
         let err = load(tempfile::tempdir().unwrap().path(), "10001", None).unwrap_err();
         assert!(err.starts_with(LEGACY_NOT_FOUND));
+    }
+
+    #[test]
+    fn backs_up_legacy_files_outside_app_data_once() {
+        let data_dir = tempfile::tempdir().unwrap();
+        let local = tempfile::tempdir().unwrap();
+        create_legacy_db(&data_dir.path().join("gacha.db"));
+        let data = data_dir.path().join("data");
+        fs::create_dir_all(&data).unwrap();
+        fs::write(data.join("01_角色活动唤取.json"), "{}").unwrap();
+        fs::write(data.join("notes.json"), "{}").unwrap();
+
+        let backup = backup_legacy_data_in(data_dir.path(), local.path()).unwrap();
+        assert!(backup.join("gacha.db").is_file());
+        assert!(backup.join("data").join("01_角色活动唤取.json").is_file());
+        assert!(!backup.join("data").join("notes.json").exists());
+        assert!(backup_legacy_data_in(data_dir.path(), local.path()).is_none());
     }
 
     #[test]

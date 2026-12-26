@@ -1909,6 +1909,8 @@ pub fn build_import_preview(
 ) -> ImportPreviewDto {
     let format_label = if parsed.format == crate::import_export::BACKUP_FORMAT {
         "本应用完整备份".to_string()
+    } else if parsed.format == crate::import_export::APP_DATA_FORMAT {
+        "本应用旧数据目录".to_string()
     } else {
         "WuWa Tracker 导出".to_string()
     };

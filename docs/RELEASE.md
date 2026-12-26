@@ -9,6 +9,7 @@
 - 便携版：`wuwa-gacha-assistant-vX.Y.Z-windows-x64-portable.zip`，解压后运行 `鸣潮抽卡助手.exe`。
 - 校验与声明：`SHA256SUMS.txt`、`LICENSE`、`NOTICE.md` 同时作为 Release 附件；便携 zip 内也包含后三者与 `使用说明.txt`。
 - 免安装版与安装版共用 `%APPDATA%\com.wuwa.gacha-assistant\wuwa-gacha-assistant.sqlite3`，覆盖升级不会清除玩家记录；便携版不是数据随身版。
+- 旧版“鸣潮抽卡助手”与新版本共用 `com.wuwa.gacha-assistant` 数据目录。升级说明中必须提醒：迁移完成前不要卸载旧版助手，不要在卸载时勾选“删除应用数据”，也不要使用 `/DELETEAPPDATA`；卸载器的删除操作可能同时移除旧版 `gacha.db`/`data` 和新版数据库。新版本首次启动会把仍存在的旧版数据自动备份到 `%LOCALAPPDATA%\WuwaGachaAssistantBackup\legacy`。
 - 产物不进行代码签名，首次运行可能触发 Windows SmartScreen 提示。
 - 标签格式固定为 `vX.Y.Z`，仅支持稳定版本，不支持 prerelease / build metadata 标签。
 
