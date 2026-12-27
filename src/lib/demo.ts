@@ -671,7 +671,7 @@ function computeStats(
       unknown += 1;
     }
     const characterPool =
-      !options.standard && !options.provisional && f.kind === "resonator" && f.poolTypeId !== 3;
+      !options.standard && !options.provisional && f.kind === "resonator" && f.poolTypeId === 1;
     if (characterPool) {
       characterFiveCount += 1;
       if (!f.isLoss && f.outcome === "featured") featuredCharacterCount += 1;

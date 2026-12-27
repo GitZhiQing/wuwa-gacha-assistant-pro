@@ -2230,7 +2230,10 @@ impl StatsAccum {
         let policy = pack.map(|p| p.featured_policy.clone());
         let inference_ready = pack.is_some_and(|p| p.inference_ready());
         let outcome = derived.and_then(|d| d.outcome.clone());
-        let featured_character_pool = inference_ready
+        // 总览「每个限定角色平均」与「限定角色池」卡片的 UP 均保持同一口径：
+        // 只统计限定角色池（pool_type 1）的五星，不把联动 / 新手自选等角色池混入。
+        let featured_character_pool = record.pool_type_id == 1
+            && inference_ready
             && record_is_resonator(record, catalog)
             && matches!(
                 policy.as_ref(),
@@ -2761,6 +2764,71 @@ mod tests {
             catalog_resource_name(&catalog, 9_999_999, ""),
             "资源 #9999999"
         );
+    }
+
+    #[test]
+    fn featured_character_average_only_counts_featured_resonator_pool() {
+        use crate::model::PullRecord;
+        use crate::rules::{Inference, InferenceState, Outcome, RecordDerived};
+
+        fn record(id: i64, pool_type_id: u32, resource_kind: &str) -> PullRecord {
+            PullRecord {
+                id,
+                account_id: "acc".into(),
+                pool_type_id,
+                resource_id: 1213,
+                quality: 5,
+                resource_kind: resource_kind.into(),
+                units: 1,
+                pulled_at_raw: "2026-12-25 12:00:00".into(),
+                pulled_at_utc: Some("2026-12-25T04:00:00Z".into()),
+                snapshot_index: 0,
+                occurrence: 0,
+                fingerprint: format!("fp-{id}"),
+                api_name: "安娜".into(),
+                raw_json: "{}".into(),
+                first_seen_at: "2026-12-25T04:00:00Z".into(),
+                source: "official".into(),
+            }
+        }
+
+        fn derived(cost: u32, outcome: Outcome) -> RecordDerived {
+            RecordDerived {
+                five_star_cost: Some(cost),
+                five_star_cost_min: Some(cost),
+                outcome: Some(outcome),
+                guarantee_before: None,
+                inference: Inference {
+                    state: InferenceState::Confirmed,
+                    reasons: vec![],
+                },
+                reasons: vec![],
+            }
+        }
+
+        let catalog = crate::catalog::baseline_catalog().unwrap();
+        let mut acc = StatsAccum::new();
+        let featured = record(1, 1, "角色");
+        let loss = record(2, 1, "角色");
+        let collab = record(3, 10, "角色");
+        acc.add_record(
+            &featured,
+            None,
+            Some(&derived(60, Outcome::Featured)),
+            &catalog,
+        );
+        acc.add_record(&loss, None, Some(&derived(40, Outcome::Standard)), &catalog);
+        // 联动角色池的 UP 不应计入总览「每个限定角色平均」
+        acc.add_record(
+            &collab,
+            None,
+            Some(&derived(20, Outcome::Featured)),
+            &catalog,
+        );
+        let stats = acc.finish();
+        assert_eq!(stats.featured_character_count, 1);
+        assert_eq!(stats.average_featured_character_pulls, Some(100.0));
+        assert_eq!(stats.average_featured_character_pulls_min, Some(100.0));
     }
 
     #[test]

@@ -24,8 +24,8 @@ describe("demo bridge", () => {
     const summary = await demoInvoke<GachaSummary>("get_gacha_summary", { accountId: "acc-demo" });
     expect(summary.totals.lossCount).toBe(2);
     expect(summary.totals.upCount).toBe(5);
-    expect(summary.totals.featuredCharacterCount).toBe(5);
-    expect(summary.totals.averageFeaturedCharacterPulls).toBeCloseTo(65.4, 5);
+    expect(summary.totals.featuredCharacterCount).toBe(4);
+    expect(summary.totals.averageFeaturedCharacterPulls).toBeCloseTo(71.75, 5);
     expect(summary.totals.unclassifiedCount).toBe(0);
     const featured = summary.groups.find((g) => g.key === "featured-resonator")!;
     expect(featured.stats.fiveStarCount).toBe(6);
