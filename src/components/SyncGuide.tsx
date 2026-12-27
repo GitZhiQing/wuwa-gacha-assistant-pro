@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
-import { Check, ChevronDown, Cloud, Copy, Info, Lock } from "lucide-react";
+import { Check, ChevronDown, Copy, Info } from "lucide-react";
 import type { SyncChannel } from "../lib/app-context";
 
-type GuideVisual = "record-page" | "auto-capture" | "confirm" | "cloud-window" | "copy-link";
+type GuideChannel = Exclude<SyncChannel, "cloud">;
+
+type GuideVisual = "record-page" | "auto-capture" | "confirm" | "copy-link";
 
 interface GuideStep {
   title: string;
@@ -16,7 +18,7 @@ interface GuideContent {
   help: string[];
 }
 
-const GUIDES: Record<SyncChannel, GuideContent> = {
+const GUIDES: Record<GuideChannel, GuideContent> = {
   local: {
     fit: "电脑端已安装游戏",
     steps: [
@@ -27,18 +29,6 @@ const GUIDES: Record<SyncChannel, GuideContent> = {
     help: [
       "没找到日志？选择游戏目录，或直接选择 Client.log。",
       "使用云游戏或其它启动器时，改用「云鸣潮」。",
-    ],
-  },
-  cloud: {
-    fit: "没装客户端，或本地日志不可用",
-    steps: [
-      { title: "打开云鸣潮", desc: "点下方按钮打开独立窗口，在官方页面自行登录。", visual: "cloud-window" },
-      { title: "进入唤取记录", desc: "在官方页面进入 工具 → 唤取记录。", visual: "record-page" },
-      { title: "确认并同步", desc: "捕获后在本窗口核对账号并同步。", visual: "confirm" },
-    ],
-    help: [
-      "云鸣潮不支持多端同时在线，可能挤掉其它会话。",
-      "关闭窗口会清理站点数据；登录和验证码始终由你在官方页面完成。",
     ],
   },
   link: {
@@ -84,15 +74,6 @@ function ChannelVisual({ kind }: { kind: GuideVisual }) {
       </span>
     );
   }
-  if (kind === "cloud-window") {
-    return (
-      <span className="sync-vis sync-vis-cloud">
-        <span className="sync-vis-winbar"><i /><i /><i /></span>
-        <span className="sync-vis-cloud-copy"><Cloud size={13} aria-hidden />官方云鸣潮</span>
-        <span className="sync-vis-lock"><Lock size={11} aria-hidden />独立窗口</span>
-      </span>
-    );
-  }
   return (
     <span className="sync-vis sync-vis-address">
       <span className="sync-vis-address-bar">…/aki/gacha/index.html<span className="sync-vis-hash">#/record?…</span></span>
@@ -101,10 +82,8 @@ function ChannelVisual({ kind }: { kind: GuideVisual }) {
   );
 }
 
-export function guideActiveStep(channel: SyncChannel, pending: boolean, cloudOpen: boolean): number {
-  if (pending) return 2;
-  if (channel === "cloud" && cloudOpen) return 1;
-  return 0;
+export function guideActiveStep(pending: boolean): number {
+  return pending ? 2 : 0;
 }
 
 export function SyncGuide({
@@ -114,7 +93,7 @@ export function SyncGuide({
   onToggle,
   children,
 }: {
-  channel: SyncChannel;
+  channel: GuideChannel;
   activeStep: number;
   collapsed: boolean;
   onToggle: () => void;

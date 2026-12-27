@@ -43,7 +43,7 @@ const SETTINGS: Settings = {
   theme: "light",
   language: "zh-Hans",
   autoSyncOnCapture: true,
-  cloudAutoAssist: true,
+  cloudBookmarkletReady: false,
   assetAutoDownload: false,
   logCandidates: ["C:\\Games\\Wuthering Waves\\Client\\Saved\\Logs\\Client.log"],
   rememberLinkAccounts: ["acc-demo"],
@@ -919,7 +919,6 @@ const state: {
   accounts: Account[];
   settings: Settings;
   pendingLinks: PendingLink[];
-  cloud: { open: boolean; label: string | null; host: string | null; captured: boolean; openedAt: string | null };
   lastSync: SyncSummary | null;
   logs: LogCandidate[];
 } = {
@@ -927,7 +926,6 @@ const state: {
   accounts: [ACCOUNT],
   settings: SETTINGS,
   pendingLinks: [],
-  cloud: { open: false, label: null, host: null, captured: false, openedAt: null },
   lastSync: null,
   logs: DEMO_LOGS,
 };
@@ -951,7 +949,6 @@ function bootstrap(): Bootstrap {
     pendingLinks: state.pendingLinks,
     logCandidates: state.logs,
     watchedPaths: state.logs.filter((l) => l.watched).map((l) => l.path),
-    cloud: state.cloud,
     isFirstRun: state.accounts.length === 0,
     credits: DEMO_CREDITS,
     hasBuiltinAssets: true,
@@ -970,7 +967,6 @@ function syncState(accountId: string | null): SyncState {
     linkReady: Boolean(account?.hasActiveLink || account?.hasRememberedLink),
     logCandidates: state.logs,
     watchedPaths: state.logs.filter((l) => l.watched).map((l) => l.path),
-    cloud: state.cloud,
     syncBusy: false,
     recentRuns: [],
   };
@@ -1099,11 +1095,10 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
     }
     case "refresh_log_candidates":
       return state.logs as T;
-    case "open_cloud_window":
-      state.cloud = { open: true, label: "cloud-demo", host: "cloud.wutheringwaves.com", captured: false, openedAt: iso(Date.now()) };
-      return undefined as T;
-    case "close_cloud_window":
-      state.cloud = { open: false, label: null, host: null, captured: false, openedAt: null };
+    case "open_cloud_page":
+    case "open_cloud_bookmarklet_helper":
+    case "start_cloud_clipboard_watch":
+    case "stop_cloud_clipboard_watch":
       return undefined as T;
     case "get_catalog_status":
       return CATALOG as T;
@@ -1239,11 +1234,6 @@ export function demoEventNames(): string[] {
     "catalog://updated",
     "catalog://update-failed",
     "asset://status",
-    "cloud://opened",
-    "cloud://closed",
-    "cloud://host",
-    "cloud://blocked",
-    "cloud://manual-needed",
     "cloud://captured",
     "settings://updated",
     "log://status",

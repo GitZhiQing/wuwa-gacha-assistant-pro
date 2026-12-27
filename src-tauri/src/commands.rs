@@ -250,14 +250,23 @@ pub fn refresh_log_candidates(
 // ---------- cloud ----------
 
 #[tauri::command]
-pub async fn open_cloud_window(app: AppHandle, state: State<'_, Shared>) -> Result<(), String> {
-    let auto = state.settings.read().cloud_auto_assist;
-    cloud::open_cloud_window(&app, auto)
+pub fn open_cloud_page() -> Result<(), String> {
+    cloud::open_cloud_page()
 }
 
 #[tauri::command]
-pub fn close_cloud_window(app: AppHandle) -> Result<(), String> {
-    cloud::close_cloud_window(&app)
+pub fn open_cloud_bookmarklet_helper(state: State<'_, Shared>) -> Result<(), String> {
+    cloud::open_bookmarklet_helper(&state.data_dir)
+}
+
+#[tauri::command]
+pub fn start_cloud_clipboard_watch(app: AppHandle, state: State<'_, Shared>) -> Result<(), String> {
+    cloud::start_clipboard_watch(app, state.inner().clone())
+}
+
+#[tauri::command]
+pub fn stop_cloud_clipboard_watch(state: State<'_, Shared>) {
+    cloud::stop_clipboard_watch(state.inner());
 }
 
 // ---------- catalog / assets ----------

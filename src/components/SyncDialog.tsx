@@ -6,7 +6,6 @@ import {
   FolderSearch,
   Link2,
   Lock,
-  MonitorSmartphone,
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
@@ -14,9 +13,12 @@ import { api, errorText, onAppEvent } from "../lib/api";
 import { useActiveAccount } from "../lib/app-context";
 import type { SyncChannel } from "../lib/app-context";
 import { formatDateTime } from "../lib/format";
+import type { Bootstrap, Settings } from "../lib/types";
 import { LogSourceManager, ManualLinkForm, PendingLinkCard } from "./channels";
+import { CloudWizard } from "./CloudWizard";
+import type { CloudCaptureInfo, CloudCapturePhase } from "./CloudWizard";
 import { SyncGuide, guideActiveStep } from "./SyncGuide";
-import { Button, ConfirmDialog, InlineNotice, Modal, useToast } from "./ui";
+import { Button, InlineNotice, Modal, useToast } from "./ui";
 
 const CHANNELS: Array<{ id: SyncChannel; label: string; icon: typeof FolderSearch; recommended?: boolean }> = [
   { id: "local", label: "本地日志", icon: FolderSearch, recommended: true },
@@ -43,9 +45,12 @@ export function SyncDialog({
   const queryClient = useQueryClient();
   const toast = useToast();
   const [channel, setChannel] = useState<SyncChannel>(initialChannel);
-  const [cloudConfirm, setCloudConfirm] = useState(false);
-  const [cloudBusy, setCloudBusy] = useState(false);
-  const [cloudNotice, setCloudNotice] = useState<string | null>(null);
+  const [cloudWatchError, setCloudWatchError] = useState<string | null>(null);
+  const [localReady, setLocalReady] = useState(false);
+  const [installOpened, setInstallOpened] = useState(false);
+  const [browserOpened, setBrowserOpened] = useState(false);
+  const [captureInfo, setCaptureInfo] = useState<CloudCaptureInfo | null>(null);
+  const [captureInvalid, setCaptureInvalid] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [lastMessage, setLastMessage] = useState<{ result: string; message: string } | null>(null);
   const [collapsedGuides, setCollapsedGuides] = useState<Record<SyncChannel, boolean>>(INITIAL_GUIDE_STATE);
@@ -62,12 +67,24 @@ export function SyncDialog({
       setChannel(initialChannel);
       setSyncError(null);
       setLastMessage(null);
-      setCloudNotice(null);
-      setCloudConfirm(false);
-      setCloudBusy(false);
+      setCloudWatchError(null);
+      setLocalReady(false);
+      setInstallOpened(false);
+      setBrowserOpened(false);
+      setCaptureInfo(null);
+      setCaptureInvalid(false);
       setCollapsedGuides(INITIAL_GUIDE_STATE);
     }
   }, [open, initialChannel]);
+
+  const settingsMutation = useMutation({
+    mutationFn: (patch: Partial<Settings>) => api.updateSettings({ ...bootstrap.settings, ...patch }),
+    onSuccess: (next) => {
+      queryClient.setQueryData<Bootstrap>(["bootstrap"], (old) => (old ? { ...old, settings: next } : old));
+      invalidate();
+    },
+    onError: (err) => toast.push(errorText(err), "error"),
+  });
 
   const syncState = useQuery({
     queryKey: ["syncState", accountId],
@@ -77,36 +94,77 @@ export function SyncDialog({
   });
 
   useEffect(() => {
+    if (!open || channel !== "cloud") return;
+    let cancelled = false;
+    setCloudWatchError(null);
+    setCaptureInvalid(false);
+    void api.startCloudClipboardWatch().catch((err) => {
+      if (!cancelled) setCloudWatchError(errorText(err));
+    });
+    return () => {
+      cancelled = true;
+      void api.stopCloudClipboardWatch().catch(() => {});
+    };
+  }, [open, channel]);
+
+  useEffect(() => {
     if (!open) return;
     let disposed = false;
     const unsubs: Array<() => void> = [];
     const handlers: Array<[string, (payload: unknown) => void]> = [
       [
-        "cloud://blocked",
-        (payload) => {
-          const host = (payload as { host?: string } | null)?.host ?? "未知域名";
-          setCloudNotice(`已拦截非官方页面（${host}），请只在官方云鸣潮页面内操作。`);
-          invalidate();
-        },
-      ],
-      [
-        "cloud://manual-needed",
-        () => {
-          setCloudNotice("请在弹出的云鸣潮窗口中手动点击 工具 → 唤取记录。");
-          invalidate();
-        },
-      ],
-      [
         "cloud://captured",
-        () => {
-          setCloudNotice(null);
-          toast.push("已从云鸣潮页面捕获唤取记录链接，请在顶部确认并同步。", "success");
+        (payload) => {
+          const info = (payload ?? {}) as { playerIdMasked?: string };
+          setCaptureInfo({ playerIdMasked: info.playerIdMasked ?? null, phase: "captured" });
+          setCaptureInvalid(false);
+          setLastMessage(null);
+          setSyncError(null);
+          setLocalReady(true);
+          const current = queryClient.getQueryData<Bootstrap>(["bootstrap"]) ?? bootstrap;
+          if (!current.settings.cloudBookmarkletReady) {
+            void api
+              .updateSettings({ ...current.settings, cloudBookmarkletReady: true })
+              .then((next) => {
+                queryClient.setQueryData<Bootstrap>(["bootstrap"], (old) =>
+                  old ? { ...old, settings: next } : old,
+                );
+              })
+              .catch(() => {});
+          }
+          toast.push("已从剪贴板识别到唤取记录链接。", "success");
           invalidate();
         },
       ],
-      ["cloud://closed", () => invalidate()],
-      ["cloud://opened", () => { setCloudNotice(null); invalidate(); }],
-      ["cloud://host", () => invalidate()],
+      [
+        "cloud://capture-invalid",
+        () => {
+          setCaptureInvalid(true);
+        },
+      ],
+      [
+        "sync://started",
+        () => {
+          setLastMessage(null);
+          setSyncError(null);
+          setCaptureInfo((prev) => (prev ? { ...prev, phase: "syncing" } : prev));
+          invalidate();
+        },
+      ],
+      [
+        "sync://finished",
+        (payload) => {
+          const summary = (payload ?? {}) as { result?: string; message?: string };
+          const result = summary.result ?? "";
+          if (typeof summary.message === "string" && summary.message) {
+            setLastMessage({ result, message: summary.message });
+          }
+          const phase: CloudCapturePhase =
+            result === "full" ? "done" : result === "partial" ? "partial" : "failed";
+          setCaptureInfo((prev) => (prev ? { ...prev, phase } : prev));
+          invalidate();
+        },
+      ],
       ["gacha://link-captured", () => invalidate()],
     ];
     void (async () => {
@@ -144,217 +202,178 @@ export function SyncDialog({
 
   const data = syncState.data;
   const pending = data?.pendingLink ?? bootstrap.pendingLinks[0] ?? null;
-  const cloud = data?.cloud ?? bootstrap.cloud;
   const linkReady = data?.linkReady ?? Boolean(account && (account.hasActiveLink || account.hasRememberedLink));
   const syncBusy = Boolean(data?.syncBusy) || syncMutation.isPending;
-  const cloudOpen = Boolean(cloud.open);
-  const activeStepFor = (target: SyncChannel) => guideActiveStep(target, Boolean(pending), cloudOpen);
+  const activeStep = guideActiveStep(Boolean(pending));
+  const bookmarkletReady = localReady || bootstrap.settings.cloudBookmarkletReady;
   const toggleGuide = (target: SyncChannel) => {
     setCollapsedGuides((current) => ({ ...current, [target]: !current[target] }));
   };
 
-  async function openCloud() {
-    setCloudBusy(true);
+  async function openCloudPage() {
     try {
-      await api.openCloudWindow();
-      setCloudConfirm(false);
-      setCloudNotice(null);
-      toast.push("已打开云鸣潮窗口，请在官方页面内自行登录。", "success");
-      invalidate();
-    } catch (err) {
-      const text = errorText(err);
-      setCloudConfirm(false);
-      toast.push(text.includes("cloud_already_open") ? "云鸣潮窗口已经打开。" : text, "error");
-    } finally {
-      setCloudBusy(false);
-    }
-  }
-
-  async function closeCloud() {
-    try {
-      await api.closeCloudWindow();
-      setCloudNotice(null);
-      invalidate();
+      await api.openCloudPage();
+      setBrowserOpened(true);
+      toast.push("已在系统浏览器打开官方云鸣潮，请在浏览器中登录。", "success");
     } catch (err) {
       toast.push(errorText(err), "error");
     }
   }
 
+  async function openCloudHelper() {
+    try {
+      await api.openCloudBookmarkletHelper();
+      setInstallOpened(true);
+      toast.push("已打开安装页，请把「鸣潮取链」拖到浏览器收藏栏。", "success");
+    } catch (err) {
+      toast.push(errorText(err), "error");
+    }
+  }
+
+  function confirmBookmarkletReady() {
+    setLocalReady(true);
+    if (!bootstrap.settings.cloudBookmarkletReady) {
+      settingsMutation.mutate({ cloudBookmarkletReady: true });
+    }
+    toast.push("已完成设置，以后直接打开云鸣潮即可。", "success");
+  }
+
   if (!open) return null;
   return (
-    <>
-      <Modal open={open} onClose={onClose} title={account ? `获取抽卡记录 · ${account.label}` : "获取抽卡记录"} width={820}>
-        <div className="sync-dialog">
-          {account && (
-            <div className="sync-dialog-status">
-              <div>
-                <strong>{account.regionLabel} · 玩家 {account.playerIdMasked}</strong>
-                <span className="muted small">最近完整同步 {formatDateTime(account.lastFullSyncAt)}</span>
-              </div>
-              <div className="sync-dialog-status-actions">
-                {linkReady && !pending && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    icon={<RefreshCw size={14} />}
-                    loading={syncMutation.isPending}
-                    onClick={() => accountId && syncMutation.mutate("manual")}
-                  >
-                    立即同步
-                  </Button>
-                )}
-                {pending && <span className="badge badge-accent">待确认唤取记录链接</span>}
-              </div>
+    <Modal open={open} onClose={onClose} title={account ? `获取抽卡记录 · ${account.label}` : "获取抽卡记录"} width={820}>
+      <div className="sync-dialog">
+        {account && (
+          <div className="sync-dialog-status">
+            <div>
+              <strong>{account.regionLabel} · 玩家 {account.playerIdMasked}</strong>
+              <span className="muted small">最近完整同步 {formatDateTime(account.lastFullSyncAt)}</span>
             </div>
-          )}
+            <div className="sync-dialog-status-actions">
+              {linkReady && !pending && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={<RefreshCw size={14} />}
+                  loading={syncMutation.isPending}
+                  onClick={() => accountId && syncMutation.mutate("manual")}
+                >
+                  立即同步
+                </Button>
+              )}
+              {pending && <span className="badge badge-accent">待确认唤取记录链接</span>}
+            </div>
+          </div>
+        )}
 
-          {!account && (
-            <InlineNotice tone="info" title="第一次使用">
-              在游戏内打开一次 唤取 → 唤取记录，回到这里点“重新扫描日志”即可自动捕获。也可以用云鸣潮或粘贴唤取记录链接。
-            </InlineNotice>
-          )}
+        {!account && (
+          <InlineNotice tone="info" title="第一次使用">
+            在游戏内打开一次 唤取 → 唤取记录，回到这里点“重新扫描日志”即可自动捕获。也可以用云鸣潮或粘贴唤取记录链接。
+          </InlineNotice>
+        )}
 
-          {syncBusy && (
-            <InlineNotice tone="info" icon={<RefreshCw size={15} className="spin" />} title="正在同步">
-              正在拉取最新记录，已有数据不会被清空。
-            </InlineNotice>
-          )}
-          {lastMessage && (
-            <InlineNotice
-              tone={lastMessage.result === "full" ? "info" : "amber"}
-              icon={lastMessage.result === "full" ? <CheckCircle2 size={15} /> : <TriangleAlert size={15} />}
-              title={lastMessage.result === "full" ? "同步完成" : "同步部分完成"}
+        {syncBusy && (
+          <InlineNotice tone="info" icon={<RefreshCw size={15} className="spin" />} title="正在同步">
+            正在拉取最新记录，已有数据不会被清空。
+          </InlineNotice>
+        )}
+        {lastMessage && (
+          <InlineNotice
+            tone={lastMessage.result === "full" ? "info" : "amber"}
+            icon={lastMessage.result === "full" ? <CheckCircle2 size={15} /> : <TriangleAlert size={15} />}
+            title={lastMessage.result === "full" ? "同步完成" : "同步部分完成"}
+          >
+            {lastMessage.message}
+          </InlineNotice>
+        )}
+        {syncError && (
+          <InlineNotice tone="amber" title="需要下一步操作">
+            {syncError}
+          </InlineNotice>
+        )}
+
+        {pending && (
+          <PendingLinkCard
+            pending={pending}
+            onSynced={(summary) => {
+              setSyncError(null);
+              setLastMessage({ result: summary.result, message: summary.message });
+              invalidate();
+            }}
+            onDismissed={() => invalidate()}
+          />
+        )}
+
+        <div className="sync-tabs" role="tablist" aria-label="选择同步方式">
+          {CHANNELS.map((item) => {
+            const Icon = item.icon;
+            const active = channel === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`sync-tab ${active ? "is-active" : ""}`}
+                onClick={() => setChannel(item.id)}
+              >
+                <Icon size={15} aria-hidden />
+                <span>{item.label}</span>
+                {item.recommended && <span className="sync-rec">推荐</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="sync-panel" role="tabpanel">
+          {channel === "local" && (
+            <SyncGuide
+              channel="local"
+              activeStep={activeStep}
+              collapsed={collapsedGuides.local}
+              onToggle={() => toggleGuide("local")}
             >
-              {lastMessage.message}
-            </InlineNotice>
-          )}
-          {syncError && (
-            <InlineNotice tone="amber" title="需要下一步操作">
-              {syncError}
-            </InlineNotice>
+              <LogSourceManager
+                candidates={data?.logCandidates ?? bootstrap.logCandidates}
+                watchedPaths={data?.watchedPaths ?? bootstrap.watchedPaths}
+                showIntro={false}
+              />
+            </SyncGuide>
           )}
 
-          {pending && (
-            <PendingLinkCard
-              pending={pending}
-              onSynced={(summary) => {
-                setSyncError(null);
-                setLastMessage({ result: summary.result, message: summary.message });
-                invalidate();
-              }}
-              onDismissed={() => invalidate()}
+          {channel === "cloud" && (
+            <CloudWizard
+              ready={bookmarkletReady}
+              installOpened={installOpened}
+              browserOpened={browserOpened}
+              pending={Boolean(pending)}
+              capture={captureInfo}
+              invalidLink={captureInvalid}
+              watchError={cloudWatchError}
+              onOpenHelper={() => void openCloudHelper()}
+              onConfirmReady={confirmBookmarkletReady}
+              onOpenCloud={() => void openCloudPage()}
+              onManualCaptured={() => invalidate()}
             />
           )}
 
-          <div className="sync-tabs" role="tablist" aria-label="选择同步方式">
-            {CHANNELS.map((item) => {
-              const Icon = item.icon;
-              const active = channel === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`sync-tab ${active ? "is-active" : ""}`}
-                  onClick={() => setChannel(item.id)}
-                >
-                  <Icon size={15} aria-hidden />
-                  <span>{item.label}</span>
-                  {item.recommended && <span className="sync-rec">推荐</span>}
-                </button>
-              );
-            })}
-          </div>
+          {channel === "link" && (
+            <SyncGuide
+              channel="link"
+              activeStep={activeStep}
+              collapsed={collapsedGuides.link}
+              onToggle={() => toggleGuide("link")}
+            >
+              <ManualLinkForm onCaptured={() => invalidate()} />
+            </SyncGuide>
+          )}
 
-          <div className="sync-panel" role="tabpanel">
-            {channel === "local" && (
-              <SyncGuide
-                channel="local"
-                activeStep={activeStepFor("local")}
-                collapsed={collapsedGuides.local}
-                onToggle={() => toggleGuide("local")}
-              >
-                <LogSourceManager
-                  candidates={data?.logCandidates ?? bootstrap.logCandidates}
-                  watchedPaths={data?.watchedPaths ?? bootstrap.watchedPaths}
-                  showIntro={false}
-                />
-              </SyncGuide>
-            )}
-
-            {channel === "cloud" && (
-              <SyncGuide
-                channel="cloud"
-                activeStep={activeStepFor("cloud")}
-                collapsed={collapsedGuides.cloud}
-                onToggle={() => toggleGuide("cloud")}
-              >
-                <div className="cloud-box">
-                  {cloudOpen ? (
-                    <>
-                      <div className="cloud-host">
-                        <MonitorSmartphone size={16} aria-hidden />
-                        <span>当前官方页面：</span>
-                        <strong>{cloud.host ?? "读取中…"}</strong>
-                      </div>
-                      {cloudNotice && (
-                        <InlineNotice tone="amber" icon={<TriangleAlert size={15} />} title="需要手动完成一步">
-                          {cloudNotice}
-                        </InlineNotice>
-                      )}
-                      <ol className="manual-steps">
-                        <li>在弹出的窗口中自行登录官方云鸣潮页面。</li>
-                        <li>点击 <strong>工具 → 唤取记录</strong>；识别到记录页后会自动捕获唤取记录链接。</li>
-                        <li>捕获后回到这里确认同步即可。</li>
-                      </ol>
-                      <Button variant="secondary" size="sm" onClick={closeCloud}>关闭云窗口</Button>
-                    </>
-                  ) : (
-                    <Button variant="primary" icon={<Cloud size={16} />} onClick={() => setCloudConfirm(true)}>
-                      打开云鸣潮窗口
-                    </Button>
-                  )}
-                </div>
-              </SyncGuide>
-            )}
-
-            {channel === "link" && (
-              <SyncGuide
-                channel="link"
-                activeStep={activeStepFor("link")}
-                collapsed={collapsedGuides.link}
-                onToggle={() => toggleGuide("link")}
-              >
-                <ManualLinkForm onCaptured={() => invalidate()} />
-              </SyncGuide>
-            )}
-
-          </div>
-
-          <p className="sync-dialog-foot">
-            <Lock size={14} aria-hidden />
-            <span>应用不读取账号密码、不抓包、不修改游戏文件。唤取记录链接与抽卡记录只保存在本机。</span>
-          </p>
         </div>
-      </Modal>
 
-      <ConfirmDialog
-        open={cloudConfirm}
-        title="使用云鸣潮"
-        confirmLabel="打开云窗口"
-        cancelLabel="取消"
-        busy={cloudBusy}
-        onCancel={() => setCloudConfirm(false)}
-        onConfirm={openCloud}
-      >
-        <p>云鸣潮会话与原设备可能互斥，在工具内登录可能挤掉其它云会话。</p>
-        <ul className="bullet-list">
-          <li>登录、验证码与协议确认由你在官方页面内完成，应用不读取输入内容。</li>
-          <li>使用独立隔离窗口，关闭窗口或捕获完成后清理站点数据。</li>
-          <li>只辅助进入“工具 → 唤取记录”，不绕过验证码、排队或任何限制。</li>
-        </ul>
-      </ConfirmDialog>
-    </>
+        <p className="sync-dialog-foot">
+          <Lock size={14} aria-hidden />
+          <span>应用不读取账号密码、不抓包、不修改游戏文件。云鸣潮页面在你的系统浏览器中打开，应用只在云鸣潮面板打开时读取剪贴板中的合法链接；唤取记录链接与抽卡记录只保存在本机。</span>
+        </p>
+      </div>
+    </Modal>
   );
 }

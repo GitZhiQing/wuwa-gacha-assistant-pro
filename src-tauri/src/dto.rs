@@ -179,16 +179,6 @@ impl From<ResolvedAsset> for ResolvedAssetDto {
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CloudStateDto {
-    pub open: bool,
-    pub label: Option<String>,
-    pub host: Option<String>,
-    pub captured: bool,
-    pub opened_at: Option<String>,
-}
-
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct LogCandidateDto {
     pub path: String,
     pub exists: bool,
@@ -208,7 +198,6 @@ pub struct BootstrapDto {
     pub pending_links: Vec<PendingLinkSummaryDto>,
     pub log_candidates: Vec<LogCandidateDto>,
     pub watched_paths: Vec<String>,
-    pub cloud: CloudStateDto,
     pub is_first_run: bool,
     pub credits: CreditsDto,
     pub has_builtin_assets: bool,
@@ -902,7 +891,6 @@ pub struct SyncStateDto {
     pub link_ready: bool,
     pub log_candidates: Vec<LogCandidateDto>,
     pub watched_paths: Vec<String>,
-    pub cloud: CloudStateDto,
     pub sync_busy: bool,
     pub recent_runs: Vec<SyncRunDto>,
 }
@@ -1107,17 +1095,6 @@ pub fn catalog_status(state: &AppState) -> CatalogStatusDto {
     }
 }
 
-fn cloud_state(state: &AppState) -> CloudStateDto {
-    let c = state.cloud.lock().clone();
-    CloudStateDto {
-        open: c.label.is_some(),
-        label: c.label,
-        host: c.host,
-        captured: c.captured,
-        opened_at: c.opened_at,
-    }
-}
-
 pub fn log_candidate_dtos(state: &AppState) -> Vec<LogCandidateDto> {
     let user: HashSet<String> = state
         .settings
@@ -1185,7 +1162,6 @@ pub fn build_bootstrap(state: &Arc<AppState>) -> BootstrapDto {
         pending_links,
         log_candidates: log_candidate_dtos(state),
         watched_paths,
-        cloud: cloud_state(state),
         credits: builtin_credits(),
         has_builtin_assets: state.assets.status().builtin_assets > 0,
     }
@@ -1894,7 +1870,6 @@ pub fn build_sync_state(
             .iter()
             .map(|p| p.to_string_lossy().to_string())
             .collect(),
-        cloud: cloud_state(state),
         sync_busy: state.sync_running.load(std::sync::atomic::Ordering::SeqCst),
         recent_runs,
     })

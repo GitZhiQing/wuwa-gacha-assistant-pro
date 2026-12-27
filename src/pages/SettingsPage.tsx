@@ -359,26 +359,6 @@ export function SettingsPage() {
                 </label>
               </div>
 
-              <div className="settings-row">
-                <div className="settings-row-copy">
-                  <label htmlFor="setting-cloud-assist" className="settings-row-title">
-                    云鸣潮导航
-                  </label>
-                  <p className="settings-row-desc">
-                    在官方云鸣潮窗口内自动尝试进入「工具 → 唤取记录」，失败时会提示手动完成。
-                  </p>
-                </div>
-                <label className="switch-row">
-                  <input
-                    id="setting-cloud-assist"
-                    type="checkbox"
-                    checked={settings.cloudAutoAssist}
-                    disabled={settingsMutation.isPending}
-                    onChange={(e) => settingsMutation.mutate({ cloudAutoAssist: e.target.checked })}
-                  />
-                  <span className="switch-track" aria-hidden />
-                </label>
-              </div>
             </div>
           </section>
 

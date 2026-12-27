@@ -8,23 +8,8 @@ pub const CN_API_BASE: &str = "https://gmserver-api.aki-game2.com";
 pub const GLOBAL_API_BASE: &str = "https://gmserver-api.aki-game2.net";
 pub const API_PATH: &str = "/gacha/record/query";
 
-/// Official cloud entry. Only exact hosts in `CLOUD_ALLOWED_HOSTS` may be loaded in
-/// the cloud WebView; any change requires code review and must keep the exact-host allowlist.
-pub const CLOUD_ENTRY_URL: &str = "https://cloud.wutheringwaves.com/";
-pub const CLOUD_ALLOWED_HOSTS: &[&str] = &[
-    "cloud.wutheringwaves.com",
-    "cloud-mc.kurogames.com",
-    "mc.kurogames.com",
-    "login.kurogames.com",
-    "sdk.kurogames.com",
-    "account.kurogames.com",
-    "aki-gm-resources.aki-game.com",
-    "aki-gm-resources-oversea.aki-game.net",
-];
-
-/// Blocked loopback host used by the injected cloud script to hand a candidate back
-/// to Rust. Navigation to it is intercepted and never loaded.
-pub const CAPTURE_SENTINEL_HOST: &str = "capture.wuwa-assistant.invalid";
+/// Official cloud entry opened in the user's system browser.
+pub const CLOUD_ENTRY_URL: &str = "https://mc.kurogames.com/cloud/";
 
 /// Compile-time update sources. Unset means "update source not configured"; the app
 /// never invents a release endpoint.

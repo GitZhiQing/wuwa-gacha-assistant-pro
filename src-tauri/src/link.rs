@@ -384,6 +384,19 @@ mod tests {
     }
 
     #[test]
+    fn accepts_cloud_console_link_with_duplicate_query_and_fragment_params() {
+        let link = format!(
+            "https://aki-gm-resources.aki-game.com/aki/gacha/index.html?svr_id=76402e5b20be2c39f095a152090afddc&player_id=100012345&record_id={TOKEN}&resources_id=5c13a63f85465e9fcc0f24d6efb15083&gacha_type=1&lang=zh-Hans&svr_area=cn&platform=PC&gacha_id=100001&_t=1798374546389&jsbridge_upgrade_postMessage=1&packageId_cloud=A1493&channelId_cloud=211&client_entry=1#/record?svr_id=76402e5b20be2c39f095a152090afddc&player_id=100012345&record_id={TOKEN}&resources_id=5c13a63f85465e9fcc0f24d6efb15083&gacha_type=1&lang=zh-Hans&svr_area=cn&platform=PC&gacha_id=100001&packageId_cloud=A1493&channelId_cloud=211&client_entry=1"
+        );
+        let parsed = parse_gacha_link(&link).unwrap();
+        assert_eq!(parsed.player_id, "100012345");
+        assert_eq!(parsed.server_id, "76402e5b20be2c39f095a152090afddc");
+        assert_eq!(parsed.resources_id, "5c13a63f85465e9fcc0f24d6efb15083");
+        assert_eq!(parsed.lang.as_deref(), Some("zh-Hans"));
+        assert_eq!(parsed.expose_record_id(), TOKEN);
+    }
+
+    #[test]
     fn accepts_all_four_whitelisted_hosts() {
         for host in ALLOWED_LINK_HOSTS {
             let s = base().replace("aki-gm-resources.aki-game.com", host);

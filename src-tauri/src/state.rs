@@ -1,5 +1,5 @@
 //! Shared application state and orchestration methods used by Tauri commands,
-//! the log watcher and the cloud capture window.
+//! the log watcher and the cloud clipboard capture watcher.
 
 use crate::assets::AssetStore;
 use crate::attribution::{attribute_account, derive_utc};
@@ -19,7 +19,7 @@ use crate::sync::{run_sync_at, LinkStore, PendingLinkSummary, SyncSummary};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter};
 
@@ -30,7 +30,8 @@ pub struct AppSettings {
     pub theme: String,
     pub language: String,
     pub auto_sync_on_capture: bool,
-    pub cloud_auto_assist: bool,
+    /// True after the user confirms the browser bookmarklet is installed.
+    pub cloud_bookmarklet_ready: bool,
     pub asset_auto_download: bool,
     pub log_candidates: Vec<String>,
     /// Account ids whose link is remembered in Windows Credential Manager.
@@ -43,7 +44,7 @@ impl Default for AppSettings {
             theme: "system".into(),
             language: "zh-Hans".into(),
             auto_sync_on_capture: true,
-            cloud_auto_assist: true,
+            cloud_bookmarklet_ready: false,
             asset_auto_download: true,
             log_candidates: vec![],
             remember_link_accounts: vec![],
@@ -72,15 +73,6 @@ impl AppSettings {
     }
 }
 
-#[derive(Clone, Debug, Default)]
-pub struct CloudSessionState {
-    pub label: Option<String>,
-    pub profile_dir: Option<PathBuf>,
-    pub host: Option<String>,
-    pub captured: bool,
-    pub opened_at: Option<String>,
-}
-
 #[derive(Clone, Debug)]
 pub struct PendingImport {
     pub id: String,
@@ -105,7 +97,8 @@ pub struct AppState {
     pub log_watch: parking_lot::Mutex<Option<LogWatcherHandle>>,
     pub watched_paths: parking_lot::RwLock<Vec<PathBuf>>,
     pub settings: parking_lot::RwLock<AppSettings>,
-    pub cloud: parking_lot::Mutex<CloudSessionState>,
+    /// Monotonic token controlling the cloud clipboard watcher thread.
+    pub cloud_watch_generation: AtomicU64,
     pub pending_imports: parking_lot::Mutex<HashMap<String, PendingImport>>,
     pub sync_running: AtomicBool,
     pub sync_summaries: parking_lot::RwLock<HashMap<String, SyncSummary>>,
@@ -140,7 +133,7 @@ impl AppState {
             log_watch: parking_lot::Mutex::new(None),
             watched_paths: parking_lot::RwLock::new(Vec::new()),
             settings: parking_lot::RwLock::new(settings),
-            cloud: parking_lot::Mutex::new(CloudSessionState::default()),
+            cloud_watch_generation: AtomicU64::new(0),
             pending_imports: parking_lot::Mutex::new(HashMap::new()),
             sync_running: AtomicBool::new(false),
             sync_summaries: parking_lot::RwLock::new(HashMap::new()),
@@ -778,7 +771,7 @@ mod tests {
         let db = Arc::new(Database::open(&dir.path().join("defaults.sqlite3")).unwrap());
         let state = AppState::new(dir.path().to_path_buf(), db).unwrap();
         assert!(state.settings.read().auto_sync_on_capture);
-        assert!(state.settings.read().cloud_auto_assist);
+        assert!(!state.settings.read().cloud_bookmarklet_ready);
         let account = state
             .db
             .create_account("10001", "srv-defaults", "cn", "Asia/Shanghai", "测试")

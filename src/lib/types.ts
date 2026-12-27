@@ -103,19 +103,11 @@ export interface LogCandidate {
   watched: boolean;
 }
 
-export interface CloudState {
-  open: boolean;
-  label: string | null;
-  host: string | null;
-  captured: boolean;
-  openedAt: string | null;
-}
-
 export interface Settings {
   theme: "system" | "dark" | "light";
   language: string;
   autoSyncOnCapture: boolean;
-  cloudAutoAssist: boolean;
+  cloudBookmarkletReady: boolean;
   assetAutoDownload: boolean;
   logCandidates: string[];
   rememberLinkAccounts: string[];
@@ -131,7 +123,6 @@ export interface Bootstrap {
   pendingLinks: PendingLink[];
   logCandidates: LogCandidate[];
   watchedPaths: string[];
-  cloud: CloudState;
   isFirstRun: boolean;
   credits: Credits;
   hasBuiltinAssets: boolean;
@@ -382,7 +373,6 @@ export interface SyncState {
   linkReady: boolean;
   logCandidates: LogCandidate[];
   watchedPaths: string[];
-  cloud: CloudState;
   syncBusy: boolean;
   recentRuns: SyncRun[];
 }

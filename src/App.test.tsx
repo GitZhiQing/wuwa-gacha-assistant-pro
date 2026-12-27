@@ -91,9 +91,15 @@ describe("App (demo bridge, light-only three-page IA)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: /收起步骤/ }));
     expect(within(dialog).queryByText("回到本窗口")).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("tab", { name: /云鸣潮/ }));
-    expect(within(dialog).getByRole("button", { name: /打开云鸣潮窗口/ })).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("button", { name: /查看步骤/ }));
-    expect(within(dialog).getByText("进入唤取记录")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /打开安装页/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /我已添加好/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /打开官方云鸣潮/ })).toBeInTheDocument();
+    expect(within(dialog).getByText("添加「鸣潮取链」按钮")).toBeInTheDocument();
+    expect(within(dialog).getByText("工具 → 唤取记录")).toBeInTheDocument();
+    expect(within(dialog).getByText(/会自动等待链接/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /我已添加好/ }));
+    expect(await within(dialog).findByText(/已添加到浏览器收藏栏/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /重新打开安装页/ })).toBeInTheDocument();
   });
 
   it("renders the codex page with banner gallery and character/weapon gallery", async () => {
