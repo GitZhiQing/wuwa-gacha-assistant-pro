@@ -45,12 +45,12 @@ npm run data:update -- --online
 
 重点看日志里的这些行：
 
-- `version maintenance dates=23`：国服维护公告解析数量；若新版本没有增加，见 §3。
+- `version maintenance dates=...`：国服维护公告解析数量；若新版本没有增加，见 §3。
 - `official zh title mappings=...`：国服卡池标题映射。
 - `parsed banners=...`：国际服公告解析数量。
-- `titles matched=90/90, entries=396`：Bilibili 简体中文主视觉匹配情况；未匹配标题会直接列出。
+- `titles matched=.../..., entries=...`：Bilibili 简体中文主视觉匹配情况；未匹配标题会直接列出。
 - `validation: OK` 与 `coverage gaps`：目录硬校验与时间空档。
-- `online audit: 152 individual banner posts parsed ... matched 152`：官方单体公告匹配结果。
+- `online audit: ... individual banner posts parsed ... matched ...`：官方单体公告匹配结果。
 - `audit OK` 或 `audit FAILED (N issue(s))`：有问题时按输出逐项处理。
 
 ### 步骤 2：处理审计报出的问题
@@ -75,13 +75,13 @@ npm run data:update -- --online
 
 打开 `data/snapshot/report.json`（或运行 `npm run data:audit` 的摘要）确认：
 
-- `stats`: 资源数、卡池条目数（双区）符合预期；
-- `missing_zh_titles`、`unresolved_five`、`unresolved_four` 为空；
+- `validation.stats`：资源数（resonators / weapons）、卡池条目数（双区）、当期卡池数符合预期；
+- `missing_zh_titles`、`unresolved_five`、`unresolved_four`、`official_errors` 为空；
 - `bilibili_cn_visuals.matched_titles == titles_total` 且 `unmatched_titles` 为空；
 - `version_releases` 包含最新版本且日期/时间正确；
 - `validation.gaps` 为空或仅剩明确声明项；
 - `upcoming_banners` 只包含尚未开始的新版本卡池；
-- `data/snapshot/assets-report.json`：`generated_fallback_covers` 为空、`missing` 为空。
+- `data/snapshot/assets-report.json`：`generated_fallback_covers` 为空、`missing` 为空、`asset_count` 符合预期。
 
 ### 步骤 4：人工复核界面
 
@@ -114,7 +114,9 @@ npm run data:update -- --online --build    # 或 --release
 
 ### 步骤 6：同步文档
 
-- `README.md`：更新「开箱即用」里的卡池数量、资源数量、图片数量与体积、Bilibili 标题/条目覆盖数、测试数量与验证状态；如新增来源/校对项，更新「数据与图片管线」。
+- `README.md` 与 `README.en/ja/ko.md`：如游戏版本或来源说明变化，更新「数据与声明」、徽章与素材来源描述；如界面变化，重新生成 `docs/images/preview-*.webp`。
+- `AGENTS.md` 的「当前状态」：更新应用版本、游戏版本、卡池/资源/图片数量与各项测试数量。
+- `docs/ARCHITECTURE.md`：同步测试规模、数据覆盖数字与已变化的架构/界面约定；`NOTICE.md` 同步来源或许可说明。
 - 如果新版本涉及新的固定约定（例如新池类型、规则策略、旧的公告格式），在 `docs/VERSION_UPDATE.md` 的 §4 增补说明。
 - 不需要手工改 `src-tauri/resources/builtin/*` 与 `data/snapshot/*`：它们由 `refresh.mjs` 生成。
 
@@ -202,14 +204,14 @@ Wiki 备用图片（`wikiBannerImages` / `bannerImageFiles`）仅在 Bilibili �
 ## 4. 构建与回滚
 
 - 数据刷新失败或想重来：修复来源/override 后直接重新运行 `npm run data:update`；构建产物路径与快照会被重新生成。
-- `.cache/data` 是构建期网络缓存，可安全删除；删除后会重新抓取所有来源（包括 Bilibili 搜索/图片），不包含玩家数据。
+- `.cache/`（`.cache/data` 与 `.cache/wwdata`）是构建期网络缓存，可安全删除；删除后会重新抓取所有来源（包括 Bilibili 搜索/图片与 Textmap），不包含玩家数据。
 - `src-tauri/resources/builtin/assets/`、`catalog/baseline.json`、`data/snapshot/*` 是生成物，**不要手工编辑**；只修改 `sources/`、`lib/`、`overrides/` 后重新生成。
 - 玩家数据位于 `%APPDATA%/com.wuwa.gacha-assistant/wuwa-gacha-assistant.sqlite3`；重建应用不会清除玩家数据，应用启动时会按新目录重算归属与统计。
 
 ## 5. 维护者提交前检查清单
 
 - [ ] `npm run data:update -- --online` 通过（或只保留已确认的网络外部问题并记录原因）
-- [ ] `data/snapshot/report.json`：`unmatched_official_articles` / `missing_zh_titles` / `unresolved_*` 均为空；`bilibili_cn_visuals` 匹配完整；`version_releases` 含新版本
+- [ ] `data/snapshot/report.json`：`unmatched_official_articles` / `missing_zh_titles` / `unresolved_*` / `official_errors` 均为空；`bilibili_cn_visuals` 匹配完整；`version_releases` 含新版本
 - [ ] `npm run test:data` 通过
 - [ ] `cargo test`、`cargo clippy --all-targets -- -D warnings`、`cargo fmt --all -- --check` 通过
 - [ ] `npm test`、`npm run build` 通过

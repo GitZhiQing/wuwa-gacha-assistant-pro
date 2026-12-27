@@ -29,7 +29,7 @@
 | 鸣潮官方国际服/国服公告 | 卡池排期、UP、规则、版本维护时间、官方中文标题 | 官方公开信息；文本与图片权利归库洛游戏所有 |
 | 鸣潮官方 Bilibili 动态（账号 `1955897084`） | 简体中文卡池主视觉；在线审计时比对官方单体卡池公告 | 图片与文本权利归库洛游戏/原权利人；仅构建期公开访问，API 响应缓存在 `.cache/data`，不随应用分发 |
 | [Nanoka](https://static.nanoka.cc/) | 角色/武器索引、图标与立绘 | 未明示开源再分发许可；本项目不主张对其拥有权利 |
-| [Arikatsu/WutheringWaves_Data](https://github.com/Arikatsu/WutheringWaves_Data) | 仅构建期校对中文标题 | Textmap 原始数据不随应用分发 |
+| [Arikatsu/WutheringWaves_Data](https://github.com/Arikatsu/WutheringWaves_Data) | 仅构建期校对中文标题 | Textmap 原始数据不随应用分发；构建期缓存在 `.cache/wwdata` |
 | [BWiki](https://wiki.biligame.com/wutheringwaves) / [GameKee](https://www.gamekee.com/mc) | 15 张历史卡池简体中文备用主视觉（`overrides/assets/wiki/`） | 权利归各自站点/库洛游戏；仅作离线回退，使用应遵循站点条款 |
 
 本项目不包含对 WuWa Tracker 的抓取，也不使用 4399 等非 Wiki 转载站的内容。各来源的署名同时保存在 `src-tauri/resources/builtin/credits.json` 与应用内「设置 → 关于与素材来源」中。

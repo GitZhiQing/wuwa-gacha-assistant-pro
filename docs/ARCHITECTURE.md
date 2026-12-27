@@ -1,8 +1,7 @@
 # 鸣潮抽卡助手 · 当前架构
 
 > 适用范围：当前桌面版实现（Tauri 2 + Rust + SQLite + React / Vite）。  
-> 关联文档：[README](../README.md) · [VERSION_UPDATE.md](./VERSION_UPDATE.md) · [SECURITY.md](./SECURITY.md)  
-> 历史设计背景：[PRODUCT.md](./PRODUCT.md) · [DESIGN.md](./DESIGN.md)（其中部分早期设想已被当前实现替代，以本文与 README 为准）。
+> 关联文档：[README](../README.md) · [VERSION_UPDATE.md](./VERSION_UPDATE.md) · [RELEASE.md](./RELEASE.md)
 
 ## 1. 设计原则
 
@@ -71,7 +70,8 @@
 | `src/` | 前端：3 个页面（抽卡分析 / 卡池图鉴 / 设置）+ 同步弹层；无 UI 框架，CSS 变量浅色主题 |
 | `src/lib/demo.ts` | 浏览器演示桥（无 Tauri 时用静态数据与内置真实图片预览 UI） |
 | `scripts/update-data.mjs` | 维护者一键工作流：刷新 → 审计 → 数据测试 → 可选构建 |
-| `docs/` | 产品/设计/安全历史背景、当前架构、版本更新手册 |
+| `scripts/gen-icons.mjs` / `gen-installer-assets.mjs` | 生成应用图标与安装器 header/sidebar 配图 |
+| `docs/` | 当前架构、版本更新手册与发版手册 |
 
 ## 4. 卡池目录与数据管线
 
@@ -128,7 +128,7 @@
 ### 5.1 记录处理链路
 
 1. **取数/导入**：`fetcher.rs`（官方链接一次返回整池 `data` 数组，应用不做分页截断）、`import_export.rs`（备份/WuWa Tracker，按 `(player_id, server_id)` 分组；多身份逐组选择，缺 region 保留身份后补选，无身份组需显式选择目标）、`app_restore.rs`（旧版本应用数据目录：主库与 `-wal` 复制到临时目录恢复后校验，转为相同的导入预览/应用流程，来源标记 `import:app-data-dir`）、`legacy.rs`（旧版助手 `gacha.db` 只读且仅按当前账号 `player_id` 过滤；`data/*.json` 快照不含可验证身份，导入前必须显式确认）。
-2. **标准化**：`normalize.rs` 输出 `NormalizedRecord`（resource_id, quality, resource_kind, units, pulled_at_raw, api_name, raw_json）。
+2. **标准化**：`normalize.rs` 输出 `NormalizedRecord`（resource_id, quality, resource_kind, units, pulled_at_raw, api_name, raw_json）。`resource_kind` 保留接口原始值（如「角色」/「武器」）；统计与 DTO 通过 catalog 资源类型归一化，并在缺资源时兼容中英文原始值，不直接比较原始字符串。
 3. **合并**：`db.merge_pool_snapshot()` 以 `(account_id, pool_type_id, pulled_at_raw, resource_id, units, occurrence)` 指纹去重插入；多次同步幂等。
 4. **重算**：应用启动/数据变更/设置时区/目录更新后调用 `state.recompute_account()`：
    - `derive_utc(raw, account.timezone)` 将原始服务器时间转为 UTC；
@@ -152,9 +152,9 @@
 
 ## 6. 前端
 
-- 路由仅 3 个：`/` 抽卡分析、`/codex` 卡池图鉴、`/settings` 设置；获取抽卡记录使用顶栏 `SyncDialog`（本地日志/云鸣潮/粘贴链接），导入、导出与高级数据工具统一由设置页“管理数据”打开 `DataDialog`（导入/导出/高级三个页签）；卡池/资源详情使用弹窗。
+- 路由仅 3 个：`/` 抽卡分析、`/codex` 卡池图鉴、`/settings` 设置；导航胶囊位于 36px 浅色标题栏；获取抽卡记录由数据页页头按钮打开 `SyncDialog`（本地日志/云鸣潮/粘贴链接），账号切换与「获取抽卡记录」只在数据页显示；导入、导出与高级数据工具统一由设置页“管理数据”打开 `DataDialog`（导入/导出/高级三个页签）；卡池/资源详情使用弹窗。
 - 状态：TanStack Query（`gachaSummary` / `codex` / `bootstrap` 等），变更后按 queryKey 失效；`onAppEvent` 监听同步/记录/账号事件。
-- 设计系统：`src/styles/tokens.css` 浅色令牌 + Scheme B 深色顶栏（`#191918` / `#00d2d6`）；无深色模式、无外部字体或远程图片请求。
+- 设计系统：`src/styles/tokens.css` 浅色暖纸令牌；36px 浅色标题栏内置品牌与胶囊导航（数据 / 图鉴 / 设置），页头标题与同步信息同行；主操作/选中态使用青色 `#099da1` 配白色文字；无深色模式、无外部字体或远程图片请求。
 - 时间跨度信息来自 `GachaSummary.recordCount/firstRecordAt/lastRecordAt/spanDays`，在抽卡分析页顶部展示。
 - 演示桥 `src/lib/demo.ts`：非 Tauri 环境用静态真实数据 + Vite 内置资源中间件预览；新增命令/DTO 时需同步 demo 分支。
 
@@ -164,9 +164,10 @@
 | --- | --- | --- |
 | 数据校验 | `npm run data:validate` | schema/资源/卡池/规则/重叠/空档 |
 | 数据审计 | `npm run data:audit`（`--online` 比对官方 Bilibili 公告） | 目录一致、版本时间线、阶段配对、主视觉、覆盖项、线上缺失/标题/四星差异 |
-| 数据测试 | `npm run test:data` | 30 项：解析、周年、校验门槛、快照、主视觉预算、1.0–4.0 审计回归、Bilibili 解析/比对 |
-| Rust | `cargo test` / `clippy -D warnings` / `fmt --check` | 97 项：链接/日志/拉取/合并、归属/共识/链缺口/矛盾、DTO、旧版助手导入、安全回归 |
-| 前端 | `npm test` / `npm run build` | 25 项：三入口、分析页、同步弹层、图鉴与版本筛选、设置、旧版同步、无深色模式 |
+| 数据测试 | `npm run test:data` | 33 项：解析、周年、校验门槛、快照、主视觉预算、1.0–4.0 审计回归、Bilibili 解析/比对 |
+| Rust | `cargo test` / `clippy -D warnings` / `fmt --check` | 126 项：链接/日志/拉取/合并、归属/共识/链缺口/矛盾、DTO、旧版助手导入、安全回归 |
+| 前端 | `npm test` / `npm run build` | 46 项：三入口、分析页、同步弹层、图鉴与版本筛选、设置、旧版同步、无深色模式 |
+| 发版脚本 | `npm run test:release` | 19 项：prepare/check/ship/wait/abort 与 Notes 校验 |
 | 桌面 | `npm run tauri build -- --debug --no-bundle` | 生成调试版 exe |
 
 ## 8. 扩展入口

@@ -9,7 +9,7 @@ pub const GLOBAL_API_BASE: &str = "https://gmserver-api.aki-game2.net";
 pub const API_PATH: &str = "/gacha/record/query";
 
 /// Official cloud entry. Only exact hosts in `CLOUD_ALLOWED_HOSTS` may be loaded in
-/// the cloud WebView; any change requires code review (SECURITY.md §5.3).
+/// the cloud WebView; any change requires code review and must keep the exact-host allowlist.
 pub const CLOUD_ENTRY_URL: &str = "https://cloud.wutheringwaves.com/";
 pub const CLOUD_ALLOWED_HOSTS: &[&str] = &[
     "cloud.wutheringwaves.com",

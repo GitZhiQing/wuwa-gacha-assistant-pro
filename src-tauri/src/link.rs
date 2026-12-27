@@ -8,7 +8,7 @@ use url::Url;
 use zeroize::Zeroize;
 
 /// Exact whitelist of official convenience-page hosts (including historical `.com`/`.net`
-/// combinations documented in DESIGN.md §3.1). No wildcard suffixes are accepted.
+/// combinations). No wildcard suffixes are accepted.
 pub const ALLOWED_LINK_HOSTS: &[&str] = &[
     "aki-gm-resources.aki-game.com",
     "aki-gm-resources.aki-game.net",
