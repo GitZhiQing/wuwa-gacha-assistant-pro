@@ -28,7 +28,7 @@
         └─► src-tauri/resources/builtin/{catalog,credits}.json + assets/...（被 include_str!/include_dir! 编进 exe）
 
 运行期（玩家本机）
-  本地 Client.log / 云鸣潮 WebView / 粘贴链接 / 导入文件 / 旧版助手 gacha.db
+  本地 Client.log / 云鸣潮（系统浏览器 + 取链书签 + 剪贴板） / 粘贴链接 / 导入文件 / 旧版助手 gacha.db
         │
         ▼
   Rust commands / fetcher / import_export / legacy
@@ -141,13 +141,13 @@
 - 卡池目录加载优先级：`%APPDATA%/com.wuwa.gacha-assistant/catalog/local.json`（本地覆盖）→ `catalog/current.json`（可选更新包）→ 内置 baseline（`include_str!`）。
 - 图片：本地 `art/` 覆盖 → 内置 `include_dir!` 资源（`manifest.json` 的 variant 路径，支持共享哈希路径）→ 本地覆盖/占位。
 - 默认不配置在线目录/资源更新源，刷新数据即重新构建应用包体。
-- 应用数据目录默认是 `%APPDATA%\com.wuwa.gacha-assistant`，可在设置页更改；自定义路径记录在 `%LOCALAPPDATA%\com.wuwa.gacha-assistant\data-location.json`。切换时仅接受空的独立目录；迁移模式用 `VACUUM INTO` 生成一致的 SQLite 快照，再复制 `catalog/`、`assets/`、`art/` 等本地文件（跳过 `cloud/` 浏览器缓存），完成后重启应用；旧目录保留不删。
+- 应用数据目录默认是 `%APPDATA%\com.wuwa.gacha-assistant`，可在设置页更改；自定义路径记录在 `%LOCALAPPDATA%\com.wuwa.gacha-assistant\data-location.json`。切换时仅接受空的独立目录；迁移模式用 `VACUUM INTO` 生成一致的 SQLite 快照，再复制 `catalog/`、`assets/`、`art/` 等本地文件（跳过 `cloud/` 缓存与可再生成的说明页），完成后重启应用；旧目录保留不删。
 
 ### 5.3 安全边界
 
 - 链接与 `record_id` 只在 Rust 内存/GachaLink（Debug 脱敏、Drop 清零）或 Windows 凭据管理器，不进入 SQLite/日志/导出/DTO/事件。
 - 官方接口地址为常量、不跟随重定向、限制响应大小/深度、有限重试。
-- 云鸣潮窗口使用独立 WebView 数据目录且无 Tauri IPC capability。
+- 云鸣潮不把第三方页面加载进应用：用系统默认浏览器打开官方页面，本地静态说明页提供取链书签（只读取当前页面的唤取记录 iframe 地址并写入剪贴板）；仅当云鸣潮面板打开时监听系统剪贴板，只接受 `parse_gacha_link` 校验通过的链接，剪贴板原文只在内存中校验、不进入 SQLite/日志/DTO/事件。
 - 生产 CSP 仅允许本地脚本/样式/图片与 `wuwa-asset.localhost`，`withGlobalTauri=false`。
 
 ## 6. 前端
