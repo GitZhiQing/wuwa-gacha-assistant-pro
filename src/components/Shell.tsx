@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Copy, Minus, Square, X } from "lucide-react";
 
 function isDesktopRuntime(): boolean {
   return typeof window !== "undefined" && typeof window.__TAURI_INTERNALS__ !== "undefined";
@@ -12,6 +11,35 @@ const NAV = [
   { to: "/codex", label: "图鉴", end: false },
   { to: "/settings", label: "设置", end: false },
 ];
+
+type WindowGlyphKind = "minimize" | "maximize" | "restore" | "close";
+
+function WindowGlyph({ kind }: { kind: WindowGlyphKind }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.35"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      focusable="false"
+    >
+      {kind === "minimize" && <path d="M3.5 8h9" />}
+      {kind === "maximize" && <rect x="3.5" y="3.5" width="9" height="9" rx="1" />}
+      {kind === "restore" && (
+        <>
+          <path d="M6 3.5h5.5a1 1 0 0 1 1 1V10" />
+          <rect x="3.5" y="6" width="6.5" height="6.5" rx="1" />
+        </>
+      )}
+      {kind === "close" && <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />}
+    </svg>
+  );
+}
 
 export function BrandMark() {
   return (
@@ -87,7 +115,7 @@ export function Shell() {
         {desktop && (
           <div className="window-controls" role="group" aria-label="窗口控制">
             <button type="button" className="window-control" aria-label="最小化" onClick={minimizeWindow}>
-              <Minus size={15} aria-hidden />
+              <WindowGlyph kind="minimize" />
             </button>
             <button
               type="button"
@@ -95,10 +123,10 @@ export function Shell() {
               aria-label={maximized ? "还原窗口" : "最大化"}
               onClick={toggleMaximizeWindow}
             >
-              {maximized ? <Copy size={14} aria-hidden /> : <Square size={14} aria-hidden />}
+              <WindowGlyph kind={maximized ? "restore" : "maximize"} />
             </button>
             <button type="button" className="window-control is-close" aria-label="关闭窗口" onClick={closeWindow}>
-              <X size={15} aria-hidden />
+              <WindowGlyph kind="close" />
             </button>
           </div>
         )}
