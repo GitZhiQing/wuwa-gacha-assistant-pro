@@ -102,10 +102,8 @@ export function Select({
   placeholder = "请选择…",
   disabled = false,
   className = "",
-  variant = "light",
   align = "start",
   minMenuWidth = 150,
-  icon,
 }: {
   id?: string;
   value: string;
@@ -115,10 +113,8 @@ export function Select({
   placeholder?: string;
   disabled?: boolean;
   className?: string;
-  variant?: "light" | "dark";
   align?: "start" | "end";
   minMenuWidth?: number;
-  icon?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<SelectPosition | null>(null);
@@ -239,7 +235,7 @@ export function Select({
   return (
     <div
       ref={rootRef}
-      className={`custom-select ${variant === "dark" ? "is-dark" : ""} ${open ? "is-open" : ""} ${className}`.trim()}
+      className={`custom-select ${open ? "is-open" : ""} ${className}`.trim()}
     >
       <button
         ref={triggerRef}
@@ -261,7 +257,6 @@ export function Select({
           }
         }}
       >
-        {icon && <span className="custom-select-leading" aria-hidden>{icon}</span>}
         <span className={`custom-select-value ${selected ? "" : "is-placeholder"}`}>
           {selected ? selected.label : placeholder}
         </span>
@@ -275,7 +270,7 @@ export function Select({
             role="listbox"
             tabIndex={-1}
             aria-label={ariaLabel}
-            className={`custom-select-menu ${variant === "dark" ? "is-dark" : ""}`}
+            className="custom-select-menu"
             style={{
               left: pos?.left ?? 0,
               top: pos?.top ?? 0,

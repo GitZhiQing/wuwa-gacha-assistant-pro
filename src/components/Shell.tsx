@@ -16,9 +16,9 @@ const NAV = [
 export function BrandMark() {
   return (
     <svg viewBox="0 0 36 36" className="brand-mark" aria-hidden focusable="false">
-      <rect x="1" y="1" width="34" height="34" rx="10" fill="var(--header-elevated)" />
+      <rect x="1" y="1" width="34" height="34" rx="10" fill="#2f2e2c" />
       <path d="M18 7.5l2.8 7.1L28 18l-7.2 3.4L18 28.5l-2.8-7.1L8 18l7.2-3.4z" fill="#ffffff" />
-      <circle cx="26.2" cy="10.2" r="1.9" fill="var(--header-accent)" />
+      <circle cx="26.2" cy="10.2" r="1.9" fill="var(--accent)" />
     </svg>
   );
 }

@@ -31,7 +31,6 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.0",
-    "@tanstack/react-virtual": "^3.11.0",
     "@tauri-apps/api": "^2.1.0",
     "@tauri-apps/plugin-dialog": "^2.0.1",
     "lucide-react": "^0.468.0",

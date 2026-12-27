@@ -1351,7 +1351,7 @@
   height: 5px;
   border-radius: 50%;
   margin-right: 4px;
-  background: var(--header-accent);
+  background: var(--accent);
   flex-shrink: 0;
 }
 

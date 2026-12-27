@@ -280,13 +280,6 @@
   background: var(--surface-quiet);
 }
 
-.custom-select-leading {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  color: var(--text-muted);
-}
-
 .custom-select-value {
   flex: 1;
   min-width: 0;
@@ -407,81 +400,6 @@
 .custom-select-option:disabled {
   opacity: 0.42;
   cursor: not-allowed;
-}
-
-.custom-select.is-dark {
-  flex: none;
-  width: auto;
-  max-width: 220px;
-}
-
-.custom-select.is-dark .custom-select-trigger {
-  width: auto;
-  max-width: 220px;
-  min-height: 34px;
-  height: 34px;
-  padding: 0 28px 0 10px;
-  gap: 6px;
-  border-radius: 8px;
-  border-color: rgba(255, 255, 255, 0.08);
-  background: var(--header-elevated);
-  color: #f1f1ef;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.custom-select.is-dark .custom-select-trigger:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: var(--header-elevated-hover);
-}
-
-.custom-select.is-dark.is-open .custom-select-trigger,
-.custom-select.is-dark .custom-select-trigger:focus-visible {
-  border-color: var(--header-accent);
-  box-shadow: 0 0 0 2px rgba(9, 157, 161, 0.22);
-}
-
-.custom-select.is-dark .custom-select-leading,
-.custom-select.is-dark .custom-select-chevron {
-  color: var(--header-muted);
-}
-
-.custom-select.is-dark.is-open .custom-select-chevron {
-  color: var(--header-accent);
-}
-
-.custom-select.is-dark .custom-select-value {
-  flex: 0 1 auto;
-}
-
-.custom-select-menu.is-dark {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: #262625;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
-  scrollbar-color: #555 transparent;
-}
-
-.custom-select-menu.is-dark .custom-select-option {
-  color: #e6e6e3;
-}
-
-.custom-select-menu.is-dark .custom-select-option:hover:not(:disabled),
-.custom-select-menu.is-dark .custom-select-option:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.custom-select-menu.is-dark .custom-select-option.is-selected {
-  background: rgba(9, 157, 161, 0.14);
-  color: #e9ffff;
-}
-
-.custom-select-menu.is-dark .custom-select-option svg {
-  color: var(--header-accent);
-}
-
-.custom-select-menu.is-dark .custom-select-option:disabled {
-  opacity: 0.4;
-  color: #9a9a96;
 }
 
 /* 页头账号切换（仅数据页） */
