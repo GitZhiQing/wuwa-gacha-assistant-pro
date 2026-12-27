@@ -1368,7 +1368,7 @@ fn record_dto(record: &PullRecord, bundle: &Bundle) -> RecordDto {
         resource_id: record.resource_id,
         name: record_name(&bundle.catalog, record),
         quality: record.quality,
-        resource_kind: record.resource_kind.clone(),
+        resource_kind: record_resource_kind(record, &bundle.catalog),
         units: record.units,
         pulled_at_raw: record.pulled_at_raw.clone(),
         pulled_at_utc: record.pulled_at_utc.clone(),
@@ -2134,6 +2134,33 @@ fn pack_for_record<'a>(
         .and_then(|id| catalog.rule_pack(id))
 }
 
+fn record_kind_label(raw: &str) -> Option<&'static str> {
+    let raw = raw.trim();
+    if raw.eq_ignore_ascii_case("resonator") || raw == "角色" {
+        Some("resonator")
+    } else if raw.eq_ignore_ascii_case("weapon") || raw == "武器" {
+        Some("weapon")
+    } else {
+        None
+    }
+}
+
+/// Resolves the canonical kind ("resonator" / "weapon") for a stored record.
+/// Direct API sync and legacy imports keep the localized `resourceType`
+/// ("角色" / "武器") verbatim, so raw record values cannot be compared with
+/// catalog kinds directly.
+fn record_resource_kind(record: &PullRecord, catalog: &Catalog) -> String {
+    catalog
+        .resource(record.resource_id)
+        .map(|r| r.kind.clone())
+        .or_else(|| record_kind_label(&record.resource_kind).map(str::to_string))
+        .unwrap_or_else(|| record.resource_kind.clone())
+}
+
+fn record_is_resonator(record: &PullRecord, catalog: &Catalog) -> bool {
+    record_resource_kind(record, catalog) == "resonator"
+}
+
 struct StatsAccum {
     total_pulls: u64,
     five_star_count: u64,
@@ -2204,7 +2231,7 @@ impl StatsAccum {
         let inference_ready = pack.is_some_and(|p| p.inference_ready());
         let outcome = derived.and_then(|d| d.outcome.clone());
         let featured_character_pool = inference_ready
-            && record.resource_kind == "resonator"
+            && record_is_resonator(record, catalog)
             && matches!(
                 policy.as_ref(),
                 Some(FeaturedPolicy::CoinFlipWithGuarantee | FeaturedPolicy::GuaranteedFeatured)
@@ -2423,9 +2450,7 @@ fn five_star_history_dto(record: &PullRecord, bundle: &Bundle) -> GachaFiveStarD
         record_id: record.id,
         resource_id: record.resource_id,
         name: catalog_resource_name(&bundle.catalog, record.resource_id, &record.api_name),
-        kind: resource
-            .map(|r| r.kind.clone())
-            .unwrap_or_else(|| record.resource_kind.clone()),
+        kind: record_resource_kind(record, &bundle.catalog),
         rarity: resource.map(|r| r.rarity).unwrap_or(record.quality),
         pool_type_id: record.pool_type_id,
         pool_type_name: bundle
@@ -2457,14 +2482,11 @@ fn other_record_dto(record: &PullRecord, bundle: &Bundle) -> GachaOtherRecordDto
     let banner = assignment
         .and_then(|a| a.banner_id.as_deref())
         .and_then(|id| bundle.catalog.banner(id));
-    let resource = bundle.catalog.resource(record.resource_id);
     GachaOtherRecordDto {
         record_id: record.id,
         resource_id: record.resource_id,
         name: catalog_resource_name(&bundle.catalog, record.resource_id, &record.api_name),
-        kind: resource
-            .map(|r| r.kind.clone())
-            .unwrap_or_else(|| record.resource_kind.clone()),
+        kind: record_resource_kind(record, &bundle.catalog),
         quality: record.quality,
         units: record.units,
         pool_type_id: record.pool_type_id,
@@ -2742,6 +2764,16 @@ mod tests {
     }
 
     #[test]
+    fn localized_record_kinds_map_to_canonical_entries() {
+        assert_eq!(record_kind_label("角色"), Some("resonator"));
+        assert_eq!(record_kind_label("武器"), Some("weapon"));
+        assert_eq!(record_kind_label("resonator"), Some("resonator"));
+        assert_eq!(record_kind_label("Resonator"), Some("resonator"));
+        assert_eq!(record_kind_label("weapon"), Some("weapon"));
+        assert_eq!(record_kind_label("unknown"), None);
+    }
+
+    #[test]
     fn active_debut_banner_sorts_before_reruns() {
         let catalog = crate::catalog::baseline_catalog().unwrap();
         let now = DateTime::parse_from_rfc3339("2026-12-26T00:00:00+08:00")
@@ -2785,7 +2817,7 @@ mod tests {
         records.push(NormalizedRecord {
             resource_id: 1503,
             quality: 5,
-            resource_kind: "resonator".into(),
+            resource_kind: "角色".into(),
             units: 1,
             pulled_at_raw: "2026-12-25 12:00:10".into(),
             api_name: "维里奈".into(),
@@ -2805,7 +2837,7 @@ mod tests {
         records.push(NormalizedRecord {
             resource_id: 1213,
             quality: 5,
-            resource_kind: "resonator".into(),
+            resource_kind: "角色".into(),
             units: 1,
             pulled_at_raw: "2026-12-25 12:00:16".into(),
             api_name: "安娜".into(),
@@ -2842,6 +2874,7 @@ mod tests {
         assert_eq!(lose.outcome.as_deref(), Some("standard"));
         assert_eq!(lose.banner_id, None);
         let win = group.five_stars.iter().find(|f| !f.is_loss).unwrap();
+        assert_eq!(win.kind, "resonator");
         assert_eq!(win.guarantee_before.as_deref(), Some("large"));
         assert_eq!(win.cost, Some(6));
         assert_eq!(group.current_pity, Some(0));
