@@ -942,7 +942,7 @@ export function isDemoMode(): boolean {
 
 function bootstrap(): Bootstrap {
   return {
-    appVersion: "0.3.1",
+    appVersion: "0.3.2",
     dataDir: state.dataDir,
     accounts: state.accounts,
     settings: state.settings,
