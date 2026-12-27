@@ -259,7 +259,6 @@ export function AnalysisPage() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [modalBanner, setModalBanner] = useState<Banner | null>(null);
 
-  const accountInitial = account?.label?.trim().slice(0, 1) || "账";
   const headerActions = (
     <>
       {accounts.length > 0 ? (
@@ -272,7 +271,6 @@ export function AnalysisPage() {
             value: a.id,
             label: `${a.label} · ${a.regionLabel}`,
           }))}
-          icon={<span className="header-account-initial" aria-hidden>{accountInitial}</span>}
           align="end"
           minMenuWidth={220}
         />
